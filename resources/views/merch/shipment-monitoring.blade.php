@@ -318,11 +318,11 @@
                         <input type="month" id="sm_month" name="month" class="form-control form-control-sm" value="{{ $filters['month'] }}">
                     </div>
                     <div class="col-md-2">
-                        <label class="small mb-1">Ex-Factory From Date</label>
+                        <label class="small mb-1">PO Ex-Factory From</label>
                         <input type="date" id="sm_from_date" name="from_date" class="form-control form-control-sm" value="{{ $filters['from_date'] }}">
                     </div>
                     <div class="col-md-2">
-                        <label class="small mb-1">Ex-Factory To Date</label>
+                        <label class="small mb-1">PO Ex-Factory To</label>
                         <input type="date" id="sm_to_date" name="to_date" class="form-control form-control-sm" value="{{ $filters['to_date'] }}">
                     </div>
                     <div class="col-md-2 d-flex align-items-end">
@@ -355,8 +355,8 @@
                                     <span class="v">{{ $item->buyer_count }}</span>
                                 </div>
                                 <div class="sm-unit-kpi">
-                                    <span class="k">Order Qty</span>
-                                    <span class="v">{{ number_format($item->order_qty) }}</span>
+                                    <span class="k">PO Qty</span>
+                                    <span class="v">{{ number_format($item->po_qty) }}</span>
                                 </div>
                                 <div class="sm-unit-kpi">
                                     <span class="k">Shipment Qty</span>
@@ -466,7 +466,7 @@
                     <table class="table table-sm table-bordered sm-table">
                         <thead class="thead-light">
                             <tr class="group-head sm-sticky-top-1">
-                                <th colspan="7" class="text-center group-order">Order History</th>
+                                <th colspan="9" class="text-center group-order">Order History</th>
                                 <th colspan="8" class="text-center group-production">Production</th>
                                 <th colspan="3" class="text-center group-shipment">Shipment</th>
                             </tr>
@@ -477,7 +477,9 @@
                                 <th rowspan="2">Order</th>
                                 <th rowspan="2">Des</th>
                                 <th rowspan="2" class="text-right">Order Qty</th>
-                                <th rowspan="2">Del Date</th>
+                                <th rowspan="2">PO No</th>
+                                <th rowspan="2" class="text-right">PO Qty</th>
+                                <th rowspan="2">PO Ex-Fty</th>
                                 <th colspan="2" class="text-center">Cutting Qty</th>
                                 <th colspan="2" class="text-center">Sewing Qty</th>
                                 <th colspan="2" class="text-center">Wash Qty</th>
@@ -499,23 +501,26 @@
                         </thead>
                         <tbody>
                             @php
-                                $sumOrderQty = (float) $details->sum('order_qty');
-                                $sumCuttingToday = (float) $details->sum('cutting_today');
-                                $sumCuttingTotal = (float) $details->sum('cutting_total');
-                                $sumSewingToday = (float) $details->sum('sewing_today');
-                                $sumSewingTotal = (float) $details->sum('sewing_total');
-                                $sumWashToday = (float) $details->sum('wash_today');
-                                $sumWashTotal = (float) $details->sum('wash_total');
+                                $sumOrderQty      = (float) $details->sum('order_qty');
+                                $sumPoQty         = (float) $details->sum('po_qty');
+                                $sumCuttingToday  = (float) $details->sum('cutting_today');
+                                $sumCuttingTotal  = (float) $details->sum('cutting_total');
+                                $sumSewingToday   = (float) $details->sum('sewing_today');
+                                $sumSewingTotal   = (float) $details->sum('sewing_total');
+                                $sumWashToday     = (float) $details->sum('wash_today');
+                                $sumWashTotal     = (float) $details->sum('wash_total');
                                 $sumFinishedToday = (float) $details->sum('finished_today');
                                 $sumFinishedTotal = (float) $details->sum('finished_total');
-                                $sumShipToday = (float) $details->sum('ship_today');
-                                $sumShipQty = (float) $details->sum('ship_qty');
-                                $sumShipmentPercent = $sumOrderQty > 0 ? (($sumShipQty / $sumOrderQty) * 100) : 0;
+                                $sumShipToday     = (float) $details->sum('ship_today');
+                                $sumShipQty       = (float) $details->sum('ship_qty');
+                                $sumShipmentPercent = $sumPoQty > 0 ? (($sumShipQty / $sumPoQty) * 100) : 0;
                             @endphp
                             <tr class="sm-total-row">
                                 <td class="text-center">-</td>
                                 <td colspan="4">Total Summary</td>
                                 <td class="text-right">{{ number_format($sumOrderQty) }}</td>
+                                <td>-</td>
+                                <td class="text-right">{{ number_format($sumPoQty) }}</td>
                                 <td>-</td>
                                 <td class="text-center">{{ number_format($sumCuttingToday) }}</td>
                                 <td class="text-center">{{ number_format($sumCuttingTotal) }}</td>
@@ -539,7 +544,9 @@
                                     <td>{{ $row->order }}</td>
                                     <td>{{ $row->description }}</td>
                                     <td class="text-right">{{ number_format($row->order_qty) }}</td>
-                                    <td>{{ $row->order_delivery_date }}</td>
+                                    <td style="white-space:nowrap; font-weight:600;">{{ $row->po_no }}</td>
+                                    <td class="text-right font-weight-bold">{{ number_format($row->po_qty) }}</td>
+                                    <td style="white-space:nowrap; color:#1a7a4a; font-weight:600;">{{ $row->po_ex_fty }}</td>
                                     <td class="text-center">{{ number_format($row->cutting_today ?? 0) }}</td>
                                     <td class="text-center">{{ number_format($row->cutting_total ?? 0) }}</td>
                                     <td class="text-center">{{ number_format($row->sewing_today ?? 0) }}</td>
@@ -556,7 +563,7 @@
                                 </tr>
                             @empty
                                 <tr>
-                                    <td colspan="19" class="text-center text-muted">No details found for selected unit.</td>
+                                    <td colspan="20" class="text-center text-muted">No details found for selected unit.</td>
                                 </tr>
                             @endforelse
                         </tbody>

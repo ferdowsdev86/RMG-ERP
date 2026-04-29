@@ -176,9 +176,6 @@
                 <!-- Action Buttons -->
                 <div class="row mt-4 no-print">
                     <div class="col-md-12 text-center">
-                        <a href="{{ route('incentive.allocations.list') }}" class="btn btn-primary btn-lg px-5 py-3">
-                            <i class="fa fa-arrow-left"></i> Back to List
-                        </a>
                         <button type="button" class="tn btn-success btn-lg px-5 py-3" id="excelExportBtn">
                             <i class="fa fa-list"></i> Export to Excel
                         </button>

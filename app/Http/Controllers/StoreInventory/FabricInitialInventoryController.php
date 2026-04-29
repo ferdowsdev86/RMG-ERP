@@ -2755,7 +2755,7 @@ class FabricInitialInventoryController extends Controller
                             $other_data = [
                                 'bom_id'            => $n['bom_id'],
                                 'pi_consumption'    => $n['pi_consumption'],
-                                'uom_id'            => $n['uom_id'],
+                                'uom_id'            => $n['uom_id']??6,
                                 'bin_id'            => $n['bin_id'],
                                 'unit_id'           => $n['unit_id'],
                                 'item_type'         => 1,
@@ -2804,6 +2804,8 @@ class FabricInitialInventoryController extends Controller
     public function processSelectItems($selectItem)  /// this block only for Used FOC
     {
         $getPiIds = null_clean_array(collect($selectItem)->pluck('gi_pi_id')->unique()->toArray());
+
+        $item = null_clean_array(collect($selectItem)->pluck('item_id')->unique()->toArray())[0];
         
         $getPi = DB::table('cm_pi_details')
             ->select('id as pi_details_id','mr_cat_item_id','mr_order_bom_costing_booking_id', 'pi_qty', 'pi_value', 'pi_id','uom','mr_supplier_sup_id','foc_item_id','garments_qty')
@@ -2815,7 +2817,7 @@ class FabricInitialInventoryController extends Controller
             $selectItem[$key]['cm_pi_details_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->pi_details_id : null;
             $selectItem[$key]['uom_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->uom : null;
             $selectItem[$key]['garments_qty'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->garments_qty : null;
-            $selectItem[$key]['item_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_cat_item_id : null;
+            $selectItem[$key]['item_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_cat_item_id : $item;
             $selectItem[$key]['sup_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_supplier_sup_id : null;
             $selectItem[$key]['bom_id'] = !empty($getPi[$row->gi_pi_id]) ? $getPi[$row->gi_pi_id]->mr_order_bom_costing_booking_id : null;
         }

@@ -291,11 +291,7 @@ class OvertimeRepository
 				$break = $punch->out_time > $shiftBreakEnd ? $breakMin: $this->toOtMinutes($punch->out_time, $shiftBreakStart);
 			}
 		} elseif(in_array($shift->time->hr_shift_unit_id, [1]) && $punch->out_time && $shift->time->hr_shift_start_time < '11:00:00'){
-
-			if($shift->time->hr_shift_night_flag == 1){
-				$date = Carbon::parse($date)->addDay()->toDateString();
-			}
-			
+			$date = Carbon::parse($date)->addDay()->toDateString();
 			$time = $date.' 00:30:00';
 			$shiftOutTime = Carbon::parse($time)->format('Y-m-d H:i:s');
 			if(($date >= $romadarStart) && ($date <= $romadarEnd)){

@@ -317,9 +317,26 @@ class SalaryReportController extends Controller
             $com['area']        = area_by_id();
             $adjustFile = '';
             if(!empty($request->format) && $request->format == 'new') {
-                $com['department']  = DB::table('hr_department_new')->select('hr_department_id', 'hr_department_name', 'hr_department_name_bn')->get();
-                $com['section']     = DB::table('hr_section_new')->select('hr_section_id', 'hr_section_name', 'hr_section_name_bn')->get();
-                $com['subSection']  = DB::table('hr_subsection_new')->select('hr_subsection_id', 'hr_subsection_name', 'hr_subsec_name_bn')->get();
+                $com['department'] = DB::table('hr_department_new')
+                    ->select('hr_department_id', 'hr_department_name', 'hr_department_name_bn')
+                    ->get()
+                    ->keyBy('hr_department_id')
+                    ->map(fn($item) => (array) $item)
+                    ->toArray();
+
+                $com['section'] = DB::table('hr_section_new')
+                    ->select('hr_section_id', 'hr_section_name', 'hr_section_name_bn')
+                    ->get()
+                    ->keyBy('hr_section_id')
+                    ->map(fn($item) => (array) $item)
+                    ->toArray();
+
+                $com['subSection'] = DB::table('hr_subsection_new')
+                    ->select('hr_subsection_id', 'hr_subsection_name', 'hr_subsec_name_bn')
+                    ->get()
+                    ->keyBy('hr_subsection_id')
+                    ->map(fn($item) => (array) $item)
+                    ->toArray();
                 $adjustFile = '-new';
             }else{
                 $com['department']  = department_by_id();
@@ -332,9 +349,9 @@ class SalaryReportController extends Controller
                 return response(['view' => $view]);
             }
             if(isset($request->sheet) && $request->sheet == '1'){
-                $view = view('hr.operation.salary.payslip'.$adjustFile, $com)->render();
+                $view = view('hr.operation.salary.payslip', $com)->render();
             }else{
-                $view = view('hr.operation.salary.disbursed'.$adjustFile, $com)->render();
+                $view = view('hr.operation.salary.disbursed', $com)->render();
             }
             return response(['view' => $view]);
         } catch (\Exception $e) {

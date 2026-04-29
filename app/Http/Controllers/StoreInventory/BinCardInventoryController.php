@@ -6,6 +6,7 @@ use App\Exceptions\UserDisplayableException;
 use App\Exports\StoreInventory\BinCardExport;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\StoreInventory\BinCardListResource;
+use Exception;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Facades\Excel;
@@ -179,8 +180,15 @@ class BinCardInventoryController extends Controller
             ->get();
 
         $unit = unit_by_id()[$data->first()->unit_id];
+        $warehouses = collect(warehouse_by_id())->where('unit_id', $data->first()->unit_id)->map(function ($item) {
+            return [
+                'label' => $item->name,
+                'value' => $item->id
+            ];
+        })->values();
 
         return [
+            'warehouses' => $warehouses,
             'summary' => [
                 'unit_name' => $unit['hr_unit_name'],
                 'unit_address' => $unit['hr_unit_address'],
@@ -196,6 +204,7 @@ class BinCardInventoryController extends Controller
             ],
             'details' => $data->map(function ($row) {
                 return [
+                    'checked' => false,
                     'fcr_id' => $row->fcr_id,
                     'challan_no' => $row->challan_no,
                     'item_name' => $row->item_name,
@@ -226,5 +235,32 @@ class BinCardInventoryController extends Controller
             new BinCardExport($responseData),
             'bin_card.xlsx'
         );
+    }
+
+    public function setWarehouseNBin(Request $request)
+    {
+        DB::beginTransaction();
+        try {
+            if (empty($request->warehouse_id)) {
+                throw new UserDisplayableException("Please set warehouse.");
+            }
+
+            if (empty($request->bin_id)) {
+                throw new UserDisplayableException("Please set bin.");
+            }
+
+            DB::table("mbm_store_inventory.fabric_color_rolls")->whereIn("roll_no", $request->rolls)->update([
+                "warehouse_id" => $request->warehouse_id,
+                "bin_id" => $request->bin_id
+            ]);
+
+            DB::commit();
+
+            return response()->json(['status' => "success", 'message' => "Warehouse and bin set successful!", 'rolls' => $request->rolls], 200);
+        } catch (Exception $ex) {
+            DB::rollBack();
+
+            return response()->json(['status' => "error", 'message' => $ex->getMessage()]);
+        }
     }
 }

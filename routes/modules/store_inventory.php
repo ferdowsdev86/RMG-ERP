@@ -308,6 +308,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/records', 'BinCardInventoryController@records');
         Route::get('/get_bin_card', 'BinCardInventoryController@getBinCard');
         Route::get('/get_bin_card_excel', 'BinCardInventoryController@downloadBinCard');
+        Route::post('/set_warehouse_n_bin', 'BinCardInventoryController@setWarehouseNBin');
     });
 
     Route::group(['prefix' => 'final_inventory'], function () {

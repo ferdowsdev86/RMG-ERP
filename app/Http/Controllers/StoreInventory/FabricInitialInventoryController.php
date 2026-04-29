@@ -2755,7 +2755,7 @@ class FabricInitialInventoryController extends Controller
                             $other_data = [
                                 'bom_id'            => $n['bom_id'],
                                 'pi_consumption'    => $n['pi_consumption'],
-                                'uom_id'            => $n['uom_id'],
+                                'uom_id'            => $n['uom_id']??6,
                                 'bin_id'            => $n['bin_id'],
                                 'unit_id'           => $n['unit_id'],
                                 'item_type'         => 1,

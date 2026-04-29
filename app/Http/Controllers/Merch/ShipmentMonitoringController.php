@@ -130,14 +130,16 @@ class ShipmentMonitoringController extends Controller
             $filteredPos = $poFilterQ->get();
             $filteredPoIds = $filteredPos->pluck('po_id')->filter()->all();
 
-            // Shipment summed by order_id but only for filtered POs
+            // Shipment summed by order_id but only for filtered POs where ex_factory_date is not null
             if (count($filteredPoIds) > 0) {
                 $shipmentByOrderForSummary = DB::table('mbmcomm.export_child_po_info as ecpi')
+                    ->leftJoin('mbmcomm.export_master as em', 'em.id', '=', 'ecpi.export_master_id')
                     ->select(
                         'ecpi.mr_order_entry_order_id as order_id',
                         DB::raw('SUM(COALESCE(ecpi.inv_qty, 0)) as ship_qty')
                     )
                     ->whereIn('ecpi.mr_purchase_order_id', $filteredPoIds)
+                    ->whereNotNull('em.ex_factory_date')
                     ->groupBy('ecpi.mr_order_entry_order_id')
                     ->get()
                     ->keyBy('order_id');
@@ -270,6 +272,7 @@ class ShipmentMonitoringController extends Controller
                         DB::raw('SUM(COALESCE(ecpi.inv_qty, 0)) as ship_qty')
                     )
                     ->whereIn('ecpi.mr_purchase_order_id', $poIds)
+                    ->whereNotNull('em.ex_factory_date')
                     ->groupBy('ecpi.mr_purchase_order_id')
                     ->get()
                     ->keyBy('mr_purchase_order_id');

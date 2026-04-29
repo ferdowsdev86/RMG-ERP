@@ -1,5 +1,5 @@
 @extends('hr.layout')
-@section('title', 'Incentive Audit Approval List')
+@section('title', 'Incentive Approved List')
 
 @section('main-content')
     @push('css')
@@ -344,12 +344,12 @@
         <div class="main-content-inner">
             <div class="page-content">
 
-                <div class="report-title">Incentive Audit Approval List</div>
+                <div class="report-title">Incentive Approved List</div>
 
                 <!-- Filter Section -->
                 <div class="filter-section">
                     <div class="filter-card">
-                        <form method="GET" action="{{ route('incentive.allocations.auditList') }}" id="filterForm">
+                        <form method="GET" action="{{ route('incentive.allocations.auditApprovalList') }}" id="filterForm">
                             <div class="row">
                                 <div class="col-md-3">
                                     <div class="filter-label">Unit</div>
@@ -423,7 +423,7 @@
                                     <button type="submit" class="btn-filter" id="filterSubmitBtn">
                                         <i class="fa fa-search"></i> Filter
                                     </button>
-                                    <a href="{{ route('incentive.allocations.auditList') }}" class="btn-reset">
+                                    <a href="{{ route('incentive.allocations.approvedList') }}" class="btn-reset">
                                         <i class="fa fa-refresh"></i> Reset
                                     </a>
                                 </div>
@@ -501,37 +501,8 @@
                                     <td>
                                         <button type="button" class="btn-view view-allocation"
                                             data-id="{{ $list->id }}" data-unit="{{ $list->unit_name }}"
-                                            data-line="{{ $list->hr_line_name }}" data-bill-date="{{ $list->bill_date }}">
-                                            <i class="fa fa-eye"></i> View
-                                        </button>
-                                        {{-- edit option --}}
-                                        @if (
-                                            (auth()->user()->id == $list->created_by && $list->is_hr_confirm != 'confirmed') ||
-                                                auth()->user()->hasRole('Super Admin'))
-                                            <a href="{{ route('employee.allocations.edit', $list->id) }}"
-                                                class="btn-view-1" style="background: #ffc107; color: #000;">
-                                                <i class="fa fa-edit"></i> Edit
-                                            </a>
-                                        @endif
-                                        @if ((auth()->user()->id == 458 && $list->is_hr_confirm != 'confirmed') || auth()->user()->hasRole('Super Admin'))
-                                            <a href="javascript:void(0);" class="btn-view-1 delete-allocation"
-                                                style="background: #d34141; color: #fff;" data-id="{{ $list->id }}">
-                                                <i class="fa fa-trash"></i> Delete
-                                            </a>
-                                        @endif
-                                        <button type="button" class="btn-stage manage-stage" data-id="{{ $list->id }}"
-                                            data-unit="{{ $list->unit_name }}" data-line="{{ $list->hr_line_name }}"
-                                            data-stage-data="{{ $list->is_hr_confirm
-                                                ? json_encode([
-                                                    'is_hr_confirm' => $list->is_hr_confirm,
-                                                    'hr_confirm_comment' => $list->hr_confirm_comment,
-                                                    'hr_confirm_date' => $list->hr_confirm_date,
-                                                    'is_audit_confirm' => $list->is_audit_confirm,
-                                                    'audit_confirm_comment' => $list->audit_confirm_comment,
-                                                    'audit_confirm_date' => $list->audit_confirm_date,
-                                                ])
-                                                : '{}' }}">
-                                            <i class="fa fa-cog"></i> Stage
+                                            data-line="{{ $list->hr_line_name }}" data-bill-date="{{ $list->bill_date }}" title="View">
+                                            <i class="fa fa-eye"></i>
                                         </button>
                                     </td>
                                 </tr>
@@ -656,7 +627,7 @@
                                 <div class="form-group">
                                     <label for="is_hr_confirm">HR Status</label>
                                     <select class="form-control" name="is_hr_confirm" id="is_hr_confirm">
-                                        <option value="pending">Pending</option>
+                                        {{-- <option value="pending">Pending</option> --}}
                                         <option value="confirmed">Confirmed</option>
                                         <option value="rejected">Rejected</option>
                                     </select>

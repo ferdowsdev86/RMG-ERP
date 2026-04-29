@@ -3243,12 +3243,12 @@
                                                     <b v-if="parseInt(item.country_id) === 99 || parseInt(item.mr_buyer_b_id) === 138 || parseInt(item.mr_buyer_b_id) === 70"><br>Swift No: {{ item.lc_bank_branch_swift_code }}<br v-if="parseInt(item.mr_buyer_b_id) === 70"> Account No: {{ item.lc_bank_branch_acc_no }}</b>
                                                 </p>
                                             </td>
-                                            <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
+                                            <td style="text-transform:uppercase;vertical-align:top !important;text-decoration-thickness: 2px;padding: 5px;" width="50%" v-if="[44,170,206].includes(parseInt(item.mr_buyer_b_id))">
                                                 <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">ULTIMATE CONSIGNEE / BUYER:</b></p>
                                                 <p style="margin:0;" v-if="parseInt(item.mr_buyer_b_id) === 44">
                                                     <b>JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</b>
                                                 </p>
-                                                <p style="margin:0;" v-else-if="parseInt(item.mr_buyer_b_id) === 170">
+                                                <p style="margin:0;" v-else>
                                                     <b v-html="item.address"></b>
                                                 </p>
                                             </td>
@@ -3304,14 +3304,14 @@
                                                             <b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;" v-else>For Account And Risk Of:</b>
                                                         </p>
                                                         <p style="margin:0;">
-                                                            <b v-if="[44,170].includes(parseInt(item.mr_buyer_b_id))">
+                                                            <b v-if="[44,170,206].includes(parseInt(item.mr_buyer_b_id))"><!--44=JCP,170=Piazza Italia,206=Lucky Brand-->
                                                                 GREAT SYNERGY LIMITED <br>UNIT D, 8/F, MORRISON PLAZA, 9 <br>MORRISON HILL ROAD, WANCHAI, HONG KONG
                                                             </b>
                                                             <b v-html="item.address" v-else></b>
                                                         </p>
                                                     </td>
                                                     <td style="text-transform:uppercase;vertical-align:top !important;padding: 5px;" width="50%">
-                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{[44,170].includes(parseInt(item.mr_buyer_b_id)) ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
+                                                        <p style="margin:0;margin-bottom:2px;"><b style="text-decoration:underline;text-decoration-thickness: 1.2px;margin:0;">{{[44,170,206].includes(parseInt(item.mr_buyer_b_id)) ? 'Delivery To Party:' : 'Notify Party:'}}</b></p>
                                                         <div style="margin:0;font-weight: bold;" v-html="item.np_address" class="custom-address"></div>
 
                                                         <!-- <p style="margin:0;">
@@ -3493,7 +3493,7 @@
                                         <td style="text-align:left;border-right:0px;text-transform:uppercase;padding:5px;"><b>Feeder VSL : {{ item.feeder_vessel }} {{ item.feeder_voyage_no }}</b></td>
                                         <td style="text-align:left;text-transform:uppercase;padding:5px;"><b>Sailing On/Or About : {{ item.vessel_sail }}</b></td>
                                     </tr>
-                                    <tr v-if="parseInt(item.mr_buyer_b_id) === 44">
+                                    <tr v-if="[44,206].includes(parseInt(item.mr_buyer_b_id))">
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>AS PER CONTRACT: {{ item.buyer_contract }}</b></td>
                                         <td colspan="2" style="text-align:left;text-transform:uppercase;padding:5px;"><b>PAYMENT: T.T PAYMENT</b></td>
                                     </tr>

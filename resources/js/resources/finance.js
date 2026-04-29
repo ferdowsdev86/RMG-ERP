@@ -17,6 +17,8 @@ Vue.component('product-coa-setup', require('./../components/Finance/ProductCOA/I
 Vue.component('cash-budget', require('./../components/Finance/CashBudgetReport/Index.vue').default);
 Vue.component('cash-budget-transfer', require('./../components/Finance/CashBudgetReport/Transfer.vue').default);
 Vue.component('cash-budget-input', require('./../components/Finance/CashBudgetReport/Input.vue').default);
+Vue.component('cash-budget-hod-approve', require('./../components/Finance/CashBudgetReport/HodApprove.vue').default);
+Vue.component('cash-budget-finance-approve', require('./../components/Finance/CashBudgetReport/FinanceApprove.vue').default);
 Vue.component('cash-budget-report', require('./../components/Finance/CashBudgetReport/Report.vue').default);
 Vue.component('general-budget-report', require('./../components/Finance/CashBudgetReport/GeneralReport.vue').default);
 

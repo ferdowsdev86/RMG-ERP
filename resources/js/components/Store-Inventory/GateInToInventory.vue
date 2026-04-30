@@ -2632,16 +2632,27 @@
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Order No. </th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Style </th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Acc Code </th>
-                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Qty</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Article</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">PO No.</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Country</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Color</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Tape Color</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Size</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Length</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Shade</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Brand</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Tex</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Inv Qty</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Booking Qty</th>
 
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <template v-if="accDetailsLoader">
-                                            <i class="fa fa-spinner fa-spin"></i>
+                                            <tr><td :colspan="acc_edit ? 15 : 14" class="text-center"><i class="fa fa-spinner fa-spin"></i></td></tr>
                                         </template>
                                         <template v-else>
-                                            <tr v-for="(item, k) in acc_details_list" :key="k" class="text-center">
+                                            <tr v-for="(item, k) in acc_details_list" :key="k" class="text-center" style="white-space: nowrap;">
                                                 <td v-show="acc_edit">
                                                     <div class="checkboxes__item">
                                                             <label class="checkbox style-c">
@@ -2661,15 +2672,27 @@
                                                 <td>{{  selected_acc.order_code }}</td>
                                                 <td>{{  selected_acc.stl_no }}</td>
                                                 <td>{{ item.acc_code }}</td>
+                                                <td>{{ item.art_name }}</td>
+                                                <td>{{ item.po_no }}</td>
+                                                <td>{{ item.cnt_name }}</td>
+                                                <td>{{ item.clr_name }}</td>
+                                                <td>{{ item.tape_color }}</td>
+                                                <td>{{ item.size ?? item.size_name }}</td>
+                                                <td>{{ item.size_length }}</td>
+                                                <td>{{ item.shade_name }}</td>
+                                                <td>{{ item.brand_name }}</td>
+                                                <td>{{ item.tex_name }}</td>
                                                 <td>{{ item.remaining_qty }}</td>
+                                                <td>{{ item.booking_qty }}</td>
                                            
                                             </tr>
                                         </template>
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <th :colspan="acc_edit ? 5 :4">Total</th>
+                                            <th :colspan="acc_edit ? 15 : 14">Total</th>
                                             <th class="text-center">{{ acc_details_list.reduce((total,{remaining_qty}) => Number(total)+Number(remaining_qty||0),0) }}</th>
+                                            <th class="text-center">{{ acc_details_list.reduce((total,{booking_qty}) => Number(total)+Number(booking_qty||0),0) }}</th>
                                         </tr>
                                     </tfoot>
                                 </table>

@@ -1765,11 +1765,13 @@ export default {
             return resultArray;
         },
         allowedoperations() {
-            if (this.fields.unit_id != undefined && this.fields.unit_id == 1 && !this.attributes.special_entry) {
-                return [{'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}]
+            let operations = [{'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}];
+
+            if (this.attributes.cutting_out_production == true) {
+                operations.unshift({'label': 'Cutting', 'value': 1})
             }
 
-            return [{'label': 'Cutting', 'value': 1}, {'label': 'Sewing', 'value': 2}, {'label': 'Finishing', 'value': 3}]
+            return operations;
         }
         // displayHourlyOutputTable() {
         //     return this.hourlyOutputData.length > 0;

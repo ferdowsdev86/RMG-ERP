@@ -371,9 +371,8 @@
                       </tr>
                     </tfoot>
                   </table>
-                  
                   <template v-if="attrs.action === 'input'">
-                    <template v-if="parseInt(employee_budget_data.length) > 0 && [0, 3].includes(parseInt(employee_budget_data[0]['status']))">
+                    <template v-if="parseInt(employee_budget_data.length) === 0 || (parseInt(employee_budget_data.length) > 0 && employee_budget_data[0]['status'] == null) || (parseInt(employee_budget_data.length) > 0 && [0, 3].includes(parseInt(employee_budget_data[0]['status'])))">
                       <button
                         class="btn btn-warning float-right"
                         :disabled="dataSubmitLoader"
@@ -385,7 +384,7 @@
 
                         <!-- Button Text -->
                         <span>
-                          {{ view_mode === 0 ? "Make Draft" : "Final Save" }}
+                          {{ view_mode === 0 ? "Make Draft" : "Save" }}
                         </span>
                       </button>
                     </template>

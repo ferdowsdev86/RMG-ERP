@@ -573,17 +573,16 @@ class BudgetController extends Controller
                     $budget_amount = 0;
                     // if ($req->action == 'input') {
                     if($ftc['cbe_id'] > 0){
-                        $qry = CashBudgetEmployee::find($ftc['cbe_id']);
-                        $qry->budget_amount = $ftc['budget_amount'];
-                        $qry->status = 3;
+                        $qry = CashBudgetEmployee::find($ftc['cbe_id']);                        
                     } else if($ftc['cbe_id'] == "" && $ftc['budget_amount'] > 0){
                         $qry = new CashBudgetEmployee;
                         $qry->cash_budget_transfer_child_id = $ftc['cbtc_id'];
-                        $qry->budget_amount = $ftc['budget_amount'];
-                        $qry->budget_input_by = auth()->id();
-                        $qry->status = 3;
-                        $qry->save();
+                        $qry->budget_input_by = auth()->id();                        
                     }
+
+                    $qry->budget_amount = $ftc['budget_amount'];
+                    $qry->status = 3;
+                    $qry->save();
                         
                     if (!$qry) {
                         DB::rollBack();

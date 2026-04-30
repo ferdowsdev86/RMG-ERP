@@ -564,17 +564,18 @@ class BudgetController extends Controller
                     }
                 }
             } elseif ($req->view_mode == 1) {
-                $cemp_data = collect($req->employee_data)->where('budget_amount', '>', 0);
+                $cemp_data = collect($req->employee_data)
+                    ->filter(function ($item) {
+                        return ($item['budget_amount'] > 0) || ($item['cbe_id'] > 0);
+                    });
                 // dd($cemp_data);
                 foreach ($cemp_data as $ftc) {
                     $budget_amount = 0;
                     // if ($req->action == 'input') {
                     if($ftc['cbe_id'] > 0){
-                        $qry = DB::table('pms.cash_budget_employee')->where('id', $ftc['cbe_id'])
-                            ->update([
-                                'budget_amount' => $ftc['budget_amount'],
-                                'status' => 3
-                            ]);
+                        $qry = CashBudgetEmployee::find($ftc['cbe_id']);
+                        $qry->budget_amount = $ftc['budget_amount'];
+                        $qry->status = 3;
                     } else if($ftc['cbe_id'] == "" && $ftc['budget_amount'] > 0){
                         $qry = new CashBudgetEmployee;
                         $qry->cash_budget_transfer_child_id = $ftc['cbtc_id'];
@@ -586,7 +587,7 @@ class BudgetController extends Controller
                         
                     if (!$qry) {
                         DB::rollBack();
-                        $data['message'] = 'Unable to save data';
+                        $data['message'] = 'Unable to save data..';
                         return $data;
                     }
                     $budget_amount = DB::table('pms.cash_budget_employee')

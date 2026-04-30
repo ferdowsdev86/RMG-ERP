@@ -32,7 +32,10 @@ Route::prefix('/accounting')->as('accounting.')->group(function (){
     Route::get('budget/input', 'Myaccounting\BudgetController@budgetInput');
     Route::get('budget/input-data', 'Myaccounting\BudgetController@budgetInputData');
     Route::get('budget/get-individual-input-data', 'Myaccounting\BudgetController@getIndividualBudgetInputData');
-    Route::get('budget/approve', 'Myaccounting\BudgetController@budgetInput');
+    // Route::get('budget/approve', 'Myaccounting\BudgetController@budgetInput');
+    Route::get('budget/approve', 'Myaccounting\BudgetController@budgetApprove');
+    Route::get('budget/get-hod-data', 'Myaccounting\BudgetController@hod_data');
+    Route::get('budget/get-finance-data', 'Myaccounting\BudgetController@finance_data');
     Route::get('budget/report', 'Myaccounting\BudgetController@budgetReport');
     Route::get('budget/report-data', 'Myaccounting\BudgetController@budgetReportData');
     Route::get('budget/report-data-pdf', 'Myaccounting\BudgetController@budgetReportDataPdf');

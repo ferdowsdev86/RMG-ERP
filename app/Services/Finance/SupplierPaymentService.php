@@ -274,6 +274,11 @@ class SupplierPaymentService
                 $bill->payment_status = $item->payment_status;
                 if($item->bill_type == 'po-advance'){
                     $bill->amount = number_format($item->sub_total_amount, 2, '.', '');
+                    $advance_amount = 0;
+                    if(isset($po_advance[$item->purchase_order_id])){
+                        $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
+                    }
+                    
                     $bill->advance_amount = 0;
                     $bill->due_amount = $item->total_amount - ($item->paid_amount > 0 ? $item->paid_amount - $vat_amount - $tax_amount : 0);
                     $bill->due_amount = $bill->due_amount > 0 ? number_format($bill->due_amount, 2, '.', '') : 0;
@@ -307,6 +312,14 @@ class SupplierPaymentService
                     } else {
                         $tax_amount = 0;
                     } 
+
+                    if($compliance_status == 1){
+                        if($vat_compliance == 1){
+                            $vat_amount = $vat_amount;
+                        } else if($vat_compliance == 0){
+                            $vat_amount = 0;
+                        }
+                    }
 
                     $bill->tax_amount = $bill->due_amount > 0 ? number_format($tax_amount, 2, '.', '') : 0;
                     $bill->vat_amount = $bill->due_amount > 0 ? number_format($vat_amount, 2, '.', '') : 0;
@@ -356,6 +369,14 @@ class SupplierPaymentService
                         } else {
                             $tax_amount = 0;
                         } 
+
+                        if($compliance_status == 1){
+                            if($vat_compliance == 1){
+                                $vat_amount = $vat_amount;
+                            } else if($vat_compliance == 0){
+                                $vat_amount = 0;
+                            }
+                        }
 
                         $bill->tax_amount = number_format($tax_amount, 2, '.', '');
                         $bill->vat_amount = number_format($vat_amount, 2, '.', '');

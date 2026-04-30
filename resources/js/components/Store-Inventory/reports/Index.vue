@@ -114,7 +114,7 @@
                             </div>
                             <!-- <template v-if="fields.searchBy == 'challan'"> -->
 
-                                <div  v-if="!['daily_fabric_delivery_to_cutting', 'erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','fabric_delivery_report','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
+                                <div  v-if="!['internal_transfer_report_summary', 'daily_fabric_delivery_to_cutting', 'erp_issue_received','fabric_current_inventory','fabric_return','warehouse_fabric_summary','erp_issue','fabric_delivery_report','erp_return','erp_received','order_status','direct_issue','direct_received','updated_roll_details','erp_stock', 'fabric_reconcilition_report', 'fabric_transaction_report'].includes(fields.report_type)" class="form-group has-float-label select-search-group capitalize " :class="(fields.report_type != 'initial_inventory' && fields.report_type != 'challan_received')?'has-required':''">
                                     <v-select v-model="fields.challans"
                                         :options="challans"
                                         :filterable="false"
@@ -128,6 +128,37 @@
                                             ...</template>
                                     </v-select>
                                     <label for="challan_no">Challan No.</label>
+                                </div>
+
+                                <div v-if="fields.report_type == 'fabric_inventory_n_inspection_status'"
+                                    class="form-group has-float-label select-search-group capitalize">
+
+                                    <v-select
+                                        v-model="fields.headcut_status"
+                                        :options="[{ label: 'Yes', value: 1 }, { label: 'No', value: 0 }]"
+                                        :filterable="false"
+                                        label="label"
+                                        :reduce="item => item.value"
+                                        placeholder="Select headcut status..."
+                                        id="headcut"
+                                    ></v-select>
+
+                                    <label for="headcut">Headcut</label>
+                                </div>
+                                <div v-if="fields.report_type == 'internal_transfer_report_summary'"
+                                    class="form-group has-float-label select-search-group capitalize">
+
+                                    <v-select
+                                        v-model="fields.item"
+                                        :options="[{ label: 'Fabric', value: 'fabric' }, { label: 'Pocketing', value: 'pocketing' }, { label: 'Interlining', value: 'interlining' }, { label: 'Contrast', value: 'contrast' }]"
+                                        :filterable="false"
+                                        label="label"
+                                        :reduce="item => item.value"
+                                        placeholder="Select an Item..."
+                                        id="item"
+                                    ></v-select>
+
+                                    <label for="item">Item</label>
                                 </div>
                             <!-- </template> -->
                             <!-- <template v-if="fields.report_type === 'four_point_inspection' && fields.searchBy == 'invoice'">
@@ -643,7 +674,9 @@ export default {
                 items:[],
                 type: null,
                 warehouse_id:null,
-                bin_id:[]
+                bin_id:[],
+                item: null,
+                headcut_status: null,
             },
             color_list:[],
             article_list:[],
@@ -665,6 +698,8 @@ export default {
                 { key: "ERP Received", value: "erp_received" },
                 { key: "ERP Issue & Received", value: "erp_issue_received" },
                 { key: "Daily Fabric Delivery to Cutting", value: "daily_fabric_delivery_to_cutting" },
+                { key: "Fabric Inventory and Inspection Status", value: "fabric_inventory_n_inspection_status" },
+                { key: "Internal Transfer Report Summary", value: "internal_transfer_report_summary" },
                 { key: "Fabric Return", value: "fabric_return" },
                 { key: "Warehouse Fabric Summary", value: "warehouse_fabric_summary" },
                 { key: "Head Cut", value: "headcut_report" },
@@ -861,7 +896,7 @@ export default {
                 message = 'Please select at least one Unit.';
                 // console.log(message);
             }
-            if(!['daily_fabric_delivery_to_cutting', 'erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report','hourly_headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report', 'booking_report'].includes(this.fields.report_type) && !this.fields.challans){
+            if(!['fabric_inventory_n_inspection_status', 'internal_transfer_report_summary','daily_fabric_delivery_to_cutting', 'erp_issue_received','fabric_current_inventory','erp_issue','fabric_delivery_report','warehouse_fabric_summary', 'headcut_report','hourly_headcut_report','fabric_return','erp_received','erp_return','order_status','direct_issue','direct_received','challan_received', 'initial_inventory','updated_roll_details','erp_stock', 'challan_monitoring', 'fabric_reconcilition_report', 'fabric_transaction_report', 'booking_report'].includes(this.fields.report_type) && !this.fields.challans){
                 flag = false;
                 message = "Challan No required!";
             }

@@ -107,10 +107,8 @@
                           <td class="text-center">{{ dt.cost_center }}</td>
                           <td class="text-center">{{ formatMonthYear(dt.month) }}</td>
                           <td class="text-right">{{ numberFormat(dt.budget_amount) }}</td>
-                          <td class="text-right">
-                            {{ numberFormat(dt.hod_approved_amount > 0 ? dt.hod_approved_amount : (dt.approved_amount > 0 ? dt.approved_amount : dt.budget_amount)) }}
-                          </td>
-                          <td class="text-right">{{ numberFormat(dt.approved_amount > 0 ? dt.approved_amount : (dt.hod_approved_amount > 0 ? dt.hod_approved_amount : dt.budget_amount)) }}</td>
+                          <td class="text-right">{{ numberFormat(dt.hod_approved_amount) }}</td>
+                          <td class="text-right">{{ numberFormat(dt.approved_amount) }}</td>
                           <td class="nowrap">{{ dt.budgetInputBy }}</td>
                           <td>{{ dt.hodApprovedBy }}</td>
                           <td>{{ dt.budgetApprovedBy }}</td>
@@ -639,14 +637,14 @@ export default {
     total_hod_approved_amount() {
       return this.budget_data
         .reduce((sum, row) => {
-          return sum + (parseFloat(row.hod_approved_amount > 0 ? row.hod_approved_amount : (row.approved_amount > 0 ? row.approved_amount : row.budget_amount)) || 0);
+          return sum + (parseFloat(row.hod_approved_amount) || 0);
         }, 0)
         .toFixed(2);
     },
     total_approved_amount() {
       return this.budget_data
         .reduce((sum, row) => {
-          return sum + (parseFloat(row.approved_amount > 0 ? row.approved_amount : (row.hod_approved_amount > 0 ? row.hod_approved_amount : (row.budget_amount > 0 ? row.budget_amount : 0))) || 0);
+          return sum + (parseFloat(row.approved_amount) || 0);
         }, 0)
         .toFixed(2);
     },
@@ -806,7 +804,7 @@ export default {
         this.modalLoader = true;
         await axios
         .get("/accounting/budget/get-individual-input-data", {
-          params: {id: '', unit_id: row.unit_id, month: row.month, user_id: parseInt(row.budget_input_by) },
+          params: {id: '', unit_id: row.unit_id, cost_center_id: row.cost_center_id, month: row.month, user_id: parseInt(row.budget_input_by) },
         })
         .then((res) => {
           // console.log(res.data);
@@ -821,7 +819,7 @@ export default {
         this.modalLoader = true;
         await axios
           .get("/accounting/budget/get-individual-input-data", {
-            params: { id: '', unit_id: row.unit_id, month: row.month, user_id: this.user_id },
+            params: { id: '', unit_id: row.unit_id, cost_center_id: row.cost_center_id, month: row.month, user_id: this.user_id },
           })
           .then((res) => {
             console.log(res.data);

@@ -304,6 +304,7 @@ class BudgetController extends Controller
             foreach ($budgetData as $key => $ftc) {
                 $app_data = [];
                 if($finance_approve){
+                    $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? $ftc['approved_amount'];
                     $app_data['approved_amount'] = $ftc['approved_amount'] ?? $ftc['hod_approved_amount'];
                     $app_data['budget_approved_by'] = auth()->id();
                     $app_data['budget_approved_at'] = now();
@@ -563,23 +564,35 @@ class BudgetController extends Controller
                     }
                 }
             } elseif ($req->view_mode == 1) {
-                foreach ($req->employee_data as $ftc) {
+                $cemp_data = collect($req->employee_data)->where('budget_amount', '>', 0);
+                // dd($cemp_data);
+                foreach ($cemp_data as $ftc) {
                     $budget_amount = 0;
-                    if ($req->action == 'input') {
+                    // if ($req->action == 'input') {
+                    if($ftc['cbe_id'] > 0){
                         $qry = DB::table('pms.cash_budget_employee')->where('id', $ftc['cbe_id'])
                             ->update([
                                 'budget_amount' => $ftc['budget_amount'],
-                                'status' => $req->view_mode == 1 ? 3 : 0,
+                                'status' => 3
                             ]);
-                        if (!$qry) {
-                            DB::rollBack();
-                            $data['message'] = 'Unable to save data';
-                            return $data;
-                        }
-                        $budget_amount = DB::table('pms.cash_budget_employee')
-                            ->where('cash_budget_transfer_child_id', $ftc['cbtc_id'])
-                            ->sum('budget_amount');
+                    } else if($ftc['cbe_id'] == "" && $ftc['budget_amount'] > 0){
+                        $qry = new CashBudgetEmployee;
+                        $qry->cash_budget_transfer_child_id = $ftc['cbtc_id'];
+                        $qry->budget_amount = $ftc['budget_amount'];
+                        $qry->budget_input_by = auth()->id();
+                        $qry->status = 3;
+                        $qry->save();
                     }
+                        
+                    if (!$qry) {
+                        DB::rollBack();
+                        $data['message'] = 'Unable to save data';
+                        return $data;
+                    }
+                    $budget_amount = DB::table('pms.cash_budget_employee')
+                        ->where('cash_budget_transfer_child_id', $ftc['cbtc_id'])
+                        ->sum('budget_amount');
+                    // }
 
                     $master->status = 3;
 
@@ -774,9 +787,12 @@ class BudgetController extends Controller
 
     public function getIndividualBudgetInputData(Request $req){
         $qry = DB::table('pms.cash_budget_transfer as cbt')
-            ->leftJoin('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', 'cbt.id')
-            ->leftJoin('pms.cash_budget_employee as cbe', 'cbe.cash_budget_transfer_child_id', 'cbtc.id')
-            ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
+            ->leftJoin('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', '=', 'cbt.id')
+            ->leftJoin('pms.cash_budget_employee as cbe', function ($join) use ($req) {
+                $join->on('cbe.cash_budget_transfer_child_id', '=', 'cbtc.id')
+                    ->where('cbe.budget_input_by', $req->user_id);
+            })
+            ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', '=', 'cbtc.coa_id')
             ->select(
                 'cbt.id as cbt_id',
                 'cbtc.id as cbtc_id',
@@ -784,14 +800,18 @@ class BudgetController extends Controller
                 'cbe.budget_input_by',
                 'cbe.budget_amount',
                 'cbe.hod_approved_amount',
-                DB::raw('CASE WHEN cbe.approved_amount > 0 THEN cbe.approved_amount ELSE cbe.hod_approved_amount END as approved_amount'),
+                DB::raw('CASE 
+                    WHEN COALESCE(cbe.approved_amount, 0) > 0 
+                    THEN cbe.approved_amount 
+                    ELSE cbe.hod_approved_amount 
+                END as approved_amount'),
                 'coa.name as coa_name',
                 'coa.code as coa_code',
                 'cbe.status'
             )
             ->where('cbt.month', $req->month)
             ->where('cbt.unit_id', $req->unit_id)
-            ->where('cbe.budget_input_by', $req->user_id)
+            ->where('cbt.cost_center_id', $req->cost_center_id)
             ->get();
         return $qry;
     }

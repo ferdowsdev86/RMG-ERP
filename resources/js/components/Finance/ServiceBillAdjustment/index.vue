@@ -2389,7 +2389,7 @@ export default {
             }
           }
 
-          if (this.inputFields.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
+          if([2, 4].includes(parseInt(this.inputFields.payment_method)) && this.inputFields.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
             flag++;
             $.notify("Cheque number is missing", "error");
           }
@@ -2536,7 +2536,6 @@ export default {
       let payable_amount = parseFloat(cash_amount) < 0 ? Math.abs(cash_amount) : 0;
 
       this.fieldsConfirm.amount_paid = amount_paid;
-      // console.log(this.fieldsConfirm.amount_paid);
       this.fieldsConfirm.iou_balance = iou_balance + payable_amount;
       this.fieldsConfirm.tax_amount = tax_amount;
       this.fieldsConfirm.iou_balance_narration =
@@ -2707,7 +2706,7 @@ export default {
       }
     },
 
-    viewBillRecieve(data, k) {
+    viewBillRecieve(data, k) {    
       this.viewData = { ...data.subject, billData: {} };
       if (parseInt(data.subject.bill_receive_type) == 22) {
         axios
@@ -2772,18 +2771,31 @@ export default {
       this.fieldsConfirm.payment_date = null;
       this.fieldsConfirm.compliance_status = parseInt(data.subject.compliance_status);
       this.fieldsConfirm.vat_compliance = parseInt(data.subject.vat_compliance);
+
+      this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
+      this.fieldsConfirm.tax_amount = data.subject.tax_amount;
       let comp_sts = this.fieldsConfirm.compliance_status;
       let vat_comp = this.fieldsConfirm.vat_compliance;
+
       let do_vat = data.subject.vat_amount;
+      if(parseFloat(data.subject.vat_percentage) > 0){
+        let vat_p = parseFloat(data.subject.vat_percentage) + 100;
+        let net_a = (this.fieldsConfirm.amount / vat_p) * 100;
+        do_vat = parseFloat(net_a * (data.subject.vat_percentage/100)).toFixed(2);
+
+        //tax part
+        if(data.subject.tax_pct > 0){
+          this.fieldsConfirm.tax_amount = parseFloat(net_a * (data.subject.tax_pct/100)).toFixed(2);
+        }
+      }
+
       this.fieldsConfirm.vat_amount =
         comp_sts == 1 && vat_comp == 1
           ? do_vat
           : comp_sts == 1 && vat_comp == 0
             ? 0
             : do_vat;
-      this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
-      this.fieldsConfirm.tax_amount = data.subject.tax_amount;
-      // console.log(this.fieldsConfirm.tax_amount, this.fieldsConfirm.compliance_status);
+      
       if (this.fieldsConfirm.compliance_status == 1) {
         if (do_vat > 0) {
           this.vat_apply_checked = true;
@@ -2951,7 +2963,7 @@ export default {
         }
       }
 
-      if ([2, 5].includes(parseInt(this.fieldsConfirm.payment_method)) && this.fieldsConfirm.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
+      if ([2, 4].includes(parseInt(this.fieldsConfirm.payment_method)) && this.fieldsConfirm.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
         flag = true;
         $.notify("Cheque number is missing", "error");
       }

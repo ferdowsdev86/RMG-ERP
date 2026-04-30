@@ -851,7 +851,8 @@ class NewBookingController extends Controller
                                 // 's.stl_no as style',
                                 // 'se.se_name as season',
                                 // 'a.art_name as article',
-                                DB::raw("GROUP_CONCAT(DISTINCT a.art_name ORDER BY a.art_name SEPARATOR ', ') AS article"),
+                                // DB::raw("GROUP_CONCAT(DISTINCT a.art_name ORDER BY a.art_name SEPARATOR ', ') AS article"),
+                                DB::raw("a.art_name AS article"),
                                 'a.construction',
                                 'a.composition',
                                 'd.unit_consumption as consumption',
@@ -867,8 +868,10 @@ class NewBookingController extends Controller
                                 DB::raw("CONCAT_WS('-', d.clr_id, d.tape_id, d.size_length) as ct_key"),
                                 DB::raw("CONCAT_WS('-', d.po_id, d.clr_id, d.tape_id, d.size_length) as pct_key"),
                                 'obb.bom_term as trade_term',
-                                DB::raw("GROUP_CONCAT(DISTINCT d.size_name ORDER BY d.size_name SEPARATOR ',') AS size_name"),
-                                DB::raw("GROUP_CONCAT(DISTINCT d.mr_product_size_name ORDER BY d.mr_product_size_name SEPARATOR ',') AS mr_product_size_name"),
+                                // DB::raw("GROUP_CONCAT(DISTINCT d.size_name ORDER BY d.size_name SEPARATOR ',') AS size_name"),
+                                DB::raw("d.size_name AS size_name"),
+                                // DB::raw("GROUP_CONCAT(DISTINCT d.mr_product_size_name ORDER BY d.mr_product_size_name SEPARATOR ',') AS mr_product_size_name"),
+                                DB::raw("d.mr_product_size_name AS mr_product_size_name"),
                                 // 'd.size_name',
                                 // 'd.mr_product_size_name',
                             )
@@ -890,12 +893,13 @@ class NewBookingController extends Controller
                             ->where('m.new_booking', 1)
                             ->where('m.id', $booking->id)
                             ->whereIn('b.mr_cat_item_id', [26, 189, 586, 636])
-                            ->when($booking->zipper_library_type == 1, function ($q) {
-                                return $q->groupBy(DB::raw("CONCAT_WS('-', d.po_id, d.clr_id, d.tape_id, d.size_length)"));
-                            })
-                            ->when($booking->zipper_library_type == 2, function ($q) {
-                                return $q->groupBy(DB::raw("CONCAT_WS('-', d.clr_id, d.tape_id, d.size_length)"));
-                            })
+                            // ->when($booking->zipper_library_type == 1, function ($q) {
+                            //     return $q->groupBy(DB::raw("CONCAT_WS('-', d.po_id, d.clr_id, d.tape_id, d.size_length)"));
+                            // })
+                            // ->when($booking->zipper_library_type == 2, function ($q) {
+                            //     return $q->groupBy(DB::raw("CONCAT_WS('-', d.clr_id, d.tape_id, d.size_length)"));
+                            // })
+                            ->groupBy('d.id')
                             ->orderBy('d.id');
 
         $rawZipperData = $zipperQuery->get();

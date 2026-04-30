@@ -11552,26 +11552,39 @@ class GateIn2InventoryController extends Controller
         $group_key = explode('-',$request->grp_key);
         $order_id = $group_key[0];
         $item_id  = $group_key[1];
-        $acc_details = DB::table('mbm_store_inventory.st_inventory')
+        $acc_details = DB::table('mbm_store_inventory.st_inventory as inv')
+        ->leftJoin('mr_article as a','inv.art_id','a.id')
+        ->leftJoin('mr_purchase_order as po','inv.po_id','po.po_id')
+        ->leftJoin('mr_country as cnt','inv.cnt_id','cnt.cnt_id')
+        ->leftJoin('mr_material_color as cl','inv.clr_id','cl.clr_id')
+        ->leftJoin('mr_tape_color as t','inv.tape_id','t.id')
+        ->leftJoin('mr_product_size as sz','inv.size_id','sz.id')
+        ->leftJoin('mr_supplier_shades as sd','inv.shade_id','sd.id')
+        ->leftJoin('mr_thread_brand as br','inv.thread_brand','br.id')
+        ->leftJoin('mr_tex_count as tx','inv.tex_id','tx.id')
+        ->leftJoin('uom','inv.uom_id','uom.id')
         ->where([
-            'order_id' => $order_id,
-            'item_id' => $item_id,
-            'inspection_type' => 'Accessories',
+            'inv.order_id' => $order_id,
+            'inv.item_id' => $item_id,
+            'inv.inspection_type' => 'Accessories',
             // 'roll_stage' => 1
         ])
-        ->selectRaw("id,acc_code,remaining_qty,uom_id,roll_stage,bom_id,CONCAT_WS('-',order_id,
-                            IFNULL(item_id,0),
-                            IFNULL(art_id,0),
-                            IFNULL(po_id,0),
-                            IFNULL(cnt_id,0),
-                            IFNULL(clr_id,0),
-                            IFNULL(size_id,0),
-                            IFNULL(tape_id,0),
-                            IFNULL(size_name,0),
-                            IFNULL(size_length,0),
-                            IFNULL(shade_id,0),
-                            IFNULL(tex_id,0),
-                            IFNULL(thread_brand,0)
+        ->selectRaw("inv.id,inv.acc_code,inv.remaining_qty,inv.booking_qty,inv.uom_id,inv.roll_stage,inv.bom_id,uom.measurement_name as uom_name,
+        a.art_name,po.po_no,cnt.cnt_name,(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,
+        t.tape_color,sz.mr_product_pallete_name as size,inv.size_name,inv.size_length,sd.shade_name,br.name as brand_name,CONCAT(tx.tex_name,' (',tx.length,'M)', tex_type) as tex_name,
+        CONCAT_WS('-',inv.order_id,
+                            IFNULL(inv.item_id,0),
+                            IFNULL(inv.art_id,0),
+                            IFNULL(inv.po_id,0),
+                            IFNULL(inv.cnt_id,0),
+                            IFNULL(inv.clr_id,0),
+                            IFNULL(inv.size_id,0),
+                            IFNULL(inv.tape_id,0),
+                            IFNULL(inv.size_name,0),
+                            IFNULL(inv.size_length,0),
+                            IFNULL(inv.shade_id,0),
+                            IFNULL(inv.tex_id,0),
+                            IFNULL(inv.thread_brand,0)
                         ) as grp_key")
 
         ->get()->groupBy('grp_key');

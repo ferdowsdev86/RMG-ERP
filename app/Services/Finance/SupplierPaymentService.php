@@ -143,7 +143,7 @@ class SupplierPaymentService
         // dd($payment_list);
         if(!$payment_list->isEmpty()){
             $po_advance = [];
-            if($bill_type == 'po'){
+            if($bill_type == 'po' || $bill_type == 'po-advance'){
                 $po_advance = collect(SupplierPayment::where('supplier_id',$request->supplier_id)
                 ->where('bill_type','po-advance')
                 ->whereIn('payment_status',[1,2])
@@ -154,6 +154,7 @@ class SupplierPaymentService
                     $adv_tax = collect($q)->sum('tax_amount');
                     $total_ait_provision = collect($q)->sum('total_ait_provision');
                     $last_tax_amount = collect($q)->sum('last_tax_amount');
+                    $total_adv_amount = collect($q)->sum('total_amount');
 
                     $paid_amount = collect($q)->sum('paid_amount');// + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
                     $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
@@ -165,6 +166,7 @@ class SupplierPaymentService
                         'adv_tax' => $adv_tax, //$total_ait_provision > 0 ? $total_ait_provision : $adv_tax,
                         'total_ait_provision' => $total_ait_provision,
                         'last_tax_amount' => $last_tax_amount,
+                        'total_adv_amount' => $total_adv_amount
                     ];
                 })->all();
                 // dd($po_advance);
@@ -277,9 +279,11 @@ class SupplierPaymentService
                     $advance_amount = 0;
                     if(isset($po_advance[$item->purchase_order_id])){
                         $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
+                        $total_adv_amount = $po_advance[$item->purchase_order_id]['total_adv_amount'];
+                        $advance_amount = $advance_amount > $total_adv_amount ? $total_adv_amount : $advance_amount;
                     }
                     
-                    $bill->advance_amount = 0;
+                    $bill->advance_amount = $advance_amount;
                     $bill->due_amount = $item->total_amount - ($item->paid_amount > 0 ? $item->paid_amount - $vat_amount - $tax_amount : 0);
                     $bill->due_amount = $bill->due_amount > 0 ? number_format($bill->due_amount, 2, '.', '') : 0;
                     $due_amount = $bill->due_amount;

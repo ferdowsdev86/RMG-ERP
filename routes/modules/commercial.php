@@ -230,16 +230,14 @@ Route::group(['prefix' => 'commercial/import', 'namespace' => 'Commercial\Import
 });
 
 Route::group(['prefix' => 'commercial/bank', 'namespace' => 'Commercial\Bank'], function () {
-    Route::group(['prefix' => 'discounting', 'namespace' => 'Discounting'], function () {
-        Route::resource('/', 'DiscountingController');
-        Route::delete('{id}', 'DiscountingController@destroy');
-        Route::get('{id}/edit', 'DiscountingController@edit');
-        Route::put('{id}', 'DiscountingController@update');
-        Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}/{lc_open_bank_id}/{lc_bank_branch_id}', 'DiscountingController@get_export_info');
-        Route::get('get_file_wise_export_info/{file_id}', 'DiscountingController@get_file_wise_export_info');
-        Route::get('get_bank_wise_branch/{bank_id}', 'DiscountingController@get_bank_wise_branch');
-        Route::get('letter/{discounting_master_id}', 'DiscountingController@letter');
-    });
+    Route::get('discounting-datatable', 'Discounting\DiscountingController@dataTable');
+    // Route::group(['prefix' => 'discounting', 'namespace' => 'Discounting'], function () {
+        
+        Route::resource('discounting', 'Discounting\DiscountingController');
+        
+        // Route::get('get_export_info/{unit_id}/{buyer_id}/{file_id}/{lc_open_bank_id}/{lc_bank_branch_id}', 'DiscountingController@get_export_info');
+        // Route::get('get_file_wise_export_info/{file_id}', 'DiscountingController@get_file_wise_export_info');
+    // });
 
     Route::group(['prefix' => 'payment_planning', 'namespace' => 'PaymentPlanning'], function () {
         Route::resource('/', 'PaymentPlanningController');

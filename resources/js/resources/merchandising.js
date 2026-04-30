@@ -106,6 +106,8 @@ Vue.component('order-reconciliation', require('./../components/Merch/reconciliat
 Vue.component('sample-courier-document', require('./../components/Merch/SampleCourier/DocumentList.vue').default);
 //sample requisition
 Vue.component('sample-dashboard', require('../components/Merch/Requisition/Dashboard.vue').default);
+Vue.component('sample-new-dashboard', require('../components/Merch/Sample/NewDashboard.vue').default);
+Vue.component('sample-production-dashboard', require('../components/Merch/Sample/Dashboard/Index.vue').default);
 Vue.component('sample-daily-target', require('../components/Merch/Requisition/DailyTarget.vue').default);
 Vue.component('sample-tracking-report', require('../components/Merch/Requisition/SampleTrackingReport.vue').default);
 Vue.component('sample-requisition-list', require('./../components/Merch/Requisition/SampleRequisitionList.vue').default);
@@ -114,6 +116,8 @@ Vue.component('sample-requisition-edit', require('./../components/Merch/Requisit
 Vue.component('sample-requisition-split', require('./../components/Merch/Requisition/SampleRequisitionSplit.vue').default);
 // reservation
 Vue.component('reservation-list', require('./../components/Merch/Reservation/Index.vue').default);
+// os information
+Vue.component('os-information', require('./../components/Merch/OsInformation/Index.vue').default);
 //stone setup
 Vue.component('stone-setup', require('./../components/Merch/setup/StoneSetup.vue').default);
 

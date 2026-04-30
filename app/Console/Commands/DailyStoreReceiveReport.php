@@ -59,7 +59,7 @@ class DailyStoreReceiveReport extends Command
             ];
             // Send email with the Excel file as an attachment
             // $users = User::whereIn('email',['ali.zinnah@mbm.group'])->get();
-            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'mehroz.jalil@mbm.group', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'noor.mishuary@mbmdhaka.com', 'salahuddin@mbmdhaka.com', 'islam.mamun@mbmdhaka.com'])->get();
+            $users = User::whereIn('email',['ali.zinnah@mbm.group', 'ferdows.alam@mbm.group', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'noor.mishuary@mbmdhaka.com', 'salahuddin@mbmdhaka.com', 'islam.mamun@mbmdhaka.com'])->get();
             if(!$users->isEmpty())
             {
                 foreach ($users as $user) {

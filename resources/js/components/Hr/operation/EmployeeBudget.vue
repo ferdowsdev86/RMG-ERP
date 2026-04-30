@@ -1,103 +1,88 @@
 <template>
-	<div>
+	<div @click="showColumnMenu=false">
         <div class="panel panel-info border-panel">
-            <div class="panel-body mt-2">
+            <div class="panel-body pb-0">
                 <div class="row">
-                    <div class="col-sm-3 pr-0 pb-2">
+                    <div class="col-sm-2 pr-0 pb-2">
                         <div class="form-group has-float-label">
-                            <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" placeholder="Choose unit..." id="unit"></v-select>
+                            <v-select v-model="fields.unit_id" :options="attributes.unitList" label="hr_unit_short_name" :reduce="(unit) => unit.hr_unit_id" @input="resultFlag=false; modifyFlag=false; fields.new_department_id=null; fields.new_section_id=null; fields.new_subsection_id=null" placeholder="Choose unit..." id="unit"></v-select>
                             <label for="unit">Unit</label>
                         </div>
                     </div>
-                    
-                    <div class="col-sm-2 pb-0">
-                        <button type="button" @click="loadEmployees" class="btn btn-outline-success btn-sm" :disabled="tableLoader"><i class="fa fa-search"></i> Search</button>
+                    <div class="col-sm-2 pr-0 pb-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.new_department_id" :options="departmentOptions" label="name" :reduce="d => d.id" placeholder="Department..." id="dept"></v-select>
+                            <label for="dept">Department</label>
+                        </div>
                     </div>
-                    
+                    <div class="col-sm-2 pr-0 pb-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.new_section_id" :options="sectionOptions" label="name" :reduce="s => s.id" placeholder="Section..." id="sec"></v-select>
+                            <label for="sec">Section</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-2 pr-0 pb-2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.new_subsection_id" :options="subsectionOptions" label="name" :reduce="s => s.id" placeholder="Sub Section..." id="subsec"></v-select>
+                            <label for="subsec">Sub Section</label>
+                        </div>
+                    </div>
+                    <div class="col-sm-1 pb-0">
+                        <button type="button" @click="loadEmployees" class="btn btn-outline-primary btn-sm" :disabled="tableLoader"><i class="fa fa-search"></i> Search</button>
+                    </div>
+                    <div class="col-sm-1 pa-7">
+                        <button v-if="attributes.budget_modify_flag && modifyFlag" type="button" class="btn btn-sm btn-outline-success pull-right" @click="updateBudget"> <i class="fa fa-save"></i>Update</button>
+                    </div>
                 </div>
             </div>
         </div>
         <div v-if="resultFlag">
             <div class="panel panel-info border-panel">
-                
-                <div v-if="summary_expand" class="panel-body">
-                    <div class="row">
-                        <div class="col-7 p-1">
-                            <div class="panel border-1 p-1 m-0 mb-1">
-                                <div class="panel-heading p-1"><b><i style="font-size: 18px;margin-right: 20px;background:#ececec;" class="fa" @click="summary_expand = !summary_expand" :class="summary_expand ? 'fa-minus-square text-danger' : 'fa-plus-square text-success'"></i>Summary Info</b></div>
-                                <div class="panel-body p-0" v-if="summary_expand">
-                                    <table class="table table-bordered table-sm mb-0" id="app-table" >
-                                        
-                                        
-                                    </table>
+                <div class="panel-body py-2 px-2">
+                    <div class="d-flex align-items-center" style="gap:6px; flex-wrap:wrap;">
+                        <button type="button" class="btn btn-sm btn-success" @click="excelDownload">
+                            <i class="fa fa-file-excel-o"></i> Excel
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger" @click="pdfDownload">
+                            <i class="fa fa-file-pdf-o"></i> PDF
+                        </button>
+                        <div style="position:relative;">
+                            <button type="button" class="btn btn-sm btn-secondary" @click.stop="showColumnMenu=!showColumnMenu">
+                                <i class="fa fa-columns"></i> Columns
+                            </button>
+                            <div v-if="showColumnMenu" class="column-menu" @click.stop>
+                                <div class="column-menu-header">Show / Hide Columns</div>
+                                <label v-for="col in main_columns" :key="col.key" class="column-menu-item">
+                                    <input type="checkbox" v-model="col.visible"> {{ col.label }}
+                                </label>
+                                <div class="column-menu-footer">
+                                    <button class="btn btn-xs btn-default btn-sm" @click="resetColumns">Reset All</button>
                                 </div>
                             </div>
-                            
                         </div>
-                        
                     </div>
-                       
                 </div>
             </div>
+
             <div class="panel panel-info border-panel">
-                <div class="panel-heading">
+                <!-- <div class="panel-heading">
                     <div class="row">
-                        <!-- <div class="col-3">
-                            Details
-                        </div> -->
+                        
                         <div class="col-2 pr-0 text-center">
-                        	<a @click="excelDownload()" data-toggle="tooltip" data-placement="top" title="Excel Download" data-original-title="Excel Download" class="btn btn-success"><i class="fa fa-file-excel-o"></i></a> &nbsp;
-                            <b class="text-success">Total Employees: 
-                            	<!-- {{ allRecords.length }} -->
-                            	{{ hasActiveFilters ? filteredRecords.length : allRecords.length }}
-                            </b>
-                            <br>
-                            <b class="text-red">Selected Employee: {{ selectedCount }}</b>
+                        	
                         </div>
                         <template>
-	                        <div class="col-sm-3 pr-0 pb-2">
-		                        <div class="form-group has-float-label">
-		                            <v-select v-model="fields.set_department_id" :options="attributes.new_department" label="hr_department_name" :reduce="(department) => department.hr_department_id" placeholder="Choose Department..." id="set_department_id" @input="onChange('set_department_id', 'set_section_new')"></v-select>
-		                            <label for="set_department_id">Set Department</label>
-		                        </div>
-		                    </div>
-		                    <div class="col-sm-3 pr-0 pb-2">
-		                        <div class="form-group has-float-label">
-		                            <v-select v-model="fields.set_section_id" :options="attr.set_section_new" label="hr_section_name" :reduce="(section) => section.hr_section_id" placeholder="Choose Section..." id="set_section_id" @input="onChange('set_section_id', 'set_subsection_new')" :disabled="field_loading.set_section_new" :loading="field_loading.set_section_new"></v-select>
-		                            <label for="set_section_id">Set Section</label>
-		                        </div>
-		                    </div>
-		                    <div class="col-sm-2 pr-0 pb-2">
-		                        <div class="form-group has-float-label">
-		                            <v-select v-model="fields.set_subsection_id" :options="attr.set_subsection_new" label="hr_subsection_name" :reduce="(subsec) => subsec.hr_subsection_id" placeholder="Choose subsection..." id="set-subsec" :disabled="field_loading.set_subsection_new" :loading="field_loading.set_subsection_new"></v-select>
-		                            <label for="set-subsec">Set SubSection</label>
-		                        </div>
-		                    </div>
-	                        <div class="col-2 pa-7">
-	                        	<button type="button" class="btn btn-sm btn-outline-danger pull-left" @click="loadEmployees"> <i class="fa fa-times"></i>Reset</button>
-	                        	&nbsp;
-	                            <button v-if="fields?.set_department_id?.length > 0" type="button" class="btn btn-sm btn-outline-success pull-right" @click="updateEmployee"> <i class="fa fa-save"></i>Update</button>
-	                        </div>
+	                        
+	                        
 	                    </template>
                     </div>
                     <p class="text-red text-center">{{ eff_message }}</p>
-                </div>
+                </div> -->
                 <div class="panel-body pa-5"> 
                     <div class="report-section-fixed">
                         <table class="table table-bordered table-hover table-fixed table-head table-fiexed-section excel-table" id="itemList">
                        		<tr class="table-info">
-                       			<!-- <th class="resizable-th nowrap"
-				                  style="position: sticky; top: 0; background: #089bab; z-index: 2; color:white; padding:5px;" 
-				                  > -->
-				                <th class="sticky-col sticky-header" style="top:0; background:#089bab; color:white; padding:5px;">
-				                  	<!-- <input type="checkbox" id="check_all" v-model="isCheckAll" style="width:20px; height: 20px;" @click="checkAll($event)"> -->
-				                  	<input
-									  type="checkbox"
-									  :checked="isAllVisibleChecked"
-									  @change="toggleCheckAll($event)"
-									  style="width:20px;height:20px"
-									/>
-				                </th>
+                       			
                                 <th v-for="col in visibleColumns" :key="col.key" 
 				                  class="resizable-th- text-center"
 				                  :style="{
@@ -110,7 +95,7 @@
 				                  {{ col.label || col.key }}
 
 				                  <!-- filter icon -->
-				                  <i
+				                  <!-- <i
 				                    v-if="col.filter"
 				                    class="fa fa-filter ms-1 fz-14"
 				                    :class="(
@@ -119,7 +104,7 @@
 				                    ) ? 'text-warning' : 'text-white'"
 				                    style="cursor:pointer;"
 				                    @click.stop="toggleFilter(col.key)"
-				                  ></i>
+				                  ></i> -->
 				                  <!--  -->
 				                  <span
 				                    class="resize-handle"
@@ -129,14 +114,7 @@
 
 				                  <!-- Excel-style filter popover (replace existing popover markup) -->
 				                  <div v-if="showFilterFor === col.key" class="excel-filter-popover" @mousedown.stop @click.stop>
-				                    <!-- <div class="ef-header">
-				                      <div class="ef-title">{{ col.label || col.key }}</div>
-				                      <div class="ef-actions">
-				                        <button class="ef-sort-btn" @click="applySort(col.key,'asc')" title="Sort Asc"><i class="fa fa-sort-amount-asc"></i></button>
-				                        <button class="ef-sort-btn" @click="applySort(col.key,'desc')" title="Sort Desc"><i class="fa fa-sort-amount-desc"></i></button>
-				                      </div>
-				                    </div> -->
-
+				                    
 				                    <div class="ef-search">
 				                      <div class="input-group input-group-sm">
 				                        <input
@@ -226,28 +204,39 @@
 				                  </div>
 				                </th>
                             </tr>
+                            <tr class="table-secondary sticky-sec">
+                            	<td v-for="col in visibleColumns" :key="col.key">
+				                	<div class="fwb" v-if="col.key == 'onroll_non_ot'">
+				                		{{ summary.onroll_non_ot || 0 }}
+				                	</div>
+				                	<div class="fwb" v-if="col.key == 'onroll_ot'">
+				                		{{ summary.onroll_ot || 0 }}
+				                	</div>
+				                	<div class="fwb" v-if="col.key == 'onroll_total'">
+				                		{{ summary.onroll_total || 0 }}
+				                	</div>
+				                	<div class="fwb" v-if="col.key == 'non_ot_emp'">
+				                		{{ summary.total_non_ot || 0 }}
+				                	</div>
+				                	<div class="fwb" v-if="col.key == 'ot_emp'">
+				                		{{ summary.total_ot || 0 }}
+				                	</div>
+				                	<div class="fwb" v-if="col.key == 'man_power'">
+				                		{{ summary.total_budget || 0 }}
+				                	</div>
+				                </td>
+                            </tr>
                             <tr v-for="(row, rIndex) in filteredTableData" :key="row.id ?? rIndex">
-                            	<td class="sticky-col sticky-body">
-                            		<!-- <input
-									  type="checkbox"
-									  :value="row.as_id"
-									  v-model="employee_ids"
-									  :id="'checkbox_' + row.as_id"
-									  style="width:20px; height:20px"
-									/> -->
-								  	<input
-									    type="checkbox"
-									    v-model="row.checked"
-									    :id="'checkbox_' + row.as_id"
-									    style="width:20px; height:20px"
-								  	/>
-								</td>
-				                <td v-for="col in visibleColumns" :class="cellClass(row, col.key)" :key="col.key">
-				                  	<span class="fz-12">
+                            	
+				                <td v-for="col in visibleColumns" :class="row.change_bgcolor" :key="col.key">
+				                	<div class="" v-if="col.type == 'input'">
+				                		<input @input="onChangeInput(row)" type="text" v-model="row[col.key]" class="form-control">
+				                	</div>
+				                  	<span v-else class="fz-12">
 				                  		{{ row[col.key] || '' }}
 				                  	</span>
 				                </td>
-				              </tr>
+				            </tr>
                         </table>
                     </div>
                 </div>
@@ -276,31 +265,26 @@
             return {
             	base_url: window.location.origin,
             	main_columns: [
-			        { key: "unit", label: "Unit", visible: true, filter: true, type: 'multi-select', valueKey: "as_unit_id", width: 80 },
-			        { key: "location", label: "Location", visible: true, filter: true, type: 'multi-select', valueKey: "as_location", width: 80 },
-			        { key: "id", label: "Employee ID", visible: true, filter: true, type: 'input', width: 130 },
-			        { key: "name", label: "Employee Name", visible: true, filter: true, type: 'input', width: 130 },
-			        { key: "gender", label: "Gender", visible: false, filter: true, type: 'select', width: 80},
-			        { key: "ot_nonot", label: "OT Status", visible: false, filter: true, type: 'select', width: 80},
-			        { key: "designation", label: "Designation", visible: true, filter: true, type: 'multi-select', valueKey: "as_designation_id", width: 160 },
-			        { key: "department", label: "Existing Department", visible: true, filter: true, type: 'multi-select', valueKey: "as_department_id", width: 120 },
-			        { key: "section", label: "Existing Section", visible: true, filter: true, type: 'multi-select', valueKey: "as_section_id", width: 120 },
-			        { key: "sub_section", label: "Existing Subsection", visible: true, filter: true, type: 'multi-select', valueKey: "as_subsection_id", width: 120 },
-			        { key: "new_department", label: "New Department", visible: true, filter: true, type: 'multi-select', valueKey: "new_department_id", width: 120 },
-			        { key: "new_section", label: "New Section", visible: true, filter: true, type: 'multi-select', valueKey: "new_section_id", width: 120 },
-			        { key: "new_subsection", label: "New Sub Section", visible: true, filter: true, type: 'multi-select', valueKey: "new_subsection_id", width: 120 },
-			        { key: "salary", label: "Salary", visible: true, filter: false, type: 'multi-select', width: 80 },
-			        { key: "floor", label: "Floor", visible: false, filter: false, type: 'multi-select', width: 80 },
-			        { key: "line", label: "Line", visible: false, filter: false, type: 'multi-select', width: 80 },
+			        // { key: "unit", label: "Unit", visible: true, filter: true, type: 'multi-select', valueKey: "as_unit_id", width: 80 },
+			        { key: "new_department", label: "Department", visible: true, filter: true, type: 'multi-select', valueKey: "new_department_id", width: 120 },
+			        { key: "new_section", label: "Section", visible: true, filter: true, type: 'multi-select', valueKey: "new_section_id", width: 120 },
+			        { key: "new_subsection", label: "Sub Section", visible: true, filter: true, type: 'multi-select', valueKey: "new_subsection_id", width: 120 },
+
+			        { key: "onroll_non_ot", label: "Non OT On-roll", visible: true, filter: false, type: 'text', width: 80 },
+			        { key: "onroll_ot", label: "OT On-roll", visible: true, filter: false, type: 'text', width: 80 },
+			        { key: "onroll_total", label: "Total On-roll", visible: true, filter: false, type: 'text', width: 80 },
+
+			        { key: "non_ot_emp", label: "Non OT Budget", visible: true, filter: false, type: 'input', width: 80 },
+			        { key: "ot_emp", label: "OT Budget", visible: true, filter: false, type: 'input', width: 80 },
+			        { key: "man_power", label: "Total Budget", visible: true, filter: false, type: 'text', width: 80 },
 			        
 			    ],
 			    eff_message: null,
-			    isCheckAll: false,
 			    tableLoader: false,
       			showColumnMenu: false,
       			summary_expand: false,
-      			employee_ids: [],
                 resultFlag: false,
+                modifyFlag: false,
                 fields: {
                     unit_id:null,
                     as_line_id:null,
@@ -316,38 +300,16 @@
                     set_section_id: null,
                     set_subsection_id: null,
                 },
-                inputs: {
-                    new_department_id: null,
-                    new_section_id: null,
-                    new_subsection_id: null,
-                },
-                field_loading: {
-                    hr_line: false,
-                    hr_section: false,
-                    hr_subsection: false,
-                    hr_section_new: false,
-                    hr_subsection_new: false,
-                    set_section_new: false,
-                    set_subsection_new: false,
-                },
-                attr: {
-                    hr_section: [],
-                    hr_line: [],
-                    hr_subsection: [],
-                    hr_section_new: [],
-                    hr_subsection_new: [],
-                    set_section_new: [],
-                    set_subsection_new: [],
-                },
-                
-                pi_info:[],
-                table_data: [],
                 // filters
 		      	filters: {}, // applied
 		      	filterTemp: {}, // temp when popover open
 		      	showFilterFor: null,
 		      	filteredRecords: [],
-
+		      	/*summary:{
+		      		total_non_ot: 0,
+		      		total_ot: 0,
+		      		total_budget: 0,
+		      	},*/
 		      	// saves
 		      	saveTimeouts: {},
 		      	// load
@@ -360,34 +322,21 @@
         },
         props:['attributes'],
         created() {
-            if(this.attributes.new_section.length > 0) {
-            	this.attr.hr_section_new = this.attributes.new_section;
-            }
-            if(this.attributes.new_subsection.length > 0) {
-            	this.attr.hr_subsection_new = this.attributes.new_subsection;
-            }
+            
         },
         watch: {
-		  /*employee_ids(newVal) {
-		    const visibleIds = this.filteredTableData.map(r => r.as_id);
-		    this.isCheckAll =
-		      visibleIds.length > 0 &&
-		      visibleIds.every(id => newVal.includes(id));
-		  },*/
-        	'fields.set_department_id'(val) {
-			    if (!val) return;
-			    this.applyToCheckedRows('department', val);
-			},
-
-			'fields.set_section_id'(val) {
-			    if (!val) return;
-			    this.applyToCheckedRows('section', val);
-			},
-
-			'fields.set_subsection_id'(val) {
-			    if (!val) return;
-			    this.applyToCheckedRows('subsection', val);
-			},
+		  'fields.new_department_id'() {
+		    this.fields.new_section_id = null;
+		    this.fields.new_subsection_id = null;
+		    if (this.resultFlag) this.applyAllFilters();
+		  },
+		  'fields.new_section_id'() {
+		    this.fields.new_subsection_id = null;
+		    if (this.resultFlag) this.applyAllFilters();
+		  },
+		  'fields.new_subsection_id'() {
+		    if (this.resultFlag) this.applyAllFilters();
+		  },
 		},
         computed: {
             filteredTableData() {
@@ -403,29 +352,56 @@
 		        (f?.search && f.search.trim().length >= 1)
 		      );
 		    },
-		    /*isAllVisibleChecked() {
-			  const source = this.hasActiveFilters
-			    ? this.filteredRecords   // ALL filtered rows
-			    : this.allRecords;       // ALL rows
-
-			  if (!source.length) return false;
-
-			  return source.every(r =>
-			    this.employee_ids.includes(r.as_id)
-			  );
-			},*/
-			isAllVisibleChecked() {
-			    const source = this.hasActiveFilters
-			      ? this.filteredRecords
-			      : this.allRecords;
-
-			    if (!source.length) return false;
-
-			    return source.every(r => r.checked === true);
-			},
-			selectedCount() {
-			    return this.allRecords.filter(r => r.checked).length;
-			},
+		    summary() {
+		        return this.allRecords.reduce((acc, row) => {
+		            acc.total_non_ot += Number(row.non_ot_emp) || 0;
+		            acc.total_ot += Number(row.ot_emp) || 0;
+		            acc.total_budget += Number(row.man_power) || 0;
+		            acc.onroll_non_ot += Number(row.onroll_non_ot) || 0;
+		            acc.onroll_ot += Number(row.onroll_ot) || 0;
+		            acc.onroll_total += Number(row.onroll_total) || 0;
+		            return acc;
+		        }, {
+		            total_non_ot: 0,
+		            total_ot: 0,
+		            total_budget: 0,
+		            onroll_non_ot: 0,
+		            onroll_ot: 0,
+		            onroll_total: 0,
+		        });
+		    },
+		    departmentOptions() {
+		      const map = {};
+		      this.attributes.department.forEach(r => {
+		        if (r.hr_department_id != null && !map[r.hr_department_id])
+		          map[r.hr_department_id] = { id: r.hr_department_id, name: r.hr_department_name || '(Blank)' };
+		      });
+		      return Object.values(map).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+		    },
+		    sectionOptions() {
+		      const rows = this.fields.new_department_id
+		        ? this.attributes.section.filter(r => r.department_id == this.fields.new_department_id)
+		        : this.attributes.section;
+		      const map = {};
+		      rows.forEach(r => {
+		        if (r.hr_section_id != null && !map[r.hr_section_id])
+		          map[r.hr_section_id] = { id: r.hr_section_id, name: r.hr_section_name || '(Blank)' };
+		      });
+		      return Object.values(map).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+		    },
+		    subsectionOptions() {
+		      let rows = this.attributes.subsection;
+		      if (this.fields.new_department_id)
+		        rows = rows.filter(r => r.department_id == this.fields.new_department_id);
+		      if (this.fields.new_section_id)
+		        rows = rows.filter(r => r.section_id == this.fields.new_section_id);
+		      const map = {};
+		      rows.forEach(r => {
+		        if (r.hr_subsection_id != null && !map[r.hr_subsection_id])
+		          map[r.hr_subsection_id] = { id: r.hr_subsection_id, name: r.hr_subsection_name || '(Blank)' };
+		      });
+		      return Object.values(map).sort((a, b) => String(a.name).localeCompare(String(b.name)));
+		    },
         },
         mounted() {
 		    this.onFilterSearch = this.debounce(this.onFilterSearch, 300);
@@ -436,80 +412,7 @@
 		    window.removeEventListener("keydown", this.onEsc);
 		},
         methods: {
-        	async onChange(current_section, next_section, dependent_section=null) {
-        		const value = this.fields[current_section];
-
-				const isEmpty =
-				    value === null ||
-				    value === undefined ||
-				    (Array.isArray(value) && value.length === 0);
-				const resetMap = {
-			      as_department_id: ['as_section_id', 'as_subsection_id'],
-			      as_section_id: ['as_subsection_id'],
-			      unit_id: ['as_line_id'],
-			      set_department_id: ['set_section_id', 'set_subsection_id'],
-			      set_section_id: ['set_subsection_id'],
-			      new_department_id: ['new_section_id', 'new_subsection_id'],
-			      new_section_id: ['new_subsection_id'],
-			    };
-			    (resetMap[current_section] || []).forEach(f => {
-			      this.fields[f] = null;
-			    });
-				if (isEmpty) {
-				    
-				    // pre loading
-				    if (current_section === 'new_department_id') {
-					  // reset both section & subsection options
-					  this.attr.hr_section_new    = this.attributes.new_section || [];
-					  this.attr.hr_subsection_new = this.attributes.new_subsection || [];
-					}
-
-					if (current_section === 'new_section_id') {
-					  // reset only subsection options
-					  this.attr.hr_subsection_new = this.attributes.new_subsection || [];
-					}
-
-				    return;
-				} else {
-					if (current_section === 'new_department_id') {
-					  this.attr.hr_section_new    = [];
-					  this.attr.hr_subsection_new = [];
-					}
-
-					if (current_section === 'new_section_id') {
-					  this.attr.hr_subsection_new = [];
-					}
-				}
-        		
-            	this.field_loading[next_section] = true;
-            	axios.get(this.base_url+'/hr/operation/get-next-section',{
-            		params:{
-            			fields: this.fields,
-            			current_section: current_section,
-            			next_section: next_section
-            		}
-            	})
-                .then((response) => {
-                    if(response.data.type == 'success') {
-                    	this.attr[next_section] = response.data.values;
-                    	this.field_loading[next_section] = false;
-                    	if (current_section === 'new_department_id') {
-						  this.attr.set_section_new    = response.data.values;
-						  this.attr.set_subsection_new = [];
-						}
-
-						if (current_section === 'new_section_id') {
-						  this.attr.set_subsection_new    = response.data.values;
-						}
-                    } else{
-                    	$.notify(response.data.message, response.data.type)
-                    }
-                })
-                .catch((error) => {
-                    console.log(error);
-                })
-            },
-            
+        	
             isTextFilter(key) {
 		      return ['id', 'name'].includes(key);
 		    },
@@ -517,17 +420,23 @@
 		       LOAD EMPLOYEES
 		    ====================== */
 		    async loadEmployees() {
-		      this.tableLoader = true;
+		      
 		      this.resultFlag = false;
+		      this.modifyFlag = false;
 		      this.eff_message = null;
+		      if(this.fields.unit_id == null) {
+		      	$.notify("Unit fields is required", "error");
+		      	return ;
+		      }
+		      this.tableLoader = true;
 		      try {
 		        const res = await axios.get(
-		          this.base_url + "/hr/operation/get-load-employee",
+		          this.base_url + "/hr/operation/get-load-budget-section",
 		          { params: this.fields }
 		        );
 
-		        const rows = Array.isArray(res.data.employees)
-		          ? res.data.employees.map(r => ({ ...r }))
+		        const rows = Array.isArray(res.data.data)
+		          ? res.data.data.map(r => ({ ...r }))
 		          : [];
 
 		        this.prepareData(rows);
@@ -549,47 +458,11 @@
 		      this.currentIndex = 0;
 		      this.isLoading = false;
 		    },
-		    applyToCheckedRows(type, value) {
-		    	let totalSelected = this.selectedCount;
-			    this.allRecords.forEach(row => {
-			      	if (!row.checked) return;
-
-				    if (type === 'department') {
-				        row.set_department_id = value;
-				        row._hl_new_department = true;
-				        row.new_department =
-						    value != null
-						      ? this.attributes?.newDepartmentByKey?.[value] ?? null
-						      : null;
-				    }
-
-				    if (type === 'section') {
-				        row.set_section_id = value;
-				        row._hl_new_section = true;
-				        row.new_section =
-						    value != null
-						      ? this.attributes?.newSectionByKey?.[value] ?? null
-						      : null;
-				    }
-
-				    if (type === 'subsection') {
-				        row.set_subsection_id = value;
-				        row._hl_new_subsection = true;
-				        row.new_subsection =
-						    value != null
-						      ? this.attributes?.newSubSectionByKey?.[value] ?? null
-						      : null;
-				    }
-				    row.checked = false;
-			    });
-			    this.eff_message = totalSelected+' Employees transferred to New '+type;
-			},
+		    
 			cellClass(row, colKey) {
 			    return {
 			      'cell-highlight':
-			        (colKey === 'new_department' && row._hl_new_department) ||
-			        (colKey === 'new_section' && row._hl_new_section) ||
-			        (colKey === 'new_subsection' && row._hl_new_subsection)
+			        (colKey === 'new_department' && row.change_bgcolor)
 			    };
 			},
 		    /* =====================
@@ -625,49 +498,6 @@
 		    },
 
 		    /* =====================
-		       CHECKBOX
-		    ====================== */
-		    /*checkAll() {
-		    	this.$nextTick(() => {
-				    this.employee_ids = this.isCheckAll
-				        ? this.filteredTableData.map(r => r.as_id)
-				        : [];
-				});
-		    },*/
-		    /*toggleCheckAll(event) {
-			  const checked = event.target.checked;
-
-			  const source = this.hasActiveFilters
-			    ? this.filteredRecords   // ALL filtered rows
-			    : this.allRecords;       // ALL rows
-
-			  const ids = source.map(r => r.as_id);
-
-			  if (checked) {
-			    // select all (filtered or all)
-			    this.employee_ids = Array.from(
-			      new Set([...this.employee_ids, ...ids])
-			    );
-			  } else {
-			    // unselect only current scope
-			    this.employee_ids = this.employee_ids.filter(
-			      id => !ids.includes(id)
-			    );
-			  }
-			},*/
-			toggleCheckAll(event) {
-			  const checked = event.target.checked;
-
-			  const source = this.hasActiveFilters
-			    ? this.filteredRecords
-			    : this.allRecords;
-
-			  source.forEach(row => {
-			    row.checked = checked;
-			  });
-			},
-
-		    /* =====================
 		       FILTER CORE
 		    ====================== */
 		    toggleFilter(key) {
@@ -695,22 +525,7 @@
 			  );
 			},
 			
-			/*getAllFilterValues(key) {
-			  const col = this.main_columns.find(c => c.key === key);
-			  if (!col) return [];
-
-			  const valueKey = col.valueKey || key;
-			  const rows = this.getRowsExcludingFilter(key);
-			  const set = new Set();
-
-			  rows.forEach(r => {
-			    if (r[valueKey] != null) {
-			      set.add(String(r[valueKey]));
-			    }
-			  });
-
-			  return Array.from(set);
-			},*/
+			
 			getAllFilterValues(key) {
 			  const col = this.main_columns.find(c => c.key === key);
 			  if (!col) return [];
@@ -798,29 +613,16 @@
 		      this.applyAllFilters();
 		    },
 
-		    /*applyAllFilters() {
-			  let rows = [...this.allRecords];
-
-			  for (const key in this.filters) {
-			    const filter = this.filters[key];
-			    const selected = filter.selected || [];
-			    if (!selected.length) continue;
-
-			    const col = this.main_columns.find(c => c.key === key);
-			    const valueKey = col?.valueKey || key;
-
-			    rows = rows.filter(row =>
-			      selected.map(Number).includes(Number(row[valueKey]))
-			    );
-			  }
-
-			  this.filteredRecords = rows;
-			  this.currentIndex = 0;
-			  this.displayedRecords = [];
-			  this.loadChunk();
-			},*/
 			applyAllFilters() {
 			  let rows = [...this.allRecords];
+
+			  // search panel cascade filters
+			  if (this.fields.new_department_id)
+			    rows = rows.filter(r => r.new_department_id == this.fields.new_department_id);
+			  if (this.fields.new_section_id)
+			    rows = rows.filter(r => r.new_section_id == this.fields.new_section_id);
+			  if (this.fields.new_subsection_id)
+			    rows = rows.filter(r => r.new_subsection_id == this.fields.new_subsection_id);
 
 			  for (const key in this.filters) {
 			    const filter = this.filters[key];
@@ -829,7 +631,7 @@
 
 			    const valueKey = col.valueKey || key;
 
-			    // 🔹 TEXT FILTER (Employee ID, Name)
+			    // TEXT FILTER (Employee ID, Name)
 			    if (this.isTextFilter(key)) {
 			      const search = (filter.search || "").trim().toLowerCase();
 			      if (search.length < 3) continue;
@@ -886,44 +688,7 @@
 			  this.$forceUpdate();
 			},
 
-		    /* =====================
-		       FILTER VALUES (GENERIC)
-		    ====================== */
 		    
-			/*filteredColumnValueObjects(key) {
-			  const col = this.main_columns.find(c => c.key === key);
-			  if (!col || !col.filter) return [];
-
-			  const valueKey = col.valueKey || key;
-			  const displayKey = col.key;
-			  const search = (this.filterTemp[key]?.search || "").toLowerCase();
-
-			  const rows = this.getRowsExcludingFilter(key);
-			  const map = {};
-
-			  rows.forEach(r => {
-			    const value = r[valueKey];
-			    const display = r[displayKey];
-
-			    if (value == null || display == null) return;
-
-			    if (!map[value]) {
-			      map[value] = { value, display, count: 1 };
-			    } else {
-			      map[value].count++;
-			    }
-			  });
-
-			  let list = Object.values(map);
-
-			  if (search) {
-			    list = list.filter(o =>
-			      String(o.display).toLowerCase().includes(search)
-			    );
-			  }
-
-			  return list;
-			},*/
 			filteredColumnValueObjects(key) {
 			  const col = this.main_columns.find(c => c.key === key);
 			  if (!col || !col.filter) return [];
@@ -1038,41 +803,23 @@
 			autoFit(col) {
 			  col.width = 150;
 			},
-		    async updateEmployee() {
-				// if (!this.employee_ids.length) {
-				//     $.notify("Please select at least one employee", "warning");
-				//     return;
-				// }
-				if (!this.fields.set_department_id.length) {
-				    $.notify("Please select at least one department", "warning");
-				    return;
-				}
-				/*if (!this.fields.set_section_id.length) {
-				    $.notify("Please select at least one section", "warning");
-				    return;
-				}
-				if (!this.fields.set_subsection_id.length) {
-				    $.notify("Please select at least one subsection", "warning");
-				    return;
-				}*/
-
+		    async updateBudget() {
 				$('.app-loader').show();
 
 				try {
 				    const rsp = await axios.post(
-				      this.base_url + "/hr/operation/employee-relocation-save",
+				      this.base_url + "/hr/operation/budget-update",
 				      {
 				        employees: this.allRecords,
 				        fields: this.fields
 				      }
 				    );
 
-				    if (rsp.data && rsp.data.success) {
+				    if (rsp.data && rsp.data.type) {
 				      	$.notify(rsp.data.message || "Updated successfully", "success");
 
 				      	// OPTIONAL: reset selection after save
 				      	this.employee_ids = [];
-				      	this.isCheckAll = false;
 				      	this.loadEmployees();
 
 				    } else {
@@ -1092,113 +839,94 @@
 			},
 
 			excelDownload() {
-			  const rows = this.hasActiveFilters
-			    ? this.filteredRecords
-			    : this.allRecords;
+			  const rows = this.hasActiveFilters ? this.filteredRecords : this.allRecords;
+			  if (!rows.length) { $.notify("No data to export", "error"); return; }
 
-			  if (!rows.length) {
-			    $.notify("No data to export", "error");
-			    return;
-			  }
-
+			  const cols = this.visibleColumns;
 			  const excelData = [];
 
-			  /* =========================
-			     HEADER
-			  ========================== */
-			  excelData.push([
-			    'Unit',
-			    'Location',
-			    'Employee ID',
-			    'Employee Name',
-			    'Designation',
-			    'Existing Department',
-			    'Existing Section',
-			    'Existing SubSection',
-			    'New Department',
-			    'New Section',
-			    'New SubSection',
-			    'Salary'
-			  ]);
+			  excelData.push(cols.map(c => c.label));
 
-			  /* =========================
-			     DATA ROWS
-			  ========================== */
 			  rows.forEach(row => {
-			    excelData.push([
-			      row.unit || '',
-			      row.location || '',
-			      row.id || '',
-			      row.name || '',
-			      row.designation || '',
-			      row.department || '',
-			      row.section || '',
-			      row.sub_section || '',
-			      row.new_department || '',
-			      row.new_section || '',
-			      row.new_subsection || '',
-			      row.salary || ''
-			    ]);
+			    excelData.push(cols.map(c => row[c.key] ?? ''));
 			  });
 
-			  /* =========================
-			     TOTAL ROW
-			  ========================== */
 			  excelData.push([]);
-			  excelData.push([
-			    'Total Employees:',
-			    rows.length,
-			    '', '', '', '', '', '', '', '', '', ''
-			  ]);
+			  excelData.push(['Total Rows:', rows.length]);
 
-			  /* =========================
-			     CREATE SHEET
-			  ========================== */
 			  const ws = XLSX.utils.aoa_to_sheet(excelData);
 
-			  /* =========================
-			     HEADER STYLE
-			  ========================== */
-			  const headerRow = 0;
-			  const headerCols = 12;
-
-			  for (let c = 0; c < headerCols; c++) {
-			    const cell = XLSX.utils.encode_cell({ r: headerRow, c });
+			  cols.forEach((_, c) => {
+			    const cell = XLSX.utils.encode_cell({ r: 0, c });
 			    if (ws[cell]) {
 			      ws[cell].s = {
-			        fill: {
-			          patternType: "solid",
-			          fgColor: { rgb: "28A745" } // green
-			        },
-			        font: {
-			          bold: true,
-			          color: { rgb: "FFFFFF" }
-			        },
-			        alignment: {
-			          vertical: "center",
-			          horizontal: "center"
-			        }
+			        fill: { patternType: "solid", fgColor: { rgb: "089BAB" } },
+			        font: { bold: true, color: { rgb: "FFFFFF" } },
+			        alignment: { vertical: "center", horizontal: "center" }
 			      };
 			    }
-			  }
+			  });
 
-			  /* =========================
-			     TOTAL ROW STYLE
-			  ========================== */
 			  const totalRowIndex = excelData.length - 1;
 			  const totalCell = XLSX.utils.encode_cell({ r: totalRowIndex, c: 0 });
+			  if (ws[totalCell]) ws[totalCell].s = { font: { bold: true } };
 
-			  if (ws[totalCell]) {
-			    ws[totalCell].s = { font: { bold: true } };
-			  }
-
-			  /* =========================
-			     EXPORT
-			  ========================== */
 			  const wb = XLSX.utils.book_new();
-			  XLSX.utils.book_append_sheet(wb, ws, "Employee Relocation");
-			  XLSX.writeFile(wb, "employee-relocation-data.xlsx");
+			  XLSX.utils.book_append_sheet(wb, ws, "Unit Budget");
+			  XLSX.writeFile(wb, "unit-budget-data.xlsx");
 			},
+
+			pdfDownload() {
+			  const rows = this.hasActiveFilters ? this.filteredRecords : this.allRecords;
+			  if (!rows.length) { $.notify("No data to export", "error"); return; }
+
+			  const cols = this.visibleColumns;
+
+			  let tableRows = rows.map(row =>
+			    `<tr>${cols.map(c => `<td>${row[c.key] ?? ''}</td>`).join('')}</tr>`
+			  ).join('');
+
+			  const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
+			  <title>Unit Budget Report</title>
+			  <style>
+			    body { font-family: Arial, sans-serif; font-size: 11px; margin: 16px; }
+			    h3 { text-align: center; margin-bottom: 10px; }
+			    table { width: 100%; border-collapse: collapse; }
+			    th { background: #089bab; color: #fff; padding: 5px 7px; text-align: center; border: 1px solid #ccc; }
+			    td { border: 1px solid #ccc; padding: 3px 6px; text-align: center; }
+			    tr:nth-child(even) td { background: #f5f5f5; }
+			    .summary-row td { font-weight: bold; background: #e0f7fa; }
+			    @media print { @page { margin: 10mm; } }
+			  </style></head><body>
+			  <h3>Unit Budget Report</h3>
+			  <table>
+			    <thead><tr>${cols.map(c => `<th>${c.label}</th>`).join('')}</tr></thead>
+			    <tbody>
+			      ${tableRows}
+			      <tr class="summary-row">
+			        <td colspan="${cols.length}" style="text-align:right; padding:5px 8px;">
+			          Total Rows: ${rows.length}
+			        </td>
+			      </tr>
+			    </tbody>
+			  </table>
+			  <script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};}<\/script>
+			  </body></html>`;
+
+			  const blob = new Blob([html], { type: 'text/html' });
+			  const url = URL.createObjectURL(blob);
+			  const win = window.open(url, '_blank', 'width=900,height=700');
+			  win.onload = () => URL.revokeObjectURL(url);
+			},
+
+			resetColumns() {
+			  this.main_columns.forEach(col => { col.visible = true; });
+			},
+			onChangeInput(row) {
+				row.man_power = parseInt(row.ot_emp) + parseInt(row.non_ot_emp);
+				row.change_bgcolor = 'bg-warning';
+				this.modifyFlag = true;
+			}
 		}
         
     };
@@ -1217,9 +945,9 @@
 	  width: 320px;
 	  max-width: calc(100vw - 32px);
 	  position: absolute;
-	  top: 53px;              /* sits beneath the header cell */
+	  top: 53px;
 	  right: 0; 
-	  left: 0;              /* anchored to the right edge of <th>; adjust later if needed */
+	  left: 0;
 	  background: #fff;
 	  border-radius: 8px;
 	  border: 1px solid rgba(0,0,0,0.06);
@@ -1619,5 +1347,47 @@
 	/* Prevent table from shrinking */
 	.excel-table {
 	  min-width: max-content;
+	}
+	.sticky-sec {
+		position: sticky;
+		top: 30px;
+		z-index: 1;
+	}
+	.column-menu {
+	  position: absolute;
+	  top: 34px;
+	  left: 0;
+	  min-width: 200px;
+	  background: #fff;
+	  border: 1px solid #ddd;
+	  border-radius: 6px;
+	  box-shadow: 0 6px 18px rgba(0,0,0,0.12);
+	  z-index: 1300;
+	  padding: 0;
+	  overflow: hidden;
+	}
+	.column-menu-header {
+	  font-size: 12px;
+	  font-weight: 600;
+	  color: #555;
+	  padding: 8px 12px;
+	  background: #f7f7f7;
+	  border-bottom: 1px solid #eee;
+	}
+	.column-menu-item {
+	  display: flex;
+	  align-items: center;
+	  gap: 8px;
+	  padding: 5px 12px;
+	  font-size: 12px;
+	  cursor: pointer;
+	  color: #333;
+	  margin: 0;
+	}
+	.column-menu-item:hover { background: #f0f9fa; }
+	.column-menu-footer {
+	  padding: 6px 12px;
+	  border-top: 1px solid #eee;
+	  background: #fafafa;
 	}
 </style>

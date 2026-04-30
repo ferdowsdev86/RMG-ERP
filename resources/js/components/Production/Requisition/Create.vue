@@ -23,39 +23,60 @@
                             <label for="requisition_type">Type</label>
                         </div>
                     </div>
-                    <div class="col-sm-2 pr-0 pb-0">
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
-                            <label for="buyer">Buyer</label>
-                        </div>
-                    </div>
-                    <div v-if="rq_order" class="col-sm-2 pr-0">
+                    <div class="col-sm-2 pr-0" v-if="fields.type == 1 && fields.requisition_type == 2">
                         <div class="form-group has-float-label">
-                            <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
-                            <label for="requisition_type">Type</label>
+                            <v-select v-model="fields.requisition_category" :options="requisition_category" label="key" :reduce="(type) => type.value" placeholder="Requisition Category..." id="requisition_category"></v-select>
+                            <label for="requisition_category">Category</label>
                         </div>
                     </div>
-                    <div class="col-md-2 pr-0">
-                        <div class="form-group has-float-label has-required">
-                            <v-select v-model="fields.order" :filterable="false" :options="order_list" label="order_code"
-                                :reduce="(order) =>order" id="order_id" @search="onOrderSearch" @input="setData('manual')" placeholder="Search order No. ...">
-                                <template slot="no-options">
-                                    Type to search Order No. ...
-                                </template>
-                            </v-select>
-                            <label for="order_id">Order No.</label>
-                            <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                    <div class="col-sm-2 pr-0" v-if="fields.requisition_type == 2">
+                        <div class="form-group has-float-label">
+                            <v-select v-model="fields.requisition_for" :options="requisition_for" label="key" :reduce="(type) => type.value" placeholder="Requisition Category..." id="requisition_for"></v-select>
+                            <label for="requisition_for">Requisition For</label>
                         </div>
                     </div>
+                    <template v-if="fields.requisition_category == 2 || fields.requisition_type != 2">
+                        <div class="col-sm-2 pr-0 pb-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="fields.buyer_id" :options="buyerList" label="b_shortname" :reduce="(buyer) => buyer.b_id" @input="dataChange(1)" placeholder="Choose buyer..." id="buyer"></v-select>
+                                <label for="buyer">Buyer</label>
+                            </div>
+                        </div>
+                        <div v-if="rq_order" class="col-sm-2 pr-0">
+                            <div class="form-group has-float-label">
+                                <v-select v-model="fields.requisition_type" :options="requisition_type" label="key" :reduce="(type) => type.value" placeholder="Requisition Type..." id="requisition_type"></v-select>
+                                <label for="requisition_type">Type</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 pr-0">
+                            <div class="form-group has-float-label has-required">
+                                <v-select v-model="fields.order" :filterable="false" :options="order_list" label="order_code"
+                                    :reduce="(order) =>order" id="order_id" @search="onOrderSearch" @input="setData('manual')" placeholder="Search order No. ...">
+                                    <template slot="no-options">
+                                        Type to search Order No. ...
+                                    </template>
+                                </v-select>
+                                <label for="order_id">Order No.</label>
+                                <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                            </div>
+                        </div>
+                    </template>
+                    <template v-else-if="fields.requisition_category == 1">
+                        <div class="col-md-2 pr-0">
+                            <div class="form-group has-float-label has-required">
+                                <input type="text" class="form-control" id="cpm_id" v-model="fields.cpm_id" placeholder="Entry CPM Id" autocomplete="off" />
+                                <label for="cpm_id">Cut Plan No</label>
+                            </div>
+                        </div>
+                    </template>
+                    
                     <div class="col-sm-2 pr-0" v-if="rq_order">
                         <div class="form-group has-float-label">
                             <v-select v-model="fields.type" :options="item_type" label="key" :reduce="(type) => type.value" placeholder="Choose Item..." id="item_type" @input="setData('manual')"></v-select>
                             <label for="item_type">Item</label>
                         </div>
                     </div>
-                    <div class="col-sm-1 pull-right">
-                        <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i></button>
-                    </div>
+                    
                     <div class="col-md-2 pr-0">
                         <div class="form-group has-float-label has-required">
                             <input type="text" class="form-control" id="stl_id" v-model="fields.stl_no" readonly autocomplete="off" />
@@ -71,6 +92,9 @@
                     </div>
                     <div class="col-md-6">
                         <h4 class="text-danger text-center">Please select single color for requisition at a time.</h4>
+                    </div>
+                    <div v-if="fields.requisition_category != null || fields.requisition_type != 2" class="col-sm-2 pull-right">
+                        <button type="button" class="btn btn-outline-success btn-sm" @click="onClickFilter('manual')"><i class="fa fa-search"></i> Search</button>
                     </div>
                 </div>
             </div>
@@ -332,6 +356,7 @@
                                         <thead>
                                             <tr class="text-center sticky-top active">
                                                 <th style="width:2% !important" rowspan="2"></th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">Order</th>
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">ITEM</th>
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">COLOR</th>
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">ARTICLE</th>
@@ -339,16 +364,20 @@
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">UOM </th>
                                                 <th class="vertical-align"  rowspan="2" style= " width:6% !important">NON QC QTY </th>
                                                 <th class="vertical-align"  style= " width:6% !important" colspan="2">QC QTY </th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">Stock QTY </th>
+                                                <th class="vertical-align"  rowspan="2" style= " width:6% !important">Relaxation Issued </th>
                                             </tr>
                                             <tr class="text-center">
                                                 <th>NON BIN</th>
                                                 <th>BIN</th>
                                             </tr>
                                             <tr>
-                                                <td colspan="6" class="text-right"><b>Total</b></td>
+                                                <td colspan="7" class="text-right"><b>Total</b></td>
                                                 <td class="text-right"><b>{{ itemList.reduce((total,{non_qc_qty}) => parseFloat(total)+parseFloat(non_qc_qty||0),0).toFixed(2) }}</b></td>
                                                 <td class="text-right"><b>{{ itemList.reduce((total,{qc_non_bin_qty}) => parseFloat(total)+parseFloat(qc_non_bin_qty||0),0).toFixed(2) }}</b></td>
                                                 <td class="text-right"><b>{{ itemList.reduce((total,{qc_bin_qty}) => parseFloat(total)+parseFloat(qc_bin_qty||0),0).toFixed(2) }}</b></td>
+                                                <td class="text-right"><b>{{ itemList.reduce((total,{stock_qty}) => parseFloat(stock_qty||0),0).toFixed(2) }}</b></td>
+                                                <td class="text-right"><b>{{ itemList.reduce((total,{relaxation_qty}) => parseFloat(relaxation_qty||0),0).toFixed(2) }}</b></td>
                                             </tr>
                                         </thead>
 
@@ -362,6 +391,7 @@
                                                         </div>
                                                     </template>
                                                 </td>
+                                                <td> {{ item.order_code }}</td>
                                                 <td> {{ item.item_name }}</td>
                                                 <td> 
                                                     {{ item.clr_name }}
@@ -373,9 +403,11 @@
                                                 <td class="table-warning text-right"> {{ item.non_qc_qty }}</td>
                                                 <td class="table-info text-right"> {{ item.qc_non_bin_qty }}</td>
                                                 <td class="table-success text-right"> {{ item.qc_bin_qty }}</td>
+                                                <td class="table-success text-right"> {{ item.stock_qty }}</td>
+                                                <td class="table-success text-right"> {{ item.relaxation_qty }}</td>
                                             </tr>
                                             <tr v-if="itemList.length === 0" >
-                                                <td colspan="6"> <h4 class="text-center"> No item found! </h4></td>
+                                                <td colspan="9"> <h4 class="text-center"> No item found! </h4></td>
                                             </tr>
                                         </tbody>
                                     </table>
@@ -600,6 +632,9 @@
                     requisition_date: '',
                     type: "",
                     requisition_type: 2,
+                    requisition_category: null,
+                    requisition_for: 1,
+                    cpm_id: null,
                     cutting_floor: '',
                     sewing_floor: ''
                 },
@@ -613,6 +648,8 @@
                 employees: [],
                 item_type: [{key:"Fabric",value:1},{key:"Accessories",value:2}],
                 requisition_type: [{key:"Bulk",value:2},{key:"Size Side",value:3},{key:"FTL",value:4}],
+                requisition_category: [{key:"Cutting No",value:1},{key:"Order No",value:2}],
+                requisition_for: [{key:"Regular",value:1},{key:"Relaxation",value:2}],
                 loading:false,
                 itemLoading:false,
                 req_flag:false,
@@ -643,6 +680,12 @@
             this.fields.type = this.rq_order ? '' : 1;
             this.fields.cutting_floor = '';
             this.fields.sewing_floor = '';
+            const cpmId = this.attributes?.cpm_id;
+
+            if (cpmId !== undefined && cpmId > 0) {
+                this.fields.requisition_category = 1;
+                this.fields.cpm_id = cpmId;
+            }
         },
         mounted() {
             if (window.location.href.split('/')[5] == 'foc-requisitions') {
@@ -751,15 +794,30 @@
                 if(this.fields.unit_id === ''){
                     flag = 1;
                     message = 'Unit fields is required';
-                }else if(this.fields.buyer_id === ''){
-                    flag = 1;
-                    message = 'Buyer fields is required';
-                }else if(this.fields.order_id === ''){
-                    flag = 1;
-                    message = 'Order fields is required';
-
                 }
-                console.log(flag);
+                if(this.fields.requisition_category == 1) {
+                    if(this.fields.cpm_id === null){
+                        flag = 1;
+                        message = 'Cut plan no fields is required';
+                    }
+                    /*if(flag === 0){
+                        $("#right_modal_common").modal('show');
+                        this.selectedItems = [];
+                        this.filterCpmSearch(loadType);
+                    }else{
+                        console.log(message);
+                        $.notify(message, 'error');
+                    }*/
+                } else {
+                    if(this.fields.buyer_id === ''){
+                        flag = 1;
+                        message = 'Buyer fields is required';
+                    }else if(this.fields.order_id === ''){
+                        flag = 1;
+                        message = 'Order fields is required';
+
+                    }
+                }
                 if(flag === 0){
                     $("#right_modal_common").modal('show');
                     this.selectedItems = [];
@@ -767,12 +825,41 @@
                     this.filterIssueSearch(loadType);
                 }else{
                     console.log(message);
-                    // $.notify(message, 'error');
+                    $.notify(message, 'error');
                 }
+            },
+            filterCpmSearch(loadType){
+                this.itemLoading = true;
+
+                axios.get(this.url+'/production/raw-material/cpm-info', {
+                    params: this.fields,
+                })
+                .then(response => {
+                    // console.log(response.data)
+                    if(response.data.type === 'success'){
+                        this.itemList = response.data.value;
+                        // this.itemList = Array.isArray(response.data.value)
+                        //   ? response.data.value
+                        //   : JSON.parse(JSON.stringify(response.data.value));
+                        this.fields.ref_order_id = this.fields.order_id;
+                        if(loadType == 'auto'){
+                            this.setItemsAuto();
+                        }
+                    }else{
+                        $.notify(response.data.message, response.data.type);
+                    }
+
+                    setTimeout(() => this.itemLoading = false, 500);
+
+                })
+                .catch(error => {
+                    console.log(error)
+                    this.errors = true;
+                })
             },
             filterIssueSearch(loadType){
                 this.itemLoading = true;
-                // axios.get(this.url+'/store_inventory/stock-shrinkage-wise-items', {
+
                 axios.get(this.url+'/store_inventory/stock-order-wise-item-fabric', {
                     params: this.fields,
                 })
@@ -806,7 +893,13 @@
                 setTimeout(() => this.selectedOk(), 500);
             },
             selectedOk(){
-                if(this.selectedItems.length > 0){
+                if (this.selectedItems && this.selectedItems.length) {
+                    const item = this.selectedItems[0];
+
+                    this.fields.stl_no = item?.stl_no || '';
+                    this.fields.stl_id = item?.stl_id || '';
+                    this.fields.order_qty = item?.order_qty || '';
+
                     $('.close').click();
                 }else{
                     $.notify('No item choose!', 'error');
@@ -917,7 +1010,8 @@
                         }
                     });
 
-                    this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].pcs = total;
+                    // this.selectedItems[item_key].values[clr_key].shrinkage_width[shrinkage_key].pcs = total;
+                    this.selectedItems[item_key].shrinkage_width[shrinkage_key].pcs = total;
                 }else{
                     $.each(this.roll_info.data, function(index, val){
                         if(val.checked){
@@ -965,7 +1059,7 @@
                                         return ;
                                     }
                                 }
-                                if(parseFloat(s.qty) > 0 > 0 || parseInt(s.pcs) > 0) {
+                                if(parseFloat(s.qty) > 0 || parseInt(s.pcs) > 0) {
                                     if(parseInt(item.garment_qty) == 0){
                                         msg = 'Garment qty can not be null!';
                                         count++;

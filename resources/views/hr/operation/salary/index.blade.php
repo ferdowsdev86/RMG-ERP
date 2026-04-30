@@ -51,6 +51,9 @@
                     <a href="#">Operation</a>
                 </li>
                 <li class="active"> Monthly Salary</li>
+                <li class="pull-right"> 
+                    <a class="btn btn-sm btn-outline-success" href="{{ url('hr/operation/salary-sheet?format=new')}}">New Format</a>
+                </li>
             </ul>
         </div>
         @php

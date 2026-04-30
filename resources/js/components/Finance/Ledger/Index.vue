@@ -9,7 +9,7 @@
                                 <v-select
                                     v-model="fields.unit_id"
                                     :options="units" @input="costCenterList"
-                                    label="hr_unit_name" id="unit_id"
+                                    label="hr_unit_short_name" id="unit_id"
                                     :reduce="(unit) => unit.hr_unit_id"
                                     placeholder="Select Please..."
                                 ></v-select>

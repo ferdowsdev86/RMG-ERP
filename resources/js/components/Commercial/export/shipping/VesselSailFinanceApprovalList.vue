@@ -3,6 +3,7 @@
         <div class="panel-head d-flex justify-content-between p-3 pb-2">
             <div style="font-weight: bold;font-size: 16px;">Vessel Sail Date Approval Pending List</div>
             <div v-if="invoice_list.length > 0">
+                <button type="button" class="btn btn-sm btn-success mr-3" @click="excelDownload()"><i class="fa fa-file-excel-o"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-primary" :disabled="btnLoader" @click="save()"><i :class="btnLoader ? 'fa fa-spinner fa-spin' : 'fa fa-save'"></i>Approve</button>
             </div>
         </div>
@@ -120,6 +121,8 @@
 </template>
 
 <script>
+import moment from "moment";
+import * as XLSX from "xlsx-js-style";
  export default {
     name: "VesselSailFinanceApprovalList",
     props: { },
@@ -228,6 +231,73 @@
                 from_vessel_sail_date:null,
                 to_vessel_sail_date:null,
             };
+        },
+        excelDownload() {
+            const headers = [
+                "SL",
+                "Contract Unit",
+                "Buyer",
+                "File No",
+                "Invoice No",
+                "ELC/Contract No",
+                "Country",
+                "Ex-Factory Date",
+                "Vessel Sail"
+            ];
+
+            const rows = this.invoiceList.map((inv, i) => [
+                i + 1,
+                inv.unit_name || "",
+                inv.b_name || "",
+                inv.file_no || "",
+                inv.invoice_no || "",
+                inv.elc_no || "",
+                inv.cnt_name || "",
+                inv.ex_factory_date || "",
+                inv.vessel_sail || ""
+            ]);
+
+            const ws = XLSX.utils.aoa_to_sheet([headers, ...rows]);
+
+            const border = {
+                top: { style: "thin" },
+                bottom: { style: "thin" },
+                left: { style: "thin" },
+                right: { style: "thin" },
+            };
+
+            const headerStyle = {
+                font: { bold: true, color: { rgb: "FFFFFF" } },
+                fill: { fgColor: { rgb: "089BAB" } },
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border,
+            };
+
+            const bodyStyle = {
+                alignment: { horizontal: "center", vertical: "center", wrapText: true },
+                border,
+            };
+
+            const range = XLSX.utils.decode_range(ws["!ref"]);
+
+            for (let R = range.s.r; R <= range.e.r; R++) {
+                for (let C = range.s.c; C <= range.e.c; C++) {
+                    const cellRef = XLSX.utils.encode_cell({ r: R, c: C });
+
+                    if (!ws[cellRef]) {
+                        ws[cellRef] = { t: "s", v: "" };
+                    }
+
+                    ws[cellRef].s = R === 0 ? headerStyle : bodyStyle;
+                }
+            }
+
+            ws["!cols"] = headers.map(() => ({ wch: 18 }));
+
+            const wb = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(wb, ws, "Invoice List");
+            const date = moment().format('DD-MMM-YYYY');
+            XLSX.writeFile(wb, `vessel-sail-approval-pending-invoice-list-${date}.xlsx`);
         }
     }
 }

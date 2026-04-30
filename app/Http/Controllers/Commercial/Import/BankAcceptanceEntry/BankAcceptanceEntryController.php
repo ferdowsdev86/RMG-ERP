@@ -225,40 +225,53 @@ class BankAcceptanceEntryController extends Controller
 
             if($bank_acceptance){
 
-                 $bank_acceptance->update(collect($request->validated())
-                ->merge([
-                    'updated_by'=>auth()->user()->id,
-                    'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
-                    ])->all());
-                if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
-                {
-                    $ledger = $this->ledger_data($bank_acceptance,$request);
-                    if($ledger['status'] != true)
+                    $today = date('Y-m-d');
+                    $start = date('Y-m-01');
+                    $end   = date('Y-m-03');
+                    $lastMonthStart = date('Y-m-01', strtotime('first day of last month'));
+                    if($request->acceptance_date >= $lastMonthStart)
                     {
-                        DB::rollBack();
-                        $data['message'] = $ledger['message'];
-                        return response()->json($data);
-                    }
-                    $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
+                        if(date('Y-m',strtotime($request->acceptance_date)) == date('Y-m',strtotime($today)) || ($today >= $start && $today <= $end))
+                        {
+                            $bank_acceptance->update(collect($request->validated())
+                            ->merge([
+                                'updated_by'=>auth()->user()->id,
+                                'acceptance_commission_accounts' => json_encode($request->acceptance_commission_accounts),
+                                ])->all());
+                            if(!empty($request->acceptance_date) && $bank_acceptance->exchange_rate > 0)
+                            {
+                                $ledger = $this->ledger_data($bank_acceptance,$request);
+                                if($ledger['status'] != true)
+                                {
+                                    DB::rollBack();
+                                    $data['message'] = $ledger['message'];
+                                    return response()->json($data);
+                                }
+                                $loan_ledger = $this->loan_ledger_data($bank_acceptance,$request);
 
-                    if($loan_ledger['status'] != true)
-                    {
-                        DB::rollBack();
-                        $data['message'] = $loan_ledger['message'];
-                        return response()->json($data);
-                    }
+                                if($loan_ledger['status'] != true)
+                                {
+                                    DB::rollBack();
+                                    $data['message'] = $loan_ledger['message'];
+                                    return response()->json($data);
+                                }
 
-                }
+                            }
                
-                // $result = $this->ledger_data($bank_acceptance);
-                // if($result){
-                    $data['value'] = $bank_acceptance;
-                    $data['status'] = true;
-                    $data['message'] = 'Data Has Been Updated';
-                // }else{
-                //     $data['message'] = 'Failed To Update Data';
-                // }
-
+                            $data['value'] = $bank_acceptance;
+                            $data['status'] = true;
+                            $data['message'] = 'Data Has Been Updated';
+                        }else{
+                            DB::rollBack();
+                            $data['message'] = "After ".date('Y-m-03')." cannot update previous month data";
+                            return response()->json($data);
+                        }
+                    }else{
+                        DB::rollBack();
+                        $data['message'] = 'Cannot update old month data';
+                        return response()->json($data);
+                    }
+                
             }else{
                 $data['message'] = 'Failed To Update Data';
             }

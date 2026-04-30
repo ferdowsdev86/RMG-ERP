@@ -152,6 +152,7 @@
                                                             <div class="col p-0 hidden-print">
                                                                 <ul class="color-bar m-0 pl-0 pr-0">
                                                                     <li><span class="color-label bg-default border-1"></span><span class="lib-label"> Not&nbsp;Issue </span></li>
+                                                                    <li><span class="color-label bg-danger border-1"></span><span class="lib-label"> Not&nbsp;Match </span></li>
                                                                     <li><span class="color-label color-success"></span><span class="lib-label"> Issued</span></li>
                                                                     <li><span class="color-label color-warning"></span><span class="lib-label"> Relaxation</span></li>
                                                                 </ul>
@@ -220,19 +221,7 @@
                                                         </div>
                                                     </div>
 
-                                                    <!-- <div class="col-sm-1 pr-0">
-                                                        <div v-if="roll_ids.length > 0"  class="form-group has-float-label has-required">
-                                                            <v-select 
-                                                                v-model="fields.cutting_floor" 
-                                                                :options="cutting_floors" 
-                                                                label="label" 
-                                                                :reduce="(item) => item.value" 
-                                                                id="cutting_floor" 
-                                                                placeholder="cutting floor">
-                                                            </v-select>
-                                                            <label for="cutting_floor">Cutting Floor</label>
-                                                        </div>
-                                                    </div> -->
+                                                    
                                                     <div class="col-sm-2 pr-0">
                                                         <div v-if="roll_ids.length > 0" class="form-group has-float-label has-required">
                                                             <v-select 
@@ -323,19 +312,43 @@
                                                             </thead>
                                                             <tbody class="xyz-body">
                                                                 <template v-if="issueInfo.data.rolls && issueInfo.data.rolls.length > 0" v-for="(roll, r) in issueInfo.data.rolls">
-                                                                    <tr :class="roll.issue_status == 'Yes'?'table-success':roll.relaxation_status == 2?'table-warning':''"  v-if="(issueInfo.view_mode === 'barcode' && roll.checked) || issueInfo.view_mode === 'select'">
+                                                                    <tr
+                                                                      :class="{
+                                                                        'table-success': roll.issue_status === 'Yes',
+                                                                        'table-warning': roll.relaxation_status === 2,
+                                                                        'table-danger': !roll.match_shinkage_width
+                                                                      }"
+                                                                      v-if="(issueInfo.view_mode === 'barcode' && roll.checked) || issueInfo.view_mode === 'select'"
+                                                                    >
                                                                         <td class="text-center">
-                                                                            <input v-if="roll.issue_status != 'Yes'" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;">
+                                                                            <!-- <input v-if="roll.issue_status != 'Yes' || !roll.match_shinkage_width" type="checkbox" v-model="roll.checked" :id="'checkbox_'+roll.roll_no" @change="onChangeRoll($event, roll)" style="width:20px; height: 20px;"> -->
+                                                                            <input
+                                                                              v-if="roll.issue_status != 'Yes' || !roll.match_shinkage_width"
+                                                                              type="checkbox"
+                                                                              v-model="roll.checked"
+                                                                              :id="'checkbox_'+roll.roll_no"
+                                                                              :disabled="isRollDisabled(roll, r)"
+                                                                              @change="onChangeRoll(roll)"
+                                                                              style="width:20px; height: 20px;"
+                                                                            >
                                                                         </td>
                                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
                                                                         <td class="text-center">{{ roll.remaining_qty }}</td>
                                                                         <td class="text-center">
                                                                             <template v-if="roll.checked">
-                                                                                <input type="text" v-model="base_result.rolls[r].issuing_qty" class="form-control highlight-bg height-30" :id="`issuing_${roll.roll_no}`" style="width:80px;">
+                                                                                <input
+                                                                                    type="text"
+                                                                                    v-model="roll.issuing_qty"
+                                                                                    class="form-control highlight-bg height-30"
+                                                                                    :id="`issuing_${roll.roll_no}`"
+                                                                                    style="width:80px;"
+                                                                                    :max="roll.remaining_qty"
+                                                                                    @input="validateIssuingQty(roll)"
+                                                                                >
                                                                             </template>
                                                                             <template v-else>
-                                                                                {{ base_result.rolls[r].issuing_qty }}
+                                                                                {{ roll.issuing_qty }}
                                                                             </template>
                                                                         </td>
                                                                         <td class="text-center">{{ roll.qty }}</td>
@@ -731,14 +744,16 @@ export default {
           return this.filter_modal.items.filter(option => option.item.toString().toLowerCase().includes(searchQuery));
         },
         total_selected_yds() {
-            return this.base_result.rolls.reduce((yds, val) => {
-                if (this.roll_ids.includes(val.roll_no)) {
-                    yds += parseFloat(val.issuing_qty);
+            if (!this.issueInfo.data || !this.issueInfo.data.rolls) {
+                return '0.00';
+            }
+
+            return this.issueInfo.data.rolls.reduce((yds, roll) => {
+                if (this.roll_ids.includes(roll.roll_no)) {
+                    yds += parseFloat(roll.issuing_qty || 0);
                 }
-                // console.log(yds);
                 return yds;
             }, 0).toFixed(2);
-
         },
         total_filter_yds() {
             if (typeof this.issueInfo.data.rolls !== 'undefined' && this.issueInfo.data.rolls.length > 0) {
@@ -859,6 +874,21 @@ export default {
                 .then(response => {
                     // console.log(this.search)
                     if(response.data.type === 'success'){
+                        const oldRolls = this.issueInfo.data.rolls || [];
+
+                        response.data.values.rolls.forEach(newRoll => {
+                            const oldRoll = oldRolls.find(old => String(old.roll_no) === String(newRoll.roll_no));
+
+                            this.$set(newRoll, 'checked', oldRoll ? !!oldRoll.checked : !!newRoll.checked);
+                            this.$set(
+                                newRoll,
+                                'issuing_qty',
+                                oldRoll
+                                    ? parseFloat(oldRoll.issuing_qty || oldRoll.remaining_qty || 0)
+                                    : parseFloat(newRoll.issuing_qty || newRoll.remaining_qty || 0)
+                            );
+                        });
+
                         this.issueInfo.data.rolls = response.data.values.rolls;
                         this.checkStatus();
                         if(this.search.approved == null || this.search.approved.length == 0){
@@ -939,6 +969,10 @@ export default {
                     msg = 'Please choose issue date';
                     count++;
                 }
+                if(this.fields.sewing_floor == null || this.fields.sewing_floor == ''){
+                    msg = 'Please choose issue floor';
+                    count++;
+                }
 
                 if(count === 0)
                 {
@@ -948,7 +982,8 @@ export default {
                         issue_date: this.fields.issue_date,
                         employee_id: this.fields.employee_id,
                         selected_roll_ids: this.roll_ids,
-                        rolls: this.base_result.rolls,
+                        // rolls: this.base_result.rolls,
+                        rolls: this.issueInfo.data.rolls,
                         ord_clr: this.issueInfo.info.ord_clr,
                         reqs_id: this.issueInfo.info.reqs_id,
                         os_order_id: this.issueInfo.info.os_order_id,
@@ -978,18 +1013,167 @@ export default {
             }
         },
         
-        onChangeRoll(event, roll){
-            if (event.target.checked) {
-                this.roll_ids.push(roll.roll_no);
-            }else{
-                const index = this.roll_ids.indexOf(roll.roll_no);
-                if (index !== -1) {
-                    this.roll_ids.splice(index, 1); // Remove unchecked item from this.rolls
+        onChangeRoll(roll) {
+            const rollNo = String(roll.roll_no);
+
+            if (roll.checked) {
+                if (!this.roll_ids.map(String).includes(rollNo)) {
+                    this.roll_ids.push(roll.roll_no);
                 }
+
+                this.$set(roll, 'issuing_qty', parseFloat(roll.issuing_qty || roll.remaining_qty || 0));
+            } else {
+                this.roll_ids = this.roll_ids.filter(id => String(id) !== rollNo);
+                this.$set(roll, 'issuing_qty', parseFloat(roll.remaining_qty || 0));
             }
-            this.checkStatus()
+
+            this.checkStatus();
+        },
+        isRollDisabled(roll) {
+            if (roll.checked) return false;
+
+            const specialApprove = this.issueInfo?.data?.top_summary?.special_approve || 0;
+            if (specialApprove == 1) return false;
+
+            const requisitionType = parseInt(this.issueInfo.info.requisition_type);
+            if (requisitionType === 5) return false;
+
+            const reqQty = parseFloat(this.issueInfo.data.top_summary.total_req || 0);
+            const alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue || 0);
+
+            if (requisitionType === 2) {
+                const currentSelectedQty = parseFloat(this.total_selected_yds || 0);
+                const currentRollQty = parseFloat(roll.remaining_qty || 0);
+
+                return (alreadyIssueQty + currentSelectedQty) > reqQty;
+            }
+
+            const currentSelectedRoll = this.roll_ids.length;
+            return (alreadyIssueQty + currentSelectedRoll + 1) > reqQty;
+        },
+        validateIssuingQty(roll) {
+            let value = parseFloat(roll.issuing_qty || 0);
+            let maxQty = parseFloat(roll.remaining_qty || 0);
+
+            if (isNaN(value) || value < 0) {
+                value = 0;
+            }
+
+            if (value > maxQty) {
+                value = maxQty;
+                $.notify('Issuing qty can not be greater than remaining qty', 'error');
+            }
+
+            this.$set(roll, 'issuing_qty', value);
         },
         checkAll(event) {
+            let reqQty = parseFloat(this.issueInfo.data.top_summary.total_req || 0);
+            let alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue || 0);
+            let requisitionType = parseInt(this.issueInfo.info.requisition_type);
+            let specialApprove = this.issueInfo?.data?.top_summary?.special_approve || 0;
+
+            if (event.target.checked) {
+                this.isCheckAll = false;
+                let runningTotal = alreadyIssueQty;
+
+                this.issueInfo.data.rolls.forEach(item => {
+                    if (item.checked) {
+                        runningTotal += (requisitionType === 2 || requisitionType === 5)
+                            ? parseFloat(item.issuing_qty || item.remaining_qty || 0)
+                            : 1;
+                    }
+                });
+
+                this.issueInfo.data.rolls.forEach(item => {
+                    if (item.issue_status === 'No' && !item.checked) {
+                        let itemValue = (requisitionType === 2 || requisitionType === 5)
+                            ? parseFloat(item.remaining_qty || 0)
+                            : 1;
+
+                        if ((runningTotal + itemValue <= reqQty) || specialApprove == 1 || requisitionType !== 2) {
+                            this.$set(item, 'checked', true);
+                            this.$set(item, 'issuing_qty', parseFloat(item.remaining_qty || 0));
+
+                            runningTotal += itemValue;
+
+                            if (!this.roll_ids.includes(item.roll_no)) {
+                                this.roll_ids.push(item.roll_no);
+                            }
+                        }
+                    }
+                });
+
+                // your warning here
+                if (runningTotal >= reqQty && specialApprove == 0 && requisitionType === 2) {
+                    $.notify('Roll selected up to requisition quantity limit', 'warning');
+                }
+
+            } else {
+                this.isCheckAll = false;
+
+                this.issueInfo.data.rolls.forEach(item => {
+                    if (item.checked) {
+                        this.$set(item, 'checked', false);
+                        this.$set(item, 'issuing_qty', parseFloat(item.remaining_qty || 0));
+                    }
+                });
+
+                this.roll_ids = [];
+            }
+
+            this.checkStatus();
+        },
+        /*checkAll(event) {
+            let reqQty = parseFloat(this.issueInfo.data.top_summary.total_req || 0);
+            let alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue || 0);
+
+            if (event.target.checked) {
+                this.isCheckAll = false;
+
+                let runningTotal = alreadyIssueQty;
+
+                this.issueInfo.data.rolls.forEach((item) => {
+                    if (item.checked) {
+                        runningTotal += parseFloat(item.remaining_qty || 0);
+                    }
+                });
+
+                this.issueInfo.data.rolls.forEach((item) => {
+                    if (item.issue_status === 'No' && !item.checked) {
+                        let rollQty = parseFloat(item.remaining_qty || 0);
+
+                        if ((runningTotal + rollQty) <= reqQty) {
+                            item.checked = true;
+                            runningTotal += rollQty;
+
+                            if (!this.roll_ids.includes(item.roll_no)) {
+                                this.roll_ids.push(item.roll_no);
+                            }
+                        }
+                    }
+                });
+
+                if (runningTotal < reqQty) {
+                    $.notify('Roll selected up to requisition quantity limit', 'warning');
+                }
+            } else {
+                this.isCheckAll = false;
+
+                this.issueInfo.data.rolls.forEach((item) => {
+                    if (item.checked) {
+                        item.checked = false;
+
+                        const index = this.roll_ids.indexOf(item.roll_no);
+                        if (index !== -1) {
+                            this.roll_ids.splice(index, 1);
+                        }
+                    }
+                });
+            }
+
+            this.checkStatus();
+        },*/
+        /*checkAll(event) {
             if (event.target.checked) {
                 // User is checking all items
                 this.isCheckAll = true;
@@ -1014,7 +1198,7 @@ export default {
                     }
                 });
             }
-        },
+        },*/
         checkStatus(){
             this.isCheckAll = this.issueInfo.data.rolls.every(item => item.checked);
         },
@@ -1189,6 +1373,11 @@ export default {
                 // console.log(response.data)
                 if(response.data.type === 'success'){
                     this.issueInfo.data = response.data.values;
+
+                    this.issueInfo.data.rolls.forEach(roll => {
+                        this.$set(roll, 'checked', !!roll.checked);
+                        this.$set(roll, 'issuing_qty', parseFloat(roll.issuing_qty || roll.remaining_qty || 0));
+                    });
                     this.base_result = JSON.parse(JSON.stringify(response.data.values));
                     this.itemLoading = false;
                     let floors = this.floors[response.data.values.unit_id] || [];
@@ -1362,7 +1551,84 @@ export default {
 
           this.scanning = false
         },
-        async fetchRollData(code, type=null) {
+        async fetchRollData(code, type = null) {
+            console.log('Scanned:', code);
+
+            const roll = this.issueInfo.data.rolls.find(
+                r => String(r.roll_no) === String(code)
+            );
+
+            if (type !== 'qrcode') {
+                this.lastCode = this.barcode;
+            }
+
+            this.barcode = null;
+
+            if (!roll) {
+                $.notify(code + " Roll not found!", "error");
+                return;
+            }
+
+            if (roll.checked) {
+                $.notify(code + " Roll already scanned", "error");
+                return;
+            }
+
+            let reqQty = parseFloat(this.issueInfo.data.top_summary.total_req || 0);
+            let alreadyIssueQty = parseFloat(this.issueInfo.data.top_summary.total_issue || 0);
+            let requisitionType = parseInt(this.issueInfo.info.requisition_type);
+
+            let runningTotal = alreadyIssueQty;
+
+            // count already checked items
+            this.issueInfo.data.rolls.forEach((item) => {
+                if (item.checked) {
+                    if (requisitionType === 2 || requisitionType === 5) {
+                        runningTotal += parseFloat(item.remaining_qty || 0);
+                    } else {
+                        runningTotal += 1;
+                    }
+                }
+            });
+
+            let currentRollValue = (requisitionType === 2 || requisitionType === 5)
+                ? parseFloat(roll.remaining_qty || 0)
+                : 1;
+            let checkSpecialPermissionFlag = this.issueInfo?.data?.top_summary?.special_approve || 0;
+            if ((runningTotal) > reqQty && checkSpecialPermissionFlag == 0 && requisitionType === 2) {
+                $.notify('Roll selected up to requisition quantity limit', 'error');
+                return;
+            }
+
+            this.$set(roll, 'checked', true);
+
+            const index = this.issueInfo.data.rolls.findIndex(
+                r => String(r.roll_no) === String(code)
+            );
+
+            if (!this.roll_ids.includes(roll.roll_no)) {
+                this.roll_ids.push(roll.roll_no);
+            }
+
+            if (
+                this.base_result.rolls &&
+                this.base_result.rolls[index] &&
+                (requisitionType === 2 || requisitionType === 5)
+            ) {
+                this.$set(
+                    this.base_result.rolls[index],
+                    'issuing_qty',
+                    parseFloat(roll.remaining_qty || 0)
+                );
+            }
+
+            if (type === 'qrcode' || type === 'barcode') {
+                $.notify(code + " Successfully roll scan", "success");
+            }
+
+            this.checkStatus();
+        },
+        /*async fetchRollData(code, type=null) {
             console.log('Scanned:', code)
 
             const roll = this.issueInfo.data.rolls.find(
@@ -1391,7 +1657,7 @@ export default {
             }
             // this.lastCode = null;
             this.checkStatus()
-        }
+        }*/
     },
 };
 </script>

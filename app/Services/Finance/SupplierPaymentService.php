@@ -141,11 +141,9 @@ class SupplierPaymentService
             return $data;
         }
         // dd($payment_list);
-        if(!$payment_list->isEmpty())
-        {
+        if(!$payment_list->isEmpty()){
             $po_advance = [];
-            if($bill_type == 'po')
-            {
+            if($bill_type == 'po' || $bill_type == 'po-advance'){
                 $po_advance = collect(SupplierPayment::where('supplier_id',$request->supplier_id)
                 ->where('bill_type','po-advance')
                 ->whereIn('payment_status',[1,2])
@@ -156,21 +154,27 @@ class SupplierPaymentService
                     $adv_tax = collect($q)->sum('tax_amount');
                     $total_ait_provision = collect($q)->sum('total_ait_provision');
                     $last_tax_amount = collect($q)->sum('last_tax_amount');
+                    $total_adv_amount = collect($q)->sum('total_amount');
 
-                    $paid_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
+                    $paid_amount = collect($q)->sum('paid_amount');// + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
                     $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
+                    
                     return [
                         'paid_amount' => $paid_amount,
                         'balance' => $balance_amount,
                         'adv_vat' => $adv_vat,
-                        'adv_tax' => $total_ait_provision > 0 ? $total_ait_provision : $adv_tax,
+                        'adv_tax' => $adv_tax, //$total_ait_provision > 0 ? $total_ait_provision : $adv_tax,
                         'total_ait_provision' => $total_ait_provision,
                         'last_tax_amount' => $last_tax_amount,
+                        'total_adv_amount' => $total_adv_amount
                     ];
                 })->all();
+                // dd($po_advance);
             }
+
+            // dd($payment_list);
             
-            foreach ($payment_list as $key => $item) {
+            foreach ($payment_list as $item) {
                 $vat_compliance = $item->relPurchaseOrder->vat_compliance;
                 $compliance_status = $item->relPurchaseOrder->compliance_status;
                 $adv_vat_amount = isset($po_advance[$item->purchase_order_id]) ? $po_advance[$item->purchase_order_id]['adv_vat'] : 0;
@@ -179,49 +183,70 @@ class SupplierPaymentService
                 $vat_amount = $tax_amount = $tax_pct = 0;
                 if($item->bill_type == 'po-advance'){
                     $vat_amount = $item->vat_amount;
-                    $tax_amount = $item->total_ait_provision > 0 ? $item->tax_amount - $item->total_ait_provision : $item->tax_amount;
+                    $tax_amount = $adv_vat_amount;//$item->total_ait_provision > 0 ? $item->tax_amount - $item->total_ait_provision : $item->tax_amount;
                 } else {
                     $vat_amount = $item->vat_amount ? $item->vat_amount - $adv_vat_amount : 0;
                     $tax_amount = $item->tax_amount ? $item->tax_amount - $adv_tax_amount : 0;
                 }
+                
+                $po_inf = $item->relPurchaseOrder;
+                $purchase_price = $po_inf->total_price;
+                $tax_p = $po_inf->tax_percentage;
+                $vat_p = $po_inf->vat_percentage;
+                if($request->adv_adj){
+                    $tax_a = $total_ait_provision_adv > 0 ? $total_ait_provision_adv : $po_inf->tax;
+                } else {
+                    $tax_a = $po_inf->tax - $total_ait_provision_adv;
+                }
+                
+                $vat_a = $po_inf->vat;
+                if($tax_p > 0){
+                    $tax_pct = $tax_p;
+                }
+                if($item->total_ait_provision == 0 && $tax_a > 0){
+                    $tax_amount = $tax_a;
+                    if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
+                        $tax_amount = ($tax_a / $purchase_price) * $item->sub_total_amount;
+                    }
+                }
 
-                // if((int) $item->relPurchaseOrder->compliance_status === 1){
-                    $po_inf = $item->relPurchaseOrder;
-                    $purchase_price = $po_inf->total_price;
-                    $tax_p = $po_inf->tax_percentage;
-                    if($request->adv_adj){
-                        $tax_a = $total_ait_provision_adv > 0 ? $total_ait_provision_adv : $po_inf->tax;
+                if($vat_a > 0){
+                    if($vat_p > 0){
+                        $vatp = $vat_p + 100;
+                        $am = $item->sub_total_amount / $vatp;
+                        $am = $am * 100;
+                        $vat_amount = $am * $vat_p / 100;
                     } else {
-                        $tax_a = $po_inf->tax - $total_ait_provision_adv;
+                        $vat_amount = $item->sub_total_amount * ($po_inf->vat / $purchase_price);
                     }
-                    
-                    $vat_a = $po_inf->vat;
-                    if($tax_p > 0){
-                        $tax_pct = $tax_p;
-                    }
-                    if($item->total_ait_provision == 0 && $tax_a > 0){
-                        $tax_amount = $tax_a;
-                        if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
-                            $tax_amount = ($tax_a / $purchase_price) * $item->sub_total_amount;
-                        }
-                    }
+                } else {
+                    $vat_amount = 0;
+                }
 
-                    if($vat_a > 0){
-                        $vat_amount = $vat_a;
-                        
-                        if($item->sub_total_amount > 0 && $purchase_price != $item->sub_total_amount){
-                            $vat_amount = ($vat_a / $purchase_price) * $item->sub_total_amount;
+                if($po_inf->tax > 0){
+                    if($po_inf->tax_percentage > 0){
+                        if($vat_p > 0){
+                            $vatp = $vat_p + 100;
+                            $am = $item->sub_total_amount / $vatp;
+                            $am = $am * 100;
+                            $tax_amount = $am * $po_inf->tax_percentage / 100;
+                        } else {
+                            $tax_amount = $item->sub_total_amount * $po_inf->tax_percentage / 100;
                         }
-                    } 
-                    
-                    if($compliance_status == 1){
-                        if($vat_compliance == 1){
-                            $vat_amount = $vat_amount;
-                        } else if($vat_compliance == 0){
-                            $vat_amount = 0;
-                        }
+                    } else {
+                        $tax_amount = $item->sub_total_amount * ($po_inf->tax / $purchase_price);
                     }
-                // }
+                } else {
+                    $tax_amount = 0;
+                }
+                
+                if($compliance_status == 1){
+                    if($vat_compliance == 1){
+                        $vat_amount = $vat_amount;
+                    } else if($vat_compliance == 0){
+                        $vat_amount = 0;
+                    }
+                }
 
                 $bill = (Object)[];
                 $bill->id =  $item->id;
@@ -230,45 +255,221 @@ class SupplierPaymentService
                 $bill->po_id =  $item->purchase_order_id;
                 $bill->cost_center_id =  $item->relPurchaseOrder->cost_centre_id;
                 $bill->po_no =  $item->relPurchaseOrder->reference_no;
-                $bill->po_amount =  $item->relPurchaseOrder->gross_price;
                 $bill->bill_type =  $item->bill_type == 'po-advance' ? 'PO Advance' : 'PO Bill';
                 $bill->bill_id =  $item->bill_type == 'po-advance' ? null : (isset($item->bill) ? $item->bm_id : null);
                 $bill->bill_no =  $item->bill_type == 'po-advance' ? $item->relPurchaseOrder->reference_no : (isset($item->bill) ? $item->bill->bill_no : null);
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
+                $bill->po_amount =  $item->relPurchaseOrder->gross_price;
                 $bill->sub_total_amount = $item->sub_total_amount;
-                $bill->vat = number_format($vat_amount, 2, '.', '') ?? 0;
-                $bill->vat_amount = number_format($vat_amount, 2, '.', '');
-                $bill->vat_paid = $item->vat_paid ?? 0;
+                $bill->vat = number_format($vat_amount, 2, '.', '') ?? 0;                
                 $bill->tax_pct = $tax_pct;
-                $bill->tax = $tax_amount + $item->total_ait_provision ?? 0;
-                $bill->tax_amount = $tax_amount;
-                $bill->last_tax_amount = $item->last_tax_amount;
+                $bill->tax = number_format($tax_amount, 2, '.', '') ?? 0;// + $item->total_ait_provision
+                $bill->tax_amount = number_format($tax_amount, 2, '.', '');
+                $bill->vat_amount = number_format($vat_amount, 2, '.', '');
+                $bill->last_tax_amount = number_format($item->last_tax_amount, 2, '.', '');
                 $bill->tax_paid = $item->tax_paid ?? 0;
+                $bill->vat_paid = $item->vat_paid ?? 0;
                 $bill->bill_amount = $item->total_amount;
                 $bill->paid_amount = $item->paid_amount ?? 0;
+                $bill->transport_cost = isset($item->bill) ? $item->bill->transport_cost : 0;
+
                 $bill->payment_status = $item->payment_status;
-                if($item->bill_type == 'po-advance')
-                {
-                    $bill->amount = $item->sub_total_amount;
-                    $bill->advance_amount = 0;
-                    $bill->due_amount = $item->total_amount - $item->paid_amount - $item->total_ait_provision;
-                    $bill->payable_amount = $item->sub_total_amount - $item->total_ait_provision - $vat_amount - $tax_amount - $item->paid_amount;
+                if($item->bill_type == 'po-advance'){
+                    $bill->amount = number_format($item->sub_total_amount, 2, '.', '');
+                    $advance_amount = 0;
+                    if(isset($po_advance[$item->purchase_order_id])){
+                        $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
+                        $total_adv_amount = $po_advance[$item->purchase_order_id]['total_adv_amount'];
+                        $advance_amount = $advance_amount > $total_adv_amount ? $total_adv_amount : $advance_amount;
+                    }
+                    
+                    $bill->advance_amount = $advance_amount;
+                    $bill->due_amount = $item->total_amount - ($item->paid_amount > 0 ? $item->paid_amount - $vat_amount - $tax_amount : 0);
+                    $bill->due_amount = $bill->due_amount > 0 ? number_format($bill->due_amount, 2, '.', '') : 0;
+                    $due_amount = $bill->due_amount;
+                    if($vat_a > 0){
+                        if($vat_p > 0){
+                            $vatp = $vat_p + 100;
+                            $am = $due_amount / $vatp;
+                            $am = $am * 100;
+                            $vat_amount = $am * $vat_p / 100;
+                        } else {
+                            $vat_amount = $due_amount * ($po_inf->vat / $purchase_price);
+                        }
+                    } else {
+                        $vat_amount = 0;
+                    }
+
+                    if($po_inf->tax > 0){
+                        if($po_inf->tax_percentage > 0){
+                            if($vat_p > 0){
+                                $vatp = $vat_p + 100;
+                                $am = $due_amount / $vatp;
+                                $am = $am * 100;
+                                $tax_amount = $am * $po_inf->tax_percentage / 100;
+                            } else {
+                                $tax_amount = $due_amount * $po_inf->tax_percentage / 100;
+                            }
+                        } else {
+                            $tax_amount = $due_amount * ($po_inf->tax / $purchase_price);
+                        }
+                    } else {
+                        $tax_amount = 0;
+                    } 
+
+                    if($compliance_status == 1){
+                        if($vat_compliance == 1){
+                            $vat_amount = $vat_amount;
+                        } else if($vat_compliance == 0){
+                            $vat_amount = 0;
+                        }
+                    }
+
+                    $bill->tax_amount = $bill->due_amount > 0 ? number_format($tax_amount, 2, '.', '') : 0;
+                    $bill->vat_amount = $bill->due_amount > 0 ? number_format($vat_amount, 2, '.', '') : 0;
+                    $bill->tax_pct = $bill->due_amount > 0 ? $tax_pct : 0;
+                    $bill->payable_amount = number_format(($due_amount - $vat_amount - $tax_amount), 2, '.', '');
+                    // dd(3);
                 }else{
-                    if(isset($po_advance[$item->purchase_order_id]))
-                    {
+                    $bill_tax = $bill_vat = 0;
+                    if(isset($po_advance[$item->purchase_order_id])){
                         $bill->amount = number_format(($item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount)), 2, '.', '');
-                        $bill->advance_amount = number_format($po_advance[$item->purchase_order_id]['paid_amount'], 2, '.', '');
-                        $bill->due_amount = number_format(($item->total_amount - ($item->paid_amount + $po_advance[$item->purchase_order_id]['balance'])), 2, '.', '');
-                        $bill->payable_amount = number_format(($bill->bill_amount - ($vat_amount+$tax_amount+$po_advance[$item->purchase_order_id]['balance']+$bill->paid_amount)), 2, '.', '');
+                        $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
+
+                        $bill->advance_amount =  number_format($item->advance_adjustment > $advance_amount ? $item->advance_adjustment : $advance_amount, 2, '.', '');
+                        $due_amount = $item->bill_amount - $bill->transport_cost - $item->paid_amount;
+                        if($item->advance_adjustment > 0 && !$request->adv_adj){
+                            $due_amount = $item->bill_amount - $bill->transport_cost - $item->advance_adjustment - $item->paid_amount;
+                        } else if($advance_amount > 0 && !$request->adv_adj){
+                            $due_amount = $item->bill_amount - $bill->transport_cost - $advance_amount - $item->paid_amount;
+                        }
+                        
+                        if($vat_a > 0){
+                            if($vat_p > 0){
+                                $vatp = $vat_p + 100;
+                                $am = $due_amount / $vatp;
+                                $am = $am * 100;
+                                $vat_amount = $am * $vat_p / 100;
+                            } else {
+                                $vat_amount = $due_amount * ($po_inf->vat / $purchase_price);
+                            }
+                        } else {
+                            $vat_amount = 0;
+                        }
+
+                        if($po_inf->tax > 0){
+                            if($po_inf->tax_percentage > 0){
+                                if($vat_p > 0){
+                                    $vatp = $vat_p + 100;
+                                    $am = $due_amount / $vatp;
+                                    $am = $am * 100;
+                                    $tax_amount = $am * $po_inf->tax_percentage / 100;
+                                } else {
+                                    $tax_amount = $due_amount * $po_inf->tax_percentage / 100;
+                                }
+                            } else {
+                                $tax_amount = $due_amount * ($po_inf->tax / $purchase_price);
+                            }
+                        } else {
+                            $tax_amount = 0;
+                        } 
+
+                        if($compliance_status == 1){
+                            if($vat_compliance == 1){
+                                $vat_amount = $vat_amount;
+                            } else if($vat_compliance == 0){
+                                $vat_amount = 0;
+                            }
+                        }
+
+                        $bill->tax_amount = number_format($tax_amount, 2, '.', '');
+                        $bill->vat_amount = number_format($vat_amount, 2, '.', '');
+                        $bill->due_amount = $due_amount; //number_format(($item->total_amount - ($item->paid_amount + $po_advance[$item->purchase_order_id]['balance'])), 2, '.', '');
+                        $bill->payable_amount = number_format(($item->bill_amount - $item->tax_amount - $item->vat_amount - $bill->paid_amount), 2, '.', '');
                         $po_advance[$item->purchase_order_id]['balance'] = 0;
                     }else{
                         $bill->amount = number_format(($item->sub_total_amount - ($bill->paid_amount + $bill->tax_amount)), 2, '.', '');
                         $bill->advance_amount = 0;
-                        $bill->due_amount = number_format($item->total_amount - $item->paid_amount, 2, '.', '');
+                        $bill->due_amount = number_format($item->bill_amount - $bill->transport_cost - $item->paid_amount, 2, '.', '');
                         $bill->payable_amount = number_format(($bill->sub_total_amount - ($tax_amount+$bill->paid_amount)), 2, '.', '');
-                        // dd($bill->id);
+
+                        $due_amount = $bill->due_amount;
+                        if($vat_a > 0){
+                            if($vat_p > 0){
+                                $vatp = $vat_p + 100;
+                                $am = $due_amount / $vatp;
+                                $am = $am * 100;
+                                $vat_amount = $am * $vat_p / 100;
+                            } else {
+                                $vat_amount = $due_amount * ($po_inf->vat / $purchase_price);
+                            }
+                        } else {
+                            $vat_amount = 0;
+                        }
+
+                        if($po_inf->tax > 0){
+                            if($po_inf->tax_percentage > 0){
+                                if($vat_p > 0){
+                                    $vatp = $vat_p + 100;
+                                    $am = $due_amount / $vatp;
+                                    $am = $am * 100;
+                                    $tax_amount = $am * $po_inf->tax_percentage / 100;
+                                } else {
+                                    $tax_amount = $due_amount * $po_inf->tax_percentage / 100;
+                                }
+                            } else {
+                                $tax_amount = $due_amount * ($po_inf->tax / $purchase_price);
+                            }
+                        } else {
+                            $tax_amount = 0;
+                        } 
+
+                        if($compliance_status == 1){
+                            if($vat_compliance == 1){
+                                $vat_amount = $vat_amount;
+                            } else if($vat_compliance == 0){
+                                $vat_amount = 0;
+                            }
+                        }
+
+                        $bill->tax_amount = number_format($tax_amount, 2, '.', '');
+                        $bill->vat_amount = number_format($vat_amount, 2, '.', '');
                     }
+
+                    if($vat_a > 0){
+                        if($vat_p > 0){
+                            $vatp = $vat_p + 100;
+                            $am = ($item->bill_amount - $bill->transport_cost) / $vatp;
+                            $am = $am * 100;
+                            $bill_vat = $am * $vat_p / 100;
+                        } else {
+                            $bill_vat = ($item->bill_amount - $bill->transport_cost) * ($po_inf->vat / $purchase_price);
+                        }
+                    } else {
+                        $bill_vat = 0;
+                    }
+
+                    if($po_inf->tax > 0){
+                        if($po_inf->tax_percentage > 0){
+                            if($vat_p > 0){
+                                $vatp = $vat_p + 100;
+                                $am = ($item->bill_amount - $bill->transport_cost) / $vatp;
+                                $am = $am * 100;
+                                $bill_tax = $am * $po_inf->tax_percentage / 100;
+                            } else {
+                                $bill_tax = ($item->bill_amount - $bill->transport_cost) * $po_inf->tax_percentage / 100;
+                            }
+                        } else {
+                            $bill_tax = ($item->bill_amount - $bill->transport_cost) * ($po_inf->tax / $purchase_price);
+                        }
+                    } else {
+                        $bill_tax = 0;
+                    } 
+
+                    $bill->tax = number_format($bill_tax, 2, '.', '');
+                    $bill->vat = number_format($bill_vat, 2, '.', '');
                 }
+
                 $bill->advance_adjustment = $item->advance_adjustment;
                 $bill->payable_amount = $bill->payable_amount > 0 ? $bill->payable_amount : 0;
                 $bill->checked = false;
@@ -277,10 +478,17 @@ class SupplierPaymentService
                 $bill->vat_compliance = $vat_compliance;
                 if($bill_type == 'po' && $request->adv_adj){
                     if($bill->advance_amount > 0){
-                        $bill->payable_amount = $bill->advance_amount - $item->advance_adjustment - $total_ait_provision_adv;
+                        $bill->payable_amount = $po_advance[$item->purchase_order_id]['paid_amount'] - $item->advance_adjustment;// - $total_ait_provision_adv;
+                        $bill->payable_amount = $bill->payable_amount >= 1 ? number_format($bill->payable_amount, 2, '.', '') : 0;
                         $data[] = $bill;
-                    }
+                    } 
                 } else {
+                    if($bill_type == 'po'){
+                        $bill->due_amount = $bill->due_amount + $bill->transport_cost;
+                        $bill->payable_amount = $bill->due_amount - $bill->tax_amount - $bill->vat_amount;
+                        $bill->payable_amount = $bill->payable_amount >= 1 ? number_format($bill->payable_amount, 2, '.', '') : 0;
+                    }
+                    
                     $data[] = $bill;
                 }
             }
@@ -484,7 +692,10 @@ class SupplierPaymentService
                             ['key'=> 'BILL TYPE','value'=> $bill_type],
                             ['key'=> 'BILL NO.','value'=> $bill_no],
                             ['key'=> $key_txt,'value'=> $po_no],
-                            ['key'=> 'AMOUNT','value'=> 'BDT '.$request->sub_total_amount],
+                            ['key'=> 'AMOUNT','value'=> 'BDT '.($request->sub_total_amount + $request->tax_amount)],
+                            ['key'=> 'Vat','value'=> 'BDT '.$request->vat_amount],
+                            ['key'=> 'Tax','value'=> 'BDT '.$request->tax_amount],
+                            ['key'=> 'Total','value'=> 'BDT '.$request->total_amount],
                             ['key'=> 'DATE','value'=> date('d-M-Y h:i:s A')],
                         ],
                         'subject_id' => null,
@@ -494,7 +705,7 @@ class SupplierPaymentService
                     $items[] = [
                         'cost_centre_id' => $cost_center_id,
                         'chart_of_account_id' => $tp_acc_id,
-                        'debit' => $request->sub_total_amount,
+                        'debit' => $request->total_amount,
                         'credit' => 0,
                         'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
                         'type' => 'advance-adjustment',
@@ -507,7 +718,7 @@ class SupplierPaymentService
                         'cost_centre_id' => $cost_center_id,
                         'chart_of_account_id' => $adv_adj_acc,
                         'debit' => 0,
-                        'credit' => $request->sub_total_amount,
+                        'credit' => $request->total_amount,
                         'narration' => 'SUPPLIER ADV ADJ :: '. $supplier_name,
                         'type' => 'advance-adjustment',
                         'source' => null,
@@ -515,58 +726,45 @@ class SupplierPaymentService
                         'supplier_type' => 1
                     ];
 
-                    // $this->ait_provision_journal($request->bills, 'advance adjustment', $request->supplier_id, $exchangeRateId);
-
-                    //dd($request->bills);
-
                     $bill_list = [];
-                    foreach ($request->bills as $key => $bill){
-                        $supplier_bill = SupplierPayment::find($bill['id']);
-                        $bill_advance_amount = $advance_adj_amount = 0;
-                        if($supplier_bill->bill_type == 'po'){
-                            $bill_advance_amount = SupplierPayment::where([['bill_type','po-advance'],['purchase_order_id',$supplier_bill->purchase_order_id]])
-                            ->whereIn('payment_status',[1,2])->sum('paid_amount');
-                        }
-
-                        $advance_adj_amount += $bill['payable_amount'];
-                        $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
-                        if($request->payment_type != 'Advance Adjustment'){
-                            $supplier_bill->paid_amount = $paid_amount;
-                        }
+                    foreach ($request->bills as $bill){
+                        $sp_bill = SupplierPayment::find($bill['id']);
+                        $paid_amount = ($sp_bill->paid_amount ?? 0) +  $bill['payable_amount'];
+                        $adj = $bill['tax_amount'] + $bill['vat_amount'] + $bill['payable_amount'];                        
+                        $sp_bill->advance_adjustment = $sp_bill->advance_adjustment + $adj;
+                        $sp_bill->payment_status = $sp_bill->advance_adjustment > $sp_bill->paid_amount ? '2' : '1';
+                        $sp_bill->update();
                         
-                        $supplier_bill->advance_adjustment = $supplier_bill->advance_adjustment + $advance_adj_amount;
-                        $supplier_bill->update();
-
-                        // dd($supplier_bill);
                         if(!empty($bill['bill_id'])){
-                            $billing_master = BillingMaster::find($bill['bill_id']);
-                            if($billing_master){
-                                $history = json_decode($billing_master->history);
+                            $bm_dt = BillingMaster::find($bill['bill_id']);
+                            if($bm_dt){
+                                $history = json_decode($bm_dt->history);
                                 if($bill['tax_amount'] > 0){
-                                    $billing_master->tax_amount = $bill['tax_amount'];
+                                    $bm_dt->tax_paid = $bm_dt->tax_paid + $bill['tax_amount'];
                                 }
-
+                                if($bill['vat_amount'] > 0){
+                                    $bm_dt->vat_paid = $bm_dt->vat_paid + $bill['vat_amount'];
+                                }
                                 if($bill['tax_pct'] > 0){
-                                    $billing_master->tax_pct = $bill['tax_pct'];
+                                    $bm_dt->tax_pct = $bill['tax_pct'];
                                 }
 
-                                $billing_master->paid_amount = ($billing_master->paid_amount ?? 0) + $bill['payable_amount'];
+                                $bm_dt->paid_amount = ($bm_dt->paid_amount ?? 0) + $bill['payable_amount'];
+                                $bm_dt->payment_status = ($bm_dt->paid_amount + ($bm_dt->tax_amount ?? 0) + ($billing_master->vat_amount ?? 0)) >= $bm_dt->sub_total_amount ? '2' : '1';
 
-                                $billing_master->payment_status = ($billing_master->paid_amount + ($billing_master->tax_amount ?? 0) + ($billing_master->vat_amount ?? 0)) >= $billing_master->sub_total_amount ? '2' : '1';
-
-                                $billing_master->settled_by = auth()->user()->id;
+                                $bm_dt->settled_by = auth()->user()->id;
                                 $history[] = (Object)[
                                     'status' => 1,
                                     'name' => auth()->user()->name.' ('.auth()->user()->associate_id.')',
                                     'remarks' => $request->notes ?? '',
-                                    'message' => 'Bill '.($billing_master->payment_status == 2 ? 'fully' : 'partially').' adjusted',
+                                    'message' => 'Bill '.($bm_dt->payment_status == '2' ? 'fully' : 'partially').' adjusted',
                                     'date' => date('d-M-Y h:i:s A',strtotime($request->date_time)),
                                 ];
-                                $billing_master->history = json_encode($history);
-                                if($billing_master->payment_status == 2){
-                                    $billing_master->paid_amount = $billing_master->sub_total_amount;
+                                $bm_dt->history = json_encode($history);
+                                if($bm_dt->payment_status == '2'){
+                                    $bm_dt->paid_amount = $bm_dt->sub_total_amount;
                                 }
-                                $billing_master->update();
+                                $bm_dt->update();
                             }
                         }
                     }
@@ -575,8 +773,6 @@ class SupplierPaymentService
                     if($request->payment_type == 'Advance Adjustment'){
                         $jType = 5;
                     }
-
-                    // dd($items);
     
                     $journal = saveLedgerEntries($jType, date('Y-m-d',strtotime($request->date_time)), 1, '', $request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id), $json_data);
                     if($journal['success'] == true){
@@ -621,7 +817,7 @@ class SupplierPaymentService
                         DB::commit();
                     } else {
                         DB::rollback();
-                        $data['message'] = 'Failed to create journal. L-485';                        
+                        $data['message'] = 'Failed to create journal. L-681';                        
                     }
                     
                     return $data;
@@ -661,8 +857,8 @@ class SupplierPaymentService
                     // dd($items);
                     $this->ait_provision_journal($request->bills, 'advance', $request->supplier_id, $exchangeRateId);
                 } 
-                if($bill_type == 'PO Bill')
-                {
+
+                if($bill_type == 'PO Bill'){
                     $debit_account = (isset($supplier->payable_account_id) && $supplier->payable_account_id > 0 ? $supplier->payable_account_id : $accountDefaultSettings['supplier_payable_account']);
 
                     if($cq_project->count() > 0){
@@ -721,18 +917,16 @@ class SupplierPaymentService
                     }
                 }
 
-                if(in_array($request->payment_type, ['Cash & Cheque', 'TT-RTGS-CASH']))
-                {
-                    if($request->cash_amount > 0 && $request->cheque_amount > 0)
-                    {
+                if(in_array($request->payment_type, ['Cash & Cheque', 'TT-RTGS-CASH'])){
+                    if($request->cash_amount > 0 && $request->cheque_amount > 0){
                         $items[] = [
-                                'cost_centre_id' => $cost_center_id,
-                                'chart_of_account_id' => $cash_account,
-                                'debit' => 0,
-                                'credit' => $request->cash_amount,
-                                'narration' => 'Supplier Payment :: '. $supplier_name,
-                                'type' => 'supplier-payment',
-                                'source' => null
+                            'cost_centre_id' => $cost_center_id,
+                            'chart_of_account_id' => $cash_account,
+                            'debit' => 0,
+                            'credit' => $request->cash_amount,
+                            'narration' => 'Supplier Payment :: '. $supplier_name,
+                            'type' => 'supplier-payment',
+                            'source' => null
                         ];
                         $items[] = [
                             'cost_centre_id' => $cost_center_id,
@@ -765,13 +959,11 @@ class SupplierPaymentService
                 $json_data->details[] = ['key'=> 'PAID AMOUNT','value'=> ($request->sub_total_amount + $request->vat_amount + $request->tax_amount)];
                 $json_data->details[] = ['key'=> 'DATE','value'=> date('d-M-Y',strtotime($request->date_time))];
                 //dd(collect($items)->sum('debit') .' - '. collect($items)->sum('credit'));
-                if(collect($items)->sum('debit') == collect($items)->sum('credit'))
-                {
+                if(collect($items)->sum('debit') == collect($items)->sum('credit')){
                     $journal = saveLedgerEntries(4, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Supplier Payment :: '.$request->notes, $items,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$json_data);
                     // dd($journal['entry']->id);
                     // dd($journal);
-                    if($journal['success'] == true)
-                    {
+                    if($journal['success'] == true){
                         $journal_ids[] = [
                             'entry_id' => $journal['entry']->id,
                             'code' => $journal['entry']->code
@@ -780,8 +972,7 @@ class SupplierPaymentService
                         $data['entry'][] = $journal['entry']->id;
                         $sl_vat_tax_create = [];
                         
-                        if($request->vat_amount > 0 || $request->tax_amount > 0)
-                        {
+                        if($request->vat_amount > 0 || $request->tax_amount > 0){
                             $vat_tax_json_data = (object)[
                                 'source_point' => 'BILL VAT & TAX',
                                 'show_json_data' => 1,
@@ -789,11 +980,11 @@ class SupplierPaymentService
                                     ['key'=> 'SUPPLIER','value'=> $supplier_name],
                                     ['key'=> 'BILL TYPE','value'=> $bill_type],
                                     ['key'=> 'BILL NO.','value'=> implode(', ',collect($request->bills)->filter(function ($bill) {
-                                                return $bill['vat_amount'] > 0 || $bill['tax_amount'] > 0;
-                                            })->pluck($bill_type == 'Sub Contract' ? '-' : 'bill_no')->unique()->filter()->all())],
+                                        return $bill['vat_amount'] > 0 || $bill['tax_amount'] > 0;
+                                    })->pluck($bill_type == 'Sub Contract' ? '-' : 'bill_no')->unique()->filter()->all())],
                                     ['key'=> ($bill_type == 'Sub Contract' ? 'Invoice No' : 'PO NO.'), 'value'=> implode(', ',collect($request->bills)->filter(function ($bill) {
-                                            return $bill['vat_amount'] > 0 || $bill['tax_amount'] > 0;
-                                        })->pluck($bill_type == 'Sub Contract' ? 'invoice_no' : 'po_no')->unique()->filter()->all())],
+                                        return $bill['vat_amount'] > 0 || $bill['tax_amount'] > 0;
+                                    })->pluck($bill_type == 'Sub Contract' ? 'invoice_no' : 'po_no')->unique()->filter()->all())],
                                 ],
                                 'subject_id' => null,
                                 'subject_type' => 'bill_vat_tax'
@@ -803,7 +994,7 @@ class SupplierPaymentService
                             $vat_tax_data[] = [
                                 'cost_centre_id' => $cost_center_id,
                                 'chart_of_account_id' => $debit_account,
-                                'debit' => $request->vat_amount+$request->tax_amount,
+                                'debit' => $request->vat_amount + $request->tax_amount,
                                 'credit' => 0,
                                 'narration' => 'Supplier Payment (Tax) :: '. $supplier_name,
                                 'type' => 'supplier-payment',
@@ -836,8 +1027,7 @@ class SupplierPaymentService
                             }
                             // dd($vat_tax_data);
                             $vat_journal = saveLedgerEntries(5, date('Y-m-d',strtotime($request->date_time)), 1, '', 'Bill Vat & Tax', $vat_tax_data,  $exchangeRateId, 0, 0, 0, getCostCentreCompany($cost_center_id),$vat_tax_json_data);
-                            if($vat_journal['success'] == true)
-                            {
+                            if($vat_journal['success'] == true){
                                 $data['entry'][] = $vat_journal['entry']->id;
                                 $journal_ids[] = [
                                     'entry_id' => $vat_journal['entry']->id,
@@ -922,8 +1112,7 @@ class SupplierPaymentService
 
                         }
 
-                        if(in_array($request->payment_type,['Cheque','Cash & Cheque']))
-                        {
+                        if(in_array($request->payment_type,['Cheque','Cash & Cheque'])){
                             $bill_amount30 = $request->payment_type == 'Cheque' ? $request->sub_total_amount : $request->cheque_amount;
                             $tax_amount30 = $request->tax_amount;
                             $vat_amount30 = $request->vat_amount;
@@ -1035,51 +1224,44 @@ class SupplierPaymentService
                         }
                         // $supplier_ledgers = [];
                         $bill_list = [];
-                        foreach ($request->bills as $key => $bill) {
+                        foreach ($request->bills as $bill) {
                             if($bill_type == 'PO Advance' || $bill_type == 'PO Bill'){
                                 $supplier_bill = SupplierPayment::find($bill['id']);
-                                $bill_advance_amount = 0;
-                                if($supplier_bill->bill_type == 'po'){
-                                    $bill_advance_amount = SupplierPayment::where([['bill_type','po-advance'],['purchase_order_id',$supplier_bill->purchase_order_id]])
-                                    ->whereIn('payment_status',[1,2])->sum('paid_amount');
+                                if($bill['vat_amount'] > 0){
+                                    $supplier_bill->vat_paid = $supplier_bill->vat_paid + $bill['vat_amount'];
                                 }
 
-                                if($bill['vat_amount']){
-                                    $supplier_bill->vat_amount = $bill['vat_amount'];
+                                if($bill['tax_amount'] > 0){
+                                    $supplier_bill->tax_paid = $supplier_bill->tax_paid + $bill['tax_amount'];
+                                    $supplier_bill->last_tax_amount = $bill['tax_amount'];
+                                    $supplier_bill->total_ait_provision = $supplier_bill->total_ait_provision + $bill['tax_amount'];
                                 }
 
                                 if($bill['tax_pct'] > 0){
                                     $supplier_bill->tax_pct = $bill['tax_pct'];
                                 }
 
-                                if($bill['tax_amount'] > 0){
-                                    $supplier_bill->tax_amount = $bill['tax'];
-                                    $supplier_bill->last_tax_amount = $bill['tax_amount'];
-                                    $supplier_bill->total_ait_provision = $supplier_bill->total_ait_provision + $supplier_bill->last_tax_amount;
-                                }
-
                                 $paid_amount = ($supplier_bill->paid_amount ?? 0) +  $bill['payable_amount'];
                                 $supplier_bill->paid_amount = $paid_amount;
-                                $supplier_bill->payment_status = ($supplier_bill->paid_amount + ($supplier_bill->tax_amount ?? 0) + ($supplier_bill->vat_amount ?? 0)) >= $supplier_bill->total_amount ? '2' : '1';
+                                $supplier_bill->payment_status = ($supplier_bill->paid_amount + ($supplier_bill->tax_paid ?? 0) + ($supplier_bill->vat_paid ?? 0)) >= $supplier_bill->sub_total_amount ? '2' : '1';
                                 $supplier_bill->update();
 
                                 // dd($supplier_bill);
-                                if(!empty($bill['bill_id']))
-                                {
+                                if(!empty($bill['bill_id'])){
                                     $billing_master = BillingMaster::find($bill['bill_id']);
-                                    if($billing_master)
-                                    {
+                                    if($billing_master){
                                         $history = json_decode($billing_master->history);
-                                        if($bill['tax_amount'] > 0)
-                                        {
-                                            $billing_master->tax_amount = $bill['tax_amount'];
+                                        if($bill['tax_amount'] > 0){
+                                            $billing_master->tax_paid = $billing_master->tax_paid + $bill['tax_amount'];
                                         }
-                                        if($bill['tax_pct'] > 0)
-                                        {
+                                        if($bill['vat_amount'] > 0){
+                                            $billing_master->vat_paid = $billing_master->vat_paid + $bill['vat_amount'];
+                                        }
+                                        if($bill['tax_pct'] > 0){
                                             $billing_master->tax_pct = $bill['tax_pct'];
                                         }
                                         $billing_master->paid_amount = ($billing_master->paid_amount ?? 0) + $bill['payable_amount'];
-                                        $billing_master->payment_status = ($billing_master->paid_amount + ($billing_master->tax_amount ?? 0) + ($billing_master->vat_amount ?? 0)) >= $billing_master->sub_total_amount ? '2' : '1';
+                                        $billing_master->payment_status = ($billing_master->paid_amount + ($billing_master->tax_paid ?? 0) + ($billing_master->vat_paid ?? 0)) >= $billing_master->sub_total_amount ? '2' : '1';
 
                                         $billing_master->settled_by = auth()->user()->id;
                                         $history[] = (Object)[
@@ -1090,8 +1272,7 @@ class SupplierPaymentService
                                             'date' => date('d-M-Y h:i:s A',strtotime($request->date_time)),
                                         ];
                                         $billing_master->history = json_encode($history);
-                                        if($billing_master->payment_status == 2)
-                                        {
+                                        if($billing_master->payment_status == '2'){
                                             $billing_master->paid_amount = $billing_master->sub_total_amount;
                                         }
                                         $billing_master->update();
@@ -1211,8 +1392,7 @@ class SupplierPaymentService
                             }
                         }                        
 
-                        if($bill_type == 'PO Bill')
-                        {
+                        if($bill_type == 'PO Bill'){
                             $billingAdjustment = BillAdjustment::create([
                                 'code' => date('ymdHis').rand(11,99),
                                 'type' => $request->payment_type == 'Cash' ? 3 :( $request->payment_type == 'Cheque' ? 4 : 5),

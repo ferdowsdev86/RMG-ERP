@@ -147,6 +147,7 @@
                       <th>Tax %</th>
                       <th>Tax Amount</th>
                       <th>Bill Amount</th>
+                      <th>Bill Exclude Vat</th>
                       <th>Bill VAT</th>
                       <th>Bill Tax</th>
                       <th>Payable</th>
@@ -227,7 +228,7 @@
                           >
                           <label
                             class="badge badge-success mb-0"
-                            v-else-if="['1', '4'].includes(dt.audit_stage)"
+                            v-else-if="['1', '4', '5'].includes(dt.audit_stage)"
                             >Yes</label
                           >
                         </td>
@@ -261,7 +262,7 @@
                           <input
                             type="text"
                             v-model="dt.vat_percentage"
-                            class="form-control text-right"
+                            class="form-control text-right" style="width: 50px;"
                             @input="calc(dt)"
                           />
                         </td>
@@ -269,7 +270,7 @@
                           <input
                             type="text"
                             v-model="dt.vat"
-                            class="form-control text-right"
+                            class="form-control text-right" style="width: 100px;"
                             @input="calc2(dt)"
                           />
                         </td>
@@ -277,7 +278,7 @@
                           <input
                             type="text"
                             v-model="dt.tax_percentage"
-                            class="form-control text-right"
+                            class="form-control text-right" style="width: 50px;"
                             @input="calc(dt)"
                           />
                         </td>
@@ -285,11 +286,12 @@
                           <input
                             type="text"
                             v-model="dt.tax"
-                            class="form-control text-right"
+                            class="form-control text-right" style="width: 100px;"
                             @input="calc2(dt)"
                           />
                         </td>
                         <td class="text-right">{{ dt.bill_amount }}</td>
+                        <td class="text-right">{{ dt.bill_exclude_vat }}</td>
                         <td class="text-right">{{ dt.bill_vat_amount }}</td>
                         <td class="text-right">{{ dt.bill_tax_amount }}</td>
                         <td class="text-right">{{ dt.payable }}</td>
@@ -548,14 +550,27 @@ export default {
     },
     calc2(dt) {
       dt.vat_percentage = dt.tax_percentage = 0;
+      dt.payable = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
     },
     calc(dt) {
-      let vat_p = dt.vat_percentage;
-      let vat = dt.total_price * (vat_p / 100);
-      dt.vat = vat.toFixed(2);
+      // console.log(dt.vat_percentage);
+      //VAT Part
+      let vat_p = parseFloat(dt.vat_percentage);
+      let incl_vat = parseFloat(dt.bill_amount) + parseFloat(dt.vat);
+      console.log(incl_vat);
+      let net_amount = vat_p > 0 ? dt.bill_amount / (vat_p+100) : incl_vat;
+      let vat = vat_p > 0 ? (net_amount * 100) * (vat_p/100) : dt.vat;
+      dt.vat = vat_p > 0 ? vat.toFixed(2) : vat;
+      dt.bill_exclude_vat = Number(parseFloat(vat_p > 0 ? dt.bill_amount - dt.vat : incl_vat).toFixed(2));
+      dt.bill_vat_amount = dt.vat;
+      //Tax Part
       let tax_p = dt.tax_percentage;
-      let tax = dt.total_price * (tax_p / 100);
+      let tax = vat_p > 0 ? (net_amount * 100) * (tax_p/100) : dt.bill_amount * (tax_p/100);
       dt.tax = tax.toFixed(2);
+      dt.bill_tax_amount = dt.tax;
+      dt.bill_amount = vat_p > 0 ? dt.bill_amount : incl_vat;
+      
+      dt.payable = Number(parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2));
     },
     async getListData(url) {
       this.dataLoading = true;
@@ -568,11 +583,28 @@ export default {
           console.log(rsp);
           this.dataLoading = false;
           let rspData = rsp.data.data;
-          this.rspData = rspData.map((item) => ({
-            ...item,
-            selected: false,
-            compliance_status_selected: item.compliance_status == 1 ? true : false,
-          }));
+          this.rspData = rspData.map((item) => {
+            this.calc(item);
+            const billAmount = Number(item.bill_amount) || 0;
+            const tax = Number(item.tax) || 0;
+            const vat = Number(item.vat) || 0;
+            const vatCompliance = Number(item.vat_compliance) || 0;
+            const vatAmount = Number(item.bill_vat_amount) || 0;
+            const payableAmount = billAmount - tax - (vatCompliance === 1 ? vat : 0);
+
+            return {
+              ...item,
+              selected: false,
+              compliance_status_selected: item.compliance_status == 1 ? true : false,
+              tax: tax > 0 ? tax.toFixed(2) : 0,
+              vat: vat > 0 ? vat.toFixed(2) : 0,
+              bill_amount: parseFloat(billAmount).toFixed(2),
+              bill_exclude_vat: parseFloat(billAmount - vatAmount).toFixed(2),
+              bill_tax_amount: tax > 0 ? tax.toFixed(2) : 0,
+              bill_vat_amount: vat > 0 ? vat.toFixed(2) : 0,
+              payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0
+            };
+          });
           this.options.links = rsp.data.links;
           this.options.meta = rsp.data.meta;
           console.log(this.rspData);

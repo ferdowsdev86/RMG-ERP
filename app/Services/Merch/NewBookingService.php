@@ -487,7 +487,8 @@ class NewBookingService
 
         if ($previouslyBookedbomIds->isNotEmpty()) {
             $this->otherItemsPreviousBookingData = DB::table('mr_booking as b')
-                ->select([
+                ->select(
+                    'bd.id',
                     'b.mr_order_bom_costing_booking_id as bom_id',
                     'b.mr_cat_item_id',
                     'b.depends_on',
@@ -500,8 +501,8 @@ class NewBookingService
                     DB::raw('COALESCE(bd.qty, b.booking_qty) as booked_qty'),
                     DB::raw('COALESCE(bd.crl_id, b.mr_material_color_id) as clr_id'),
                     DB::raw('CONCAT_WS("-", COALESCE(bd.po_id, 0),COALESCE(bd.po_no, 0),COALESCE(bd.country_id, 0), COALESCE(bd.crl_id, b.mr_material_color_id, 0),
-                     COALESCE(bd.size_id, 0),COALESCE(bd.size_length, 0)) as booking_key'),
-                ])
+                     COALESCE(bd.size_id, 0),COALESCE(bd.size_name, 0)) as booking_key'),
+                )
                 ->leftJoin('mr_booking_details as bd', 'b.id', '=', 'bd.booking_id')
                 ->whereIn('b.mr_order_bom_costing_booking_id', $previouslyBookedbomIds)
                 ->whereIn('b.id', $bookingIds)
@@ -513,21 +514,21 @@ class NewBookingService
                 }); 
             if(array_intersect($getItemNames, ['Zipper','Hidden Zipper','Drawcord','Draw Cord'])) {
                 $zipperOldBooking = DB::table('mr_booking as b')
-                    ->select([
+                    ->select(
                         'b.mr_order_bom_costing_booking_id as bom_id',
                         DB::raw('bd.booking_qty as booked_qty'),
                         DB::raw('CONCAT_WS("-", COALESCE(bd.po_id, 0), COALESCE(bd.clr_id, 0),COALESCE(bd.tape_id,0), COALESCE(bd.size_length, 0)) as booking_key'),
-                    ])
+                    )
                     ->join('mr_booking_size_details as bd', 'b.id', '=', 'bd.booking_id')
                     ->whereIn('b.mr_order_bom_costing_booking_id', $previouslyBookedbomIds)
                     ->whereIn('b.id', $bookingIds)
                     ->get();
                 $zipperNewBooking = DB::table('mr_booking as b')
-                    ->select([
+                    ->select(
                         'b.mr_order_bom_costing_booking_id as bom_id',
                         DB::raw('bd.qty as booked_qty'),
                         DB::raw('CONCAT_WS("-", COALESCE(bd.po_id, 0), COALESCE(bd.clr_id, 0),COALESCE(bd.tape_id,0), COALESCE(bd.size_length, 0)) as booking_key'),
-                    ])
+                    )
                     ->join('mr_booking_details as bd', 'b.id', '=', 'bd.booking_id')
                     ->whereIn('b.mr_order_bom_costing_booking_id', $previouslyBookedbomIds)
                     ->whereIn('b.id', $bookingIds)
@@ -558,7 +559,7 @@ class NewBookingService
             ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
             ->join('mr_material_color as clr','po.clr_id','clr.clr_id')
             ->selectRaw("po.mr_order_entry_order_id as order_id,po.po_id,po.po_no,cnt.cnt_id,cnt.cnt_name,po.po_qty,po.remarks,
-            clr.clr_id,clr.clr_name,clr.clr_addt_name,CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,
+            clr.clr_id,clr.clr_name,clr.clr_addt_name,CONCAT(clr.clr_name,IFNULL(CONCAT(' | ', clr.clr_addt_name), '')) as color_text,clr.tape_clr_id,
             CONCAT_WS('_',po.po_no,clr.clr_name)  as po_no_clr_name,
             CONCAT_WS('_',po.po_id,clr.clr_name)  as po_id_clr_name,
             CONCAT_WS('_',clr.clr_name,po.po_no)  as clr_name_po_no,
@@ -891,7 +892,7 @@ class NewBookingService
             $po_clr_data['clr_id']              = $clr_info->clr_id;
             $po_clr_data['clr_name']            = $clr_info->clr_name;
             $po_clr_data['clr_addt_name']       = $clr_info->clr_addt_name;
-            $po_clr_data['tape_id']             = null;
+            $po_clr_data['tape_id']             = $this->buyer_id == 68 ? $clr_info->tape_clr_id : null;
             $po_clr_data['color_text']          = $po_no.' | '.$clr_info->color_text;
             $po_clr_data['garments_qty']        = $clr->sum('po_qty');
             $po_clr_data['unit_consumption']    = $item['unit_consumption'];
@@ -920,9 +921,10 @@ class NewBookingService
     }
 
     private function sizeGroupingData($item, $data, $group_data = []){
+
         $style_reference = $item['stl_product_name'];
         $style_no = $item['stl_no'];
-        $size_list = $data->groupBy('size_name', true)->map(function($q,$k) use ($item, $style_reference,$style_no) {
+        $size_list = $data->groupBy('size_name', true)->map(function($q,$k) use ($item, $style_reference,$style_no,$group_data) {
             $size_data = (object)[];
             $size_info = $q->first();
             $size_data->size_name = $k;
@@ -1042,17 +1044,19 @@ class NewBookingService
                     }
                 }
                 $size_data->booked_qty = 0;
+               
                 if(isset($this->otherItemsPreviousBookingData[$item['bom_id']]))
                 {
                     $booking_keys = [
                         ($group_data['po_id'] ?? 0),
-                        ($group_data['po_no'] ?? 0),
+                        ($item['zipper_type'] == 2 ? 0 : ($group_data['po_no'] ?? 0)),
                         ($group_data['cnt_id'] ?? 0),
                         ($group_data['clr_id'] ?? 0),
                         ($size_data->size_id ?? 0),
                         ($size_data->size_length ?? 0),
                     ];
-                    $booking_key = implode('_', $booking_keys);
+                    $booking_key = implode('-', $booking_keys);
+                    //  dd($this->otherItemsPreviousBookingData,$booking_key);
                     $size_data->booked_qty = $this->otherItemsPreviousBookingData[$item['bom_id']][$booking_key] ?? 0;
                 }
 
@@ -1113,6 +1117,7 @@ class NewBookingService
                             }
                         }
                     }
+                 
                     if(isset($this->otherItemsPreviousBookingData[$item['bom_id']]))
                     {
                         $booking_keys = [
@@ -1123,7 +1128,7 @@ class NewBookingService
                             0,
                             ($sg->size_length ?? 0),
                         ];
-                        $booking_key = implode('_', $booking_keys);
+                        $booking_key = implode('-', $booking_keys);
                         $sg->booked_qty = $this->otherItemsPreviousBookingData[$item['bom_id']][$booking_key] ?? 0;
                     }
                 }
@@ -1174,6 +1179,7 @@ class NewBookingService
                     return $data;
                 }
             }
+        
             if(count($group) > 1)
             {
                 if(in_array(end($group),['size_name','size_length']))
@@ -1415,7 +1421,7 @@ class NewBookingService
                     ($grp_data['size_id'] ?? 0),
                     ($grp_data['size_length'] ?? 0),
                 ];
-                $booking_key = implode('_', $booking_keys);
+                $booking_key = implode('-', $booking_keys);
                 $grp_data['booked_qty'] = $this->otherItemsPreviousBookingData[$item['bom_id']][$booking_key] ?? 0;
             }
             $grp_data['booking_qty']      = max($grp_data['required_qty'] - $grp_data['booked_qty'],0);
@@ -1919,7 +1925,7 @@ class NewBookingService
                                 'price' => $tex->price,
                                 'value' => $tex->total_value,
                                 'req_value' => null,
-                                'remarks' => $booking_master_data->thread_library_type == 1 ? $shade->remarks : $tex->remarks,
+                                'remarks' => !empty($shade->remarks) ? $shade->remarks : $tex->remarks,
                                 'percentage' => $tex->percentage,
                                 'extra_qty' => $tex->extra_qty,
                                 'stitch_position' => $tex->stitch_position,
@@ -3436,7 +3442,7 @@ class NewBookingService
                                     'qty' => $tex->booking_qty,
                                     'price' => $tex->price,
                                     'value' => $tex->total_value,
-                                    'remarks' => $booking_master_data->thread_library_type == 1 ? $shade->remarks : $tex->remarks,
+                                    'remarks' => !empty($shade->remarks) ? $shade->remarks : $tex->remarks,
                                     'percentage' => $tex->percentage,
                                     'extra_qty' => $tex->extra_qty,
                                     'stitch_position' => $tex->stitch_position,
@@ -3470,7 +3476,7 @@ class NewBookingService
                                     'price' => $tex->price,
                                     'value' => $tex->total_value,
                                     'req_value' => null,
-                                    'remarks' => $booking_master_data->thread_library_type == 1 ? $shade->remarks : $tex->remarks,
+                                    'remarks' => !empty($shade->remarks) ? $shade->remarks : $tex->remarks,
                                     'percentage' => $tex->percentage,
                                     'extra_qty' => $tex->extra_qty,
                                     'stitch_position' => $tex->stitch_position,

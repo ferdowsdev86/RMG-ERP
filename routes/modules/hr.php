@@ -474,6 +474,8 @@ Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\TimeAttendance','mi
 Route::group(['prefix' => 'hr/operation/','namespace' => 'Hr\Operation'], function(){
 	// budget 
 	Route::get('budget', 'BudgetController@index');
+	Route::get('get-load-budget-section', 'BudgetController@loadData');
+	Route::post('budget-update', 'BudgetController@update');
 });
 
 Route::get('hr/operation/yearly_holidays', 'Hr\TimeAttendance\YearlyHolidayController@index')->middleware(['permission:Yearly Holiday']);
@@ -934,7 +936,10 @@ Route::get('/incentive-allocation/view/{id}', 'Hr\Setup\EmployeeAllocationContro
 Route::get('/search-employees', 'Hr\Setup\EmployeeAllocationController@searchEmployees')->name('search.employees');
 Route::post('/employee-allocations/store', 'Hr\Setup\EmployeeAllocationController@store')->name('employee.allocations.store');
 Route::get('/hr/payroll/incentive-allocations-list', 'Hr\Setup\EmployeeAllocationController@list')->name('incentive.allocations.list');
-Route::get('/hr/payroll/incentive-allocations-audit-list', 'Hr\Setup\EmployeeAllocationController@auditList')->name('incentive.allocations.auditList');
+Route::post('/hr/payroll/incentive-allocations-send', 'Hr\Setup\EmployeeAllocationController@send')->name('incentive.allocations.send');
+Route::get('/hr/payroll/incentive-allocations-hr-approval-list', 'Hr\Setup\EmployeeAllocationController@hrApprovalList')->name('incentive.allocations.hrApprovalList');
+Route::get('/hr/payroll/incentive-allocations-audit-approval-list', 'Hr\Setup\EmployeeAllocationController@auditApprovalList')->name('incentive.allocations.auditApprovalList');
+Route::get('/hr/payroll/incentive-allocations-approved-list', 'Hr\Setup\EmployeeAllocationController@approvedList')->name('incentive.allocations.approvedList');
 Route::get('/hr/payroll/incentive-allocations-sheet/{id}', 'Hr\Setup\EmployeeAllocationController@sheet')->name('incentive.allocations.sheet');
 Route::get('/hr/payroll/incentive-allocations-edit/{id}', 'Hr\Setup\EmployeeAllocationController@edit')->name('employee.allocations.edit');
 Route::delete('/hr/payroll/incentive-allocations-delete/{id}', 'Hr\Setup\EmployeeAllocationController@delete')->name('employee.allocations.delete');

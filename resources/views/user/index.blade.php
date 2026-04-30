@@ -842,6 +842,9 @@
                                                     <a href="{{ url('merch/reports/builder?report_type=capacity_utilization_prod_unit_base') }}">Capacity Utilization</a>
                                                 </li>
                                                 <li>
+                                                    <a href="{{ url('/merch/shipment-monitoring') }}">Shipment Monitoring</a>
+                                                </li>
+                                                <li>
                                                     @php
                                                         $fromMonth = date('Y-m-01');
                                                         $toMonth = date('Y-m-t', strtotime('+6 month'));
@@ -879,14 +882,15 @@
 
                                             <ul class="hot-links">
                                                 <li>
+                                                    <a href="{{ url('production/overall-group-status') }}">Group Daily performance report (Production, Efficiency, Attendance)</a>
+                                                </li>
+                                                <li>
                                                     <a href="{{ url('production/management-reports/builder') }}">Production Management Report</a>
                                                 </li>
                                                 <li>
                                                     <a href="{{ url('production/reports/builder') }}">Daily Production</a>
                                                 </li>
-                                                <li>
-                                                    <a href="{{ url('production/overall-group-status') }}">Group Status</a>
-                                                </li>
+                                                
                                                 <li>
                                                     <a href="{{ url('/po-size-breakdown-reconciliation-report') }}">PO Size Breakdown Reconciliation Report</a>
                                                 </li>

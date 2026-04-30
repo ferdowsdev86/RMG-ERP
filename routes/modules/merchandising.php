@@ -1284,9 +1284,35 @@ Route::post('merch/pi_to_file/update', 'Merch\PiToFile\PiToFileController@update
 // Sample requisition
 
 
+Route::group(['prefix' => 'merch/sample-dashboard', 'namespace' => 'Merch\Sample'], function () {
+    Route::get('/summary',          'SampleDashboardController@summary');
+    Route::get('/order-submission', 'SampleDashboardController@orderSubmission');
+    Route::get('/buyer-brand',      'SampleDashboardController@buyerBrandSummary');
+    Route::get('/prev-required',    'SampleDashboardController@prevRequiredCurrentSub');
+    Route::get('/balance-details',      'SampleDashboardController@balanceDetails');
+    Route::get('/submission-details',   'SampleDashboardController@submissionDetails');
+    Route::get('/pcd-fails',        'SampleDashboardController@pcdFails');
+    Route::get('/submissions',      'SampleDashboardController@submissionDetail');
+    Route::get('/rejections',       'SampleDashboardController@rejections');
+    Route::get('/wash-tracking',    'SampleDashboardController@washTracking');
+    Route::get('/buyers',           'SampleDashboardController@buyers');
+    Route::get('/units',            'SampleDashboardController@units');
+    Route::get('/production',       'SampleDashboardController@production');
+});
+
 Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], function () {
     Route::get('/dashboard', 'sampleRequisitionController@index');
+    Route::get('/dash-view', 'sampleRequisitionController@dashView');
+    Route::get('/production-view', 'sampleRequisitionController@productionView');
+    Route::get('/new-dashboard-data', 'sampleRequisitionController@newDashboardData');
     Route::get('/daily_target', 'sampleRequisitionController@dailyTarget');
+    Route::get('daily_production', function () {
+        return view('merch.index');
+    });
+    Route::get('/load-attributes', 'ProductionController@attributes');
+    Route::get('/srf-qrcode-scan-data', 'ProductionController@srfScan');
+    Route::post('/daily_production_entry', 'ProductionController@dailyProdEntry');
+
     Route::get('/daily-target-data', 'sampleRequisitionController@dailyTargetData');
     Route::post('/daily-target-update', 'sampleRequisitionController@dailyTargetCreate');
     Route::delete('/daily-target-delete/{id}', 'sampleRequisitionController@dailyTargetDelete');
@@ -1307,6 +1333,7 @@ Route::group(['prefix' => 'merch/sample', 'namespace' => 'Merch\Sample'], functi
     Route::get('/requisition/get-order-code', 'sampleRequisitionController@getOrderCode');
     Route::get('/requisition/get-buyer-styles/{buyer_id}', 'sampleRequisitionController@getBuyerStyles');
     Route::get('/requisition/get-buyer-wise-size/{buyer_id}', 'sampleRequisitionController@getBuyerSize');
+    Route::get('/requisition/get-buyer-wise-brand/{buyer_id}', 'sampleRequisitionController@getBuyerBrand');
     Route::get('/sample-requisition-date-history', 'sampleRequisitionController@getReqHistory');
     Route::get('/sample-date-wise-status-history', 'sampleRequisitionController@getReqStatus');
     Route::post('/requisition/update-status', 'sampleRequisitionController@updateStatus');
@@ -1377,6 +1404,8 @@ Route::get('/getproductionfromoracle', 'Merch\Merch_api\getMbmOrder@fetchproduct
 // 	Route::get('/edit/{stl_id}', 'StyleController@editForm');
 
 Route::get('merch/test-check', 'Merch\TestController@check');
+Route::get('merch/shipment-monitoring', 'Merch\ShipmentMonitoringController@index');
+Route::get('merch/shipment-monitoring/export-details', 'Merch\ShipmentMonitoringController@exportDetails');
 
 
 //PO BOM .............
@@ -1449,6 +1478,12 @@ Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
     Route::get('get-courier-countries/{id}', 'SampleCourierController@get_courier_countries');
 });
 //courier document module end
+
+//OS Information
+Route::group(['prefix' => 'merch', 'namespace' => 'Merch'], function () {
+    Route::get('/os-information', 'OsInformationController@index');
+    Route::get('/os-information/datatable', 'OsInformationController@dataTable');
+});
 
 
 /*Start :: Sample Shipment Note*/

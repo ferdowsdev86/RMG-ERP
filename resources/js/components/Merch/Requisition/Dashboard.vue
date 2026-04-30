@@ -19,14 +19,11 @@
         </div>
 
         <div v-else>
-            <!-- Month Selector & Export Button -->
-            <div class="d-flex justify-content-between align-items-center mb-3 top-search-month">
+            <!-- Top Bar -->
+            <div class="top-search-month">
                 <div class="month_selection">
                     <input type="month" v-model="fields.month_year" @input="loadData" class="form-control" />
                 </div>
-                <button @click="exportToExcel" :disabled="groupedRows.length === 0" class="btn btn-success">
-                    <i class="fas fa-file-excel"></i> Export Excel
-                </button>
             </div>
 
             <!-- Month Title -->
@@ -336,6 +333,7 @@
                                 <th class="bg-primary text-center text-white nowrap">Date</th>
                                 <th class="bg-primary text-center text-white nowrap">Required Qty</th>
                                 <th class="bg-primary text-center text-white nowrap">Target</th>
+                                <th class="bg-primary text-center text-white nowrap">Achievement (w/Lag Panel)</th>
                                 <th class="bg-primary text-center text-white nowrap">Achievement</th>
                                 <th class="bg-primary text-center text-white nowrap">AVG SMV</th>
                                 <th class="bg-primary text-center text-white nowrap">MP</th>
@@ -345,17 +343,20 @@
                                 <th class="bg-primary text-center text-white nowrap">Remarks</th>
                             </tr>
 
-                            <!-- TOTAL ROW ADDED -->
+                            <!-- TOTAL ROW -->
                             <tr class="bg-light fw-bold">
                                 <td class="text-center nowrap">TOTAL</td>
                                 <td class="text-center nowrap">{{ totalRow.sum_required_qty }}</td>
                                 <td class="text-center nowrap">{{ totalRow.sum_target }}</td>
+                                <td class="text-center nowrap">{{ totalRow.sum_total_achievement }}</td>
                                 <td class="text-center nowrap">{{ totalRow.sum_achievement }}</td>
                                 <td class="text-center nowrap">{{ totalRow.avg_smv }}</td>
-                                <td class="text-center nowrap">{{ totalRow.sum_mp }}</td>
-                                <td class="text-center nowrap">{{ totalRow.sum_output_person }}</td>
-                                <td class="text-center nowrap">{{ totalRow.sum_wh }}</td>
-                                <td class="text-center nowrap">{{ totalRow.avg_effi }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_mp }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_output_person }}</td>
+                                <td class="text-center nowrap">{{ totalRow.avg_wh }}</td>
+                                <td class="text-center nowrap" style="background:#dbeafe;color:#1d4ed8">
+                                  {{ totalRow.avg_monthly_efficiency }}%
+                                </td>
                                 <td class="text-center nowrap">-</td>
                             </tr>
                         </thead>
@@ -364,18 +365,14 @@
                             <tr v-for="m in modalSampleProduction" :key="m.date" :class="m.bg_color">
                                 <td class="text-center nowrap">{{ m.date ?? '-' }}</td>
                                 <td class="text-center nowrap">{{ m.required_qty ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.target ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.achievement ?? '-' }}({{ m.total_achievement ?? '-' }})</td>
+                                <td class="text-center nowrap">{{ m.target || '-' }}</td>
+                                <td class="text-center nowrap">{{ m.total_achievement || '-' }}</td>
+                                <td class="text-center nowrap">{{ m.achievement || '-' }}</td>
                                 <td class="text-center nowrap">{{ m.avg_smv ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.mp ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.mp > 0 ? (m.achievement / m.mp).toFixed(2) : '-' }}
-                                </td>
-                                <td class="text-center nowrap">{{ m.wh ?? '-' }}</td>
-                                <td class="text-center nowrap">{{ m.wh > 0 && m.mp > 0 ? (((m.avg_smv * m.achievement) /
-                                    ((m.wh
-                                        * m.mp) * 60)) *
-                                    100).toFixed(2) :
-                                    '-' }}</td>
+                                <td class="text-center nowrap">{{ m.mp || '-' }}</td>
+                                <td class="text-center nowrap">{{ m.output_person > 0 ? m.output_person : '-' }}</td>
+                                <td class="text-center nowrap">{{ m.wh || '-' }}</td>
+                                <td class="text-center nowrap">{{ m.efficiency > 0 ? m.efficiency : '-' }}</td>
                                 <td class="text-center nowrap">{{ m.remarks ?? '-' }}</td>
                             </tr>
                         </tbody>
@@ -506,6 +503,7 @@ export default {
             showUnitSampleProductionPopup: false,
             modalData: [],
             modalSampleProduction: [],
+            modalSampleProductionSummary: null,
             modalUnitSampleProduction: [],
             popupTitle: '',
             popupSubtitle: '',
@@ -833,11 +831,11 @@ export default {
                 sum_achievement: sum("achievement"),
                 sum_total_achievement: sum("total_achievement"),
 
-                sum_mp: avg("mp"),
-                sum_wh: avg("wh"),
+                avg_mp: avg("mp"),
+                avg_wh: avg("wh"),
                 avg_smv: avg("avg_smv"),
-                sum_output_person: avgOutputPerson(),
-                avg_effi: avgEffi()
+                avg_output_person: avgOutputPerson(),
+                avg_monthly_efficiency: this.modalSampleProductionSummary?.avg_monthly_efficiency ?? avgEffi()
             };
         }
 
@@ -1135,6 +1133,7 @@ export default {
                     { params: { unit_id, month } }
                 );
                 this.modalSampleProduction = res.data.data;
+                this.modalSampleProductionSummary = res.data.summary ?? null;
                 this.showSampleProductionPopup = true;
             } catch (error) {
                 console.error("Error fetching unit details:", error);
@@ -1180,6 +1179,7 @@ export default {
         closeSampleProductionPopup() {
             this.showSampleProductionPopup = false;
             this.modalSampleProduction = [];
+            this.modalSampleProductionSummary = null;
             this.popupTitle = '';
             this.popupSubtitle = '';
             this.popupType = '';
@@ -1477,10 +1477,10 @@ export default {
                 t.sum_total_achievement,
                 t.sum_achievement,
                 t.avg_smv,
-                t.sum_mp,
-                t.sum_output_person,
-                t.sum_wh,
-                t.avg_effi,
+                t.avg_mp,
+                t.avg_output_person,
+                t.avg_wh,
+                t.avg_monthly_efficiency,
                 "-", // remarks
             ]);
 
@@ -1578,6 +1578,97 @@ export default {
     scrollToTodayInUnitPopup() {
         // This is a placeholder - you can implement scrolling to today's date
         // if you want to highlight the current day in the unit popup
+    },
+
+    exportToPdf() {
+        const monthYear = this.getMonthYearName(this.fields.month_year);
+
+        // Build flat header columns
+        const cols = ['Unit', 'Buyer', 'Req Qty', 'Prod Qty'];
+        this.weekGroups.forEach((week, wi) => {
+            week.forEach(d => cols.push(this.getDayHeader(d)));
+            cols.push(`Wk${wi + 1} Req`);
+            cols.push(`Wk${wi + 1} Prod`);
+        });
+        cols.push('Pending');
+
+        const buildRow = (cells, cls = '') =>
+            `<tr class="${cls}">${cells.map(c => `<td>${c}</td>`).join('')}</tr>`;
+
+        let bodyHtml = '';
+        this.groupedByUnit.forEach(unitBlock => {
+            unitBlock.rows.forEach((row, ri) => {
+                const cells = [
+                    ri === 0 ? unitBlock.unit_name : '',
+                    row.buyer_short,
+                    row.totalQuantity,
+                    row.totalDelivery
+                ];
+                this.weekGroups.forEach((week, wi) => {
+                    week.forEach(d => {
+                        const q = row.dayQuantity[d] || 0;
+                        const p = row.dayDeliveryQty[d] || 0;
+                        cells.push(q || p ? `${q}/${p}` : '-');
+                    });
+                    cells.push(row.weekTotals?.[wi]?.req || 0);
+                    cells.push(row.weekTotals?.[wi]?.del || 0);
+                });
+                cells.push(row.pending);
+                bodyHtml += buildRow(cells);
+            });
+            // Unit summary row
+            const sc = ['', 'TOTAL', unitBlock.summary.totalQuantity, unitBlock.summary.totalDelivery];
+            this.weekGroups.forEach((week, wi) => {
+                week.forEach(d => {
+                    const q = unitBlock.summary.dayQuantity[d] || 0;
+                    const p = unitBlock.summary.dayDeliveryQty[d] || 0;
+                    sc.push(q || p ? `${q}/${p}` : '-');
+                });
+                sc.push(unitBlock.summary.weekTotals?.[wi]?.req || 0);
+                sc.push(unitBlock.summary.weekTotals?.[wi]?.del || 0);
+            });
+            sc.push(unitBlock.summary.pending);
+            bodyHtml += buildRow(sc, 'unit-summary');
+        });
+
+        // Grand total row
+        const gc = ['GRAND TOTAL', '', this.overallTotal.totalQuantity, this.overallTotal.totalDelivery];
+        this.weekGroups.forEach((week, wi) => {
+            week.forEach(d => {
+                const q = this.overallTotal.dayQuantity[d] || 0;
+                const p = this.overallTotal.dayDeliveryQty[d] || 0;
+                gc.push(q || p ? `${q}/${p}` : '-');
+            });
+            gc.push(this.overallTotal.weekTotals?.[wi]?.req || 0);
+            gc.push(this.overallTotal.weekTotals?.[wi]?.del || 0);
+        });
+        gc.push(this.overallTotal.pending);
+        bodyHtml += buildRow(gc, 'grand-total');
+
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8">
+        <title>Sample Requisition - ${monthYear}</title>
+        <style>
+          body { font-family: Arial, sans-serif; font-size: 10px; margin: 12px; }
+          h3 { text-align: center; margin-bottom: 8px; font-size: 13px; }
+          table { width: 100%; border-collapse: collapse; }
+          th { background: #089bab; color: #fff; padding: 4px 5px; text-align: center; border: 1px solid #ccc; white-space: nowrap; }
+          td { border: 1px solid #ccc; padding: 3px 5px; text-align: center; white-space: nowrap; }
+          .unit-summary td { background: #c7eed8; font-weight: bold; }
+          .grand-total td { background: #e0f7fa; font-weight: 800; }
+          @media print { @page { size: landscape; margin: 8mm; } }
+        </style></head><body>
+        <h3>Sample Requisition Report — ${monthYear}</h3>
+        <table>
+          <thead><tr>${cols.map(c => `<th>${c}</th>`).join('')}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+        <script>window.onload=function(){window.print();window.onafterprint=function(){window.close();};}<\/script>
+        </body></html>`;
+
+        const blob = new Blob([html], { type: 'text/html' });
+        const url = URL.createObjectURL(blob);
+        const win = window.open(url, '_blank', 'width=1200,height=800');
+        win.onload = () => URL.revokeObjectURL(url);
     },
 
     exportUnitProductionPopupToExcel() {
@@ -1876,7 +1967,6 @@ export default {
 
 .top-search-month {
     position: absolute;
-    gap: 10px;
     right: 25px;
     margin-top: -65px;
 }

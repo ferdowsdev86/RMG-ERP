@@ -179,6 +179,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/print', 'InitialInventoryController@printInitialInventory');
         Route::get('/list', 'InitialInventoryController@list'); // Accessories route
         Route::get('/get_pi_info/{gate_id}', 'InitialInventoryController@get_pi_info');
+        Route::get('/get_pi_item_data', 'InitialInventoryController@get_pi_item_data');
+        Route::delete('/delete-acc-item', 'InitialInventoryController@deleteAccItem');
+        Route::delete('/delete-size-row', 'InitialInventoryController@deleteAccsSizeItem');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/package_store', 'InitialInventoryController@package_store');
@@ -363,6 +366,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('relaxation-issue-list-data', 'FabricRelaxationController@issueList');
         Route::post('relaxation-issue', 'FabricRelaxationController@issueStore');
         Route::get('relaxation-list-data', 'FabricRelaxationController@list');
+        Route::get('order-wise-colors/{unit_id}/{order_id}', 'FabricRelaxationController@orderWiseColorList');
+        Route::get('relaxation-roll-list', 'FabricRelaxationController@relaxationRollList');
+        Route::get('cut-plan-list', 'FabricRelaxationController@cutPlanList');
         // sub store requisition
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');

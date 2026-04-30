@@ -341,8 +341,8 @@ class TrialBalanceController extends Controller
                 WHEN LEFT(coa.code,1) = '1' AND cob.balance_type = 'D' THEN cob.amount
                 WHEN LEFT(coa.code,1) = '2' AND cob.balance_type = 'C' THEN cob.amount
                 WHEN LEFT(coa.code,1) = '3' AND cob.balance_type = 'C' THEN cob.amount
-                WHEN LEFT(coa.code,1) = '4' AND cob.balance_type = 'C' THEN cob.amount
-                WHEN LEFT(coa.code,1) = '5' AND cob.balance_type = 'D' THEN cob.amount 
+                WHEN LEFT(coa.code,1) = '4' THEN 0
+                WHEN LEFT(coa.code,1) = '5' THEN 0
                 ELSE -cob.amount
                 END) as opening_amount"),
                 DB::raw("(CASE 

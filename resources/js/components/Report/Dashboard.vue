@@ -158,7 +158,7 @@
                         <div class="col-sm-7 p-1">
                             <div class="panel mb-0 relative_section">
                                 <div class="panel-heading" style="background: #343a40; padding: 2px 15px;"><h4 class="text-white">
-                                    Target VS Shipment
+                                    Target VS Ship
                                     <!-- - ({{ fields.prod_start_date }} TO {{ fields.prod_end_date }})  -->
                                     <a data-toggle="tooltip" @click="onSetDate('month')" data-placement="top" title="" data-original-title="Year Month"  class="nav-year nav-year-all" :class="fields.setModal == 'month'?'nav-year-active':''">
                                         Month
@@ -167,10 +167,18 @@
                                         Date Range
                                     </a>
 
-                                     <button v-if="fields.unit.length === 1 && parseInt(fields.unit[0]) === 1" type="button" class="btn btn-md btn-primary month-btn"  @click="shipmentMonitoringReportData()">
-                                                <i class="fa fa-truck" aria-hidden="true"></i>
-                                                Shipment Monitoring
-                                            </button>
+                                    <button v-if="fields.unit.length === 1 && parseInt(fields.unit[0]) === 1" type="button" class="btn btn-md btn-primary month-btn"  @click="shipmentMonitoringReportData()">
+                                        <i class="fa fa-truck" aria-hidden="true"></i>
+                                        Shipment Monitoring
+                                    </button>
+                                    <button type="button" class="nav-year nav-year-all" :class="fields.report_base_unit == 'prod'?'nav-year-active':''" @click="onChangeBaseUnit('prod')">
+                                        
+                                        Base On Prod
+                                    </button>
+                                    <button type="button" class="nav-year nav-year-all" :class="fields.report_base_unit == 'contract'?'nav-year-active':''" @click="onChangeBaseUnit('contract')">
+                                        
+                                        Base On Contract
+                                    </button>
                                     <a data-toggle="tooltip" @click="showGSLProd()"  data-placement="top" title="" data-original-title="Date Range"  class="btn btn-xs pull-right" :class="fields.gsl_unit_flag?'btn-success':'btn-outline-success'" style="margin-top:2px;">
                                        &nbsp; GSL &nbsp;
                                     </a>
@@ -929,7 +937,8 @@ export default {
                 prod_end_date: '',
                 prod_month: '',
                 setModal: 'month',
-                gsl_unit_flag: false
+                gsl_unit_flag: false,
+                report_base_unit: 'prod',
             },
             load_data: {
                 loader: true,
@@ -1295,6 +1304,7 @@ export default {
             this.loadUnitWiseData();
         },
         loadUnitWiseData() {
+            this.loadShipment('change');
             this.loadUnitProdWiseData();
             this.loadUnitEffWiseData();
             this.loadUnitShipWiseData();
@@ -2311,6 +2321,10 @@ export default {
                     return;
                 }
             }
+            
+        },
+        onChangeBaseUnit(unit) {
+            this.fields.report_base_unit = unit;
             this.loadShipment('change');
         },
         onClickAttDetails() {

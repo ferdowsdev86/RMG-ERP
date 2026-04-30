@@ -360,13 +360,14 @@
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Shipment Failed</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">User</th>
                                                 <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Date</th>
+                                                <th class="bg-primary text-white text-center sticky-head" style="text-align: center;">Remarks</th>
                                             </tr>
                                             <tr>
                                                 <td colspan="11"><b>Total</b></td>
                                                 <td style="text-align: center;"><b>{{ (monthData[details_key][monthKey]?.data).reduce((total,{qty}) => Number(total)+Number(qty||0),0) }}</b></td>
                                                 <td></td>
                                                 <td style="text-align: right;"><b>{{ numberFormat((monthData[details_key][monthKey]?.data).reduce((total,{value}) => Number(total)+Number(value||0),0),2) }}</b></td>
-                                                <td colspan="17"></td>
+                                                <td colspan="18"></td>
                                             </tr>
                                         </thead>
                                         <tbody>
@@ -403,6 +404,9 @@
                                                         <td class="text-center" style="text-align: center;font-size:11px;text-transform: uppercase;" :style="po.shipment_failed === 'yes' ? 'background:#FFCDD2' : ''">{{ po.shipment_failed }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{ po?.user }}</td>
                                                          <td class="text-center" style="text-align: center;font-size:11px;">{{ dateFormat(po?.created_at) }}</td>
+                                                         <td style="font-size:11px;">
+                                                            <button class="btn btn-sm btn-outline-success" v-if="po.prev_carry_forwarded == 'yes'" @click="showNote(po)">Note</button>
+                                                         </td>
                                                     </tr>
                                                 </template>
                                         </tbody>
@@ -848,6 +852,28 @@
                 </div>
             </div>
         </div>  
+
+        <div class="modal fade show" v-if="noteModal" id="carryForwardModal" tabindex="-1" style="display: block;">
+            <div class="modal-dialog modal-md">
+                <div class="modal-content">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Remarks</h5>
+                    </div>
+
+                    <div class="modal-body">
+                        <p v-html="carryForwardMessage"></p>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-danger" @click="noteModal=false">
+                        Close
+                        </button>
+                    </div>
+
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
@@ -874,6 +900,7 @@ export default {
                 to_date:null,
                 log_date_id:null,
             },
+            carryForwardMessage:null,
             report_data:{},
             log_dates:[],
             stages:{
@@ -887,7 +914,8 @@ export default {
             showDetails:false,
             details_key:null,
             details_stage:null,
-            monthKey:null
+            monthKey:null,
+            noteModal:false,
         };
     },
     computed: {
@@ -931,6 +959,14 @@ export default {
 
 
     methods: {
+        showNote(po)
+        {
+            this.carryForwardMessage = po.prev_carry_forwarded == 'yes' && (po.actual_expected_dt !== po.prev_carry_forwarded_actual_expected_dt) ? 
+                                                                `During system backup, this record was already carry-forwarded as the system data did not update on time. 
+                                                                At that moment, the previous expected date was <b>${po.actual_expected_dt}</b>, 
+                                                                whereas the actual previous expected date was <b>${po.prev_carry_forwarded_actual_expected_dt}</b>.` : '';
+            this.noteModal = true;
+        },
         shipmentStatus(po) {
             const { po_ex_fty, invoice_ex_factory_date } = po;
 

@@ -34,7 +34,7 @@ class CutPlanController extends Controller
     public function __construct(CutPlanService $cutPlanService)
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 800);
+        ini_set('max_execution_time', 2000);
         $this->cutPlanService = $cutPlanService;
     }
 
@@ -115,6 +115,14 @@ class CutPlanController extends Controller
 
                 $orders = DB::table('mr_order_entry')->whereIn('order_id',$order_ids)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
                 $colors = DB::table('mr_material_color')->whereIn('clr_id',$clr_ids)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                if(count($orders) == 0)
+                {
+                    $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
+                }
+                if(count($colors) == 0)
+                {
+                    $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
+                }
                 // $orders = DB::table('mr_order_entry')->whereIn('order_id',$request->order_id)->select('order_id','order_code','order_qty','mr_style_stl_id as stl_id')->get()->toArray();
                 // $colors = DB::table('mr_material_color')->whereIn('clr_id',$request->clr_id)->select('clr_id','clr_name','clr_addt_name')->get()->toArray();
 
@@ -3135,7 +3143,7 @@ class CutPlanController extends Controller
                                 }
                             }
                         }
-                        CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
+                        CutPlanMarkerStatement::findOrFail($marker->id)->lockForUpdate()->update(['lock_status'=>1]);
                     }
                     $cutMarkerSizeIds[] = $marker->cp_marker_id;
                 }
@@ -3822,13 +3830,20 @@ class CutPlanController extends Controller
                             }
                         }
                     }
-                    CutPlanMarkerStatement::findOrFail($marker->id)->update(['lock_status'=>1]);
+                    CutPlanMarkerStatement::where('id',$marker->id)->lockForUpdate()->update(['lock_status'=>1]);
                 }
                 $cutMarkerSizeIds[] = $marker->cp_marker_id;
             }
 
             if($counter > 0)
             {
+                $minDate = DB::table('mbm_production.bundle_cut_master')
+                ->where('cpm_id', $cutPlanMaster->id)
+                ->min('created_at');
+                if ($minDate) {
+                    $cutPlanMaster->bundle_start_date = date('Y-m-d', strtotime($minDate));
+                    $cutPlanMaster->save();
+                }
                 // CutPlanMarker::whereIn('id',$cutMarkerSizeIds)->update(['bg_lock_status' => 1]);
                 DB::commit();
                 $data['status'] = 'success';
@@ -3927,6 +3942,7 @@ class CutPlanController extends Controller
             // get bundle
             $id = $request->id;
             $bundle = BundleCutMaster::findOrFail($id);
+            $cpm_id = $bundle->cpm_id;
             // get/delete bundle_cut_shade
             DB::table('mbm_production.bundle_cut_shade')->where('bcm_id', $bundle->id)->delete();
             // get/delete bundle_cut_size
@@ -3936,11 +3952,21 @@ class CutPlanController extends Controller
             // get/delete bundle_cut_slips
             DB::table('mbm_production.bundle_cut_slips')->where('bcm_id', $bundle->id)->delete();
             // change lock status open cut_plan_marker_statement
-            DB::table('mbm_production.cut_plan_marker_statement')->where('id', $bundle->st_marker_id)->update(['lock_status' => 0]);
+            DB::table('mbm_production.cut_plan_marker_statement')->where('id', $bundle->st_marker_id)->lockForUpdate()->update(['lock_status' => 0]);
             // delete bundle po history
             DB::table('mbm_production.bundle_po_history')->where('bundle_id', $bundle->id)->delete();
             // delete bundle
             $bundle->delete();
+
+            $minDate = DB::table('mbm_production.bundle_cut_master')
+                ->where('cpm_id', $cpm_id)
+                ->min('created_at');
+
+            DB::table('mbm_production.cut_plan_master')
+            ->where('id',  $cpm_id)
+            ->update([
+                'bundle_start_date' => $minDate ? date('Y-m-d', strtotime($minDate)) : null
+            ]);
             $data['type'] = 'success';
             $data['message'] = 'Successfully remove this bundle';
             DB::commit();

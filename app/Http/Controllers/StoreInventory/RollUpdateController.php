@@ -2622,7 +2622,7 @@ class RollUpdateController extends Controller
                 if ($aw_clr_id != null) {
                     $p['aw_clr_id'] = $aw_clr_id;
                     $p['aw_clr_name'] = $aw_clr_name;
-                    $p['aw_clr_addt_name'] = $aw_clr_addt_name;
+                    $p['aw_clr_addt_name'] = preg_replace("/[\'\",!@#$%^&*()]/", " ", $aw_clr_addt_name);
                 }
 
                 

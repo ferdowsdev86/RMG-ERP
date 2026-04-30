@@ -119,7 +119,224 @@ class EmployeeAllocationController extends Controller
         return view('hr.setup.employee-allocation.list', compact('lists', 'units', 'lines', 'floors'));
     }
 
-    public function auditList(Request $request)
+    public function send(Request $request)
+    {
+        try {
+            $id = $request->id;
+
+            if (!$id) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Invalid ID.'
+                ]);
+            }
+
+            DB::table('hr_line_incentive_list')
+                ->where('id', $id)
+                ->update([
+                    'is_send' => 1,
+                    'status' => 1,
+                    'updated_at' => now()
+                ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Allocation sent successfully.'
+            ]);
+
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => $e->getMessage()
+            ]);
+        }
+    }
+
+    public function hrApprovalList(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as li')
+            ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+            ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+            ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
+            ->select(
+                'li.*',
+                'u.hr_unit_name as unit_name',
+                'l.hr_line_name',
+                'stage.is_hr_confirm',
+                'stage.hr_confirm_comment',
+                'stage.hr_confirm_date',
+                'stage.is_audit_confirm',
+                'stage.audit_confirm_comment',
+                'stage.audit_confirm_date'
+            );
+
+        $query->whereIn('li.status', [1, 2]);
+        
+    
+        // $query->where(function ($q) {
+        //     $q->where('stage.is_hr_confirm', '!=', 'confirmed')
+        //     ->orWhere('stage.is_audit_confirm', '!=', 'confirmed')
+        //     ->where('li.status', '=', 1)
+        //     ->orWhereNull('stage.is_hr_confirm')
+        //     ->orWhereNull('stage.is_audit_confirm');
+        // });
+
+        // Apply filters (all optional)
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
+
+        // Add floor filter
+        if ($request->filled('floor_id')) {
+            $query->where('l.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.id', 'desc');
+
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+
+        // Get floors based on selected unit
+        $floors = collect();
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+        }
+        
+        // Get lines based on selected unit and floor
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        
+        if ($request->filled('floor_id')) {
+            $linesQuery->where('hr_line_floor_id', $request->floor_id);
+        }
+        
+        $lines = $linesQuery->get();
+
+        return view('hr.setup.employee-allocation.hr-approval-list', compact('lists', 'units', 'lines', 'floors'));
+    }
+
+    public function auditApprovalList(Request $request)
+    {
+        $query = DB::table('hr_line_incentive_list as li')
+            ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
+            ->join('hr_line as l', 'l.hr_line_id', '=', 'li.line_id')
+            ->leftJoin('hr_line_incentive_list_stage_history as stage', 'stage.id', '=', 'li.stage_id')
+            ->select(
+                'li.*',
+                'u.hr_unit_name as unit_name',
+                'l.hr_line_name',
+                'stage.is_hr_confirm',
+                'stage.hr_confirm_comment',
+                'stage.hr_confirm_date',
+                'stage.is_audit_confirm',
+                'stage.audit_confirm_comment',
+                'stage.audit_confirm_date'
+            );
+        
+        $query->where('li.status', '=', 2);
+        
+        // $query->where(function ($q) {
+        //     $q->where('stage.is_hr_confirm', '!=', 'confirmed')
+        //     ->orWhere('stage.is_audit_confirm', '!=', 'confirmed')
+        //     ->orWhere('li.stage_id', '!=', null)
+        //     ->orWhereNull('li.stage_id', '=', 1)
+        //     ->orWhereNull('stage.is_hr_confirm')
+        //     ->orWhereNull('stage.is_audit_confirm');
+        // });
+
+        // Apply filters (all optional)
+        if ($request->filled('unit_id')) {
+            $query->where('li.unit_id', $request->unit_id);
+        }
+
+        // Add floor filter
+        if ($request->filled('floor_id')) {
+            $query->where('l.hr_line_floor_id', $request->floor_id);
+        }
+
+        if ($request->filled('line_id')) {
+            $query->where('li.line_id', $request->line_id);
+        }
+
+        if ($request->filled('shift')) {
+            $query->where('li.shift', $request->shift);
+        }
+
+        if ($request->filled('bill_date_from') && $request->filled('bill_date_to')) {
+            $query->whereBetween('li.bill_date', [$request->bill_date_from, $request->bill_date_to]);
+        } elseif ($request->filled('bill_date_from')) {
+            $query->where('li.bill_date', '>=', $request->bill_date_from);
+        } elseif ($request->filled('bill_date_to')) {
+            $query->where('li.bill_date', '<=', $request->bill_date_to);
+        }
+
+        // Order by latest first
+        $query->orderBy('li.id', 'desc');
+
+        // Get per page value (default 20)
+        $perPage = $request->get('per_page', 20);
+        // Validate per page value
+        $perPage = in_array($perPage, [20, 30, 50, 100]) ? $perPage : 20;
+
+        // Paginate results
+        $lists = $query->paginate($perPage)->withQueryString();
+
+        $units = DB::table('hr_unit')->whereIn('hr_unit_id',[1,2,3,8])->get();
+
+        // Get floors based on selected unit
+        $floors = collect();
+        if ($request->filled('unit_id')) {
+            $floors = DB::table('hr_floor')
+                ->where('hr_floor_unit_id', $request->unit_id)
+                ->get();
+        }
+        
+        // Get lines based on selected unit and floor
+        $linesQuery = DB::table('hr_line')->whereIn('opr_id', [2,3]);
+        
+        if ($request->filled('unit_id')) {
+            $linesQuery->where('hr_line_unit_id', $request->unit_id);
+        }
+        
+        if ($request->filled('floor_id')) {
+            $linesQuery->where('hr_line_floor_id', $request->floor_id);
+        }
+        
+        $lines = $linesQuery->get();
+
+        return view('hr.setup.employee-allocation.audit-approval-list', compact('lists', 'units', 'lines', 'floors'));
+    }
+
+    public function approvedList(Request $request)
     {
         $query = DB::table('hr_line_incentive_list as li')
             ->join('hr_unit as u', 'u.hr_unit_id', '=', 'li.unit_id')
@@ -139,7 +356,8 @@ class EmployeeAllocationController extends Controller
         
         $query->where(function ($q) {
             $q->where('stage.is_hr_confirm', '=', 'confirmed')
-            ->Where('stage.is_audit_confirm', '=', 'confirmed');
+            ->Where('stage.is_audit_confirm', '=', 'confirmed')
+            ->Where('li.status', '=', 3);
         });
 
         // Apply filters (all optional)
@@ -202,7 +420,7 @@ class EmployeeAllocationController extends Controller
         
         $lines = $linesQuery->get();
 
-        return view('hr.setup.employee-allocation.audit-list', compact('lists', 'units', 'lines'));
+        return view('hr.setup.employee-allocation.approved-list', compact('lists', 'units', 'lines'));
     }
     public function getLine(Request $request)
     {
@@ -243,73 +461,40 @@ class EmployeeAllocationController extends Controller
         return response()->json($trades);
     }
 
-    // public function getEmployees(Request $request)
-    // {
-    //     $unitId   = $request->unit_id;
-    //     $lineId   = $request->line_id;
-    //     $dates    = explode(',', $request->dates);
-    //     $tableName = get_att_table($unitId);
+    private function validateDateConflicts($unitId, $lineId, $shift, $dates)
+    {
+        $existingDateRanges = DB::table('hr_line_incentive_list')
+        ->where('unit_id', $unitId)
+        ->where('line_id', $lineId)
+        ->where('shift', $shift)
+        ->select('dates')
+        ->get();
 
-    //     $employees = DB::table("{$tableName} as att")
-    //         ->join('hr_as_basic_info as emp', 'emp.as_id', '=', 'att.as_id')
-    //         ->select(
-    //             'emp.trade_id',
-    //             'att.in_date as date',
-    //             DB::raw('COUNT(emp.as_id) as total_employees'),
-    //             DB::raw("JSON_ARRAYAGG(JSON_OBJECT('id', emp.as_id, 'name', emp.as_name)) as employees")
-    //         )
-    //         ->whereNotNull('emp.trade_id')
-    //         ->where('emp.as_unit_id', $unitId)
-    //         ->where('att.line_id', $lineId)
-    //         ->whereIn('att.in_date', $dates)
-    //         ->groupBy('emp.trade_id', 'att.in_date')
-    //         ->orderBy('att.in_date')
-    //         ->get();
+        foreach ($existingDateRanges as $range) {
+            $rangeDates = array_map('trim', explode(',', $range->dates));
 
+            $matchedDates = array_intersect($dates, $rangeDates);
 
-    //     $efficiencyData = DB::table('mbm_ie.day_efficiency_snap as snap')
-    //         ->join('mbm_ie.day_efficiency_details as details', function($join) {
-    //             $join->on('snap.id', '=', 'details.des_id');
-    //         })
-    //         ->select(
-    //             'snap.report_date',
-    //             'details.line_id',
-    //             DB::raw('SUM(details.efficiency) as total_efficiency'),
-    //             DB::raw('AVG(details.efficiency) as avg_efficiency'),
-    //             DB::raw('GROUP_CONCAT(DISTINCT details.style_no ORDER BY details.style_no ASC SEPARATOR ",") as style_nos'),
-    //             DB::raw('GROUP_CONCAT(DISTINCT details.buyer ORDER BY details.buyer ASC SEPARATOR ",") as buyers')
-    //         )
-    //         ->where('snap.unit_id', $unitId)
-    //         ->where('details.line_id', $lineId)
-    //         ->whereIn('snap.report_date', $dates)   // filter by selected dates
-    //         ->groupBy('snap.report_date', 'details.line_id')
-    //         ->orderBy('snap.report_date')
-    //         ->orderBy('details.line_id')
-    //         ->get();
+            // CASE 1: No overlap → check next
+            if (empty($matchedDates)) {
+                continue;
+            }
 
+            // CASE 2: Exact match → allow
+            if (count($matchedDates) === count($dates) && count($dates) === count($rangeDates)) {
+                return ['allowed' => true, 'conflicts' => []];
+            }
 
-    //     $sumAvg = $efficiencyData->sum(function($item) {
-    //         return (float) $item->avg_efficiency;
-    //     });
+            // CASE 3: Any overlap but not exact → block
+            return [
+                'allowed' => false,
+                'conflicts' => $matchedDates
+            ];
+        }
 
-    //     $length = $efficiencyData->count();
-
-    //     $rate = $length > 0 ? $sumAvg / $length : 0;
-
-    //     $tradeLevel = DB::table('hr_trade_eff_leave')
-    //             ->where('status', 1)
-    //             ->get()
-    //             ->groupBy('trade_id')
-    //             ->map(function($group) {
-    //                 return $group->values();
-    //             })
-    //             ->mapWithKeys(function($group, $tradeId) {
-    //                 return [(string)$tradeId => $group];
-    //             });
-
-
-    //     return response()->json(['employees'=> $employees, 'efficiencyData' => $efficiencyData, 'rate' => $rate, 'tradeLevel' => $tradeLevel ]);
-    // }
+        // No overlap with any row
+        return ['allowed' => true, 'conflicts' => []];
+    }
 
 
     public function getEmployees(Request $request)
@@ -319,6 +504,18 @@ class EmployeeAllocationController extends Controller
         $lineId   = $request->line_id;
         $dates    = explode(',', $request->dates);
         $tableName = get_att_table($unitId);
+
+        // Validate date conflicts
+        $validation = $this->validateDateConflicts($unitId, $lineId, $shift, $dates);
+        
+        if (!$validation['allowed']) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Some dates already have allocations in other date ranges.',
+                'conflicting_dates' => array_values($validation['conflicts']),
+                'status' => 'conflict'
+            ], 409);
+        }
 
         // dd($shift);
         $night_flag = $shift == 2 ? 1 : 0;
@@ -579,6 +776,8 @@ class EmployeeAllocationController extends Controller
             $dates = $request->dates ?? [];
 
             $bill_date = $request->bill_date;
+            $half = $request->half;
+            $half_date = $request->half_date;
 
             // Calculate average efficiency
             $totalEfficiency = array_sum(array_column($efficiencyData, 'avg_efficiency'));
@@ -610,6 +809,8 @@ class EmployeeAllocationController extends Controller
                 'buyers' => $buyers,
                 'style_nos' => $style_nos,
                 'bill_date' => $bill_date,
+                'half' => $half,
+                'half_date' => $half_date,
                 'created_by' => auth()->id() ?? 1,
                 'updated_at' => now(),
                 'efficiency_info' => json_encode($efficiencyData),
@@ -1493,6 +1694,8 @@ class EmployeeAllocationController extends Controller
                     ->first();
             }
         }
+
+        // dd($floors);
         
         // Get report data only if filters are applied
         $reportData = collect();
@@ -1513,7 +1716,14 @@ class EmployeeAllocationController extends Controller
                 'hlil.line_id',
                 'hl.hr_line_name',
                 'hl.serial',
-                DB::raw('SUM(hlil.total_amount) as total_amount')
+                'hlil.half_date',
+                'hlil.half',
+                DB::raw("CASE 
+                    WHEN hl.opr_id = 2 THEN 'Sewing' 
+                    WHEN hl.opr_id = 3 THEN 'Finishing' 
+                 END as opr_name"),
+                DB::raw('SUM(hlil.total_amount) as total_amount'),
+                DB::raw('COUNT(hlil.line_id) as total_quantity')
             )
             ->whereIn('hl.opr_id', [2, 3]);
 
@@ -1532,59 +1742,15 @@ class EmployeeAllocationController extends Controller
 
         if ($request->filled('date')) {
 
-            $date  = $request->date;
-            $half  = $request->get('half', 'all');
+            $date = $request->date; // format: YYYY-MM
+            $half = $request->get('half', 'all');
 
-            [$year, $month] = explode('-', $date);
-            $currentMonth = "{$year}-{$month}";
+            // Exact match (since DB stores YYYY-MM)
+            $query->where('hlil.half_date', $date);
 
-            // Extract 3 dates separately
-            $d1 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', 1), '%Y-%m-%d')";
-            $d2 = "STR_TO_DATE(SUBSTRING_INDEX(SUBSTRING_INDEX(hlil.dates, ',', 2), ',', -1), '%Y-%m-%d')";
-            $d3 = "STR_TO_DATE(SUBSTRING_INDEX(hlil.dates, ',', -1), '%Y-%m-%d')";
-
-            // Count how many dates belong to selected month
-            $monthMatchCount = "
-                (
-                    (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}') +
-                    (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}') +
-                    (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}')
-                )
-            ";
-
-            // Majority condition (at least 2 dates)
-            $query->whereRaw("$monthMatchCount >= 2");
-
-            // HALF LOGIC
-            if ($half == 'first') {
-
-                $query->whereRaw("
-                    (
-                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
-                    )
-                ");
-
-            } elseif ($half == 'second') {
-
-                // Must be in month AND not in first half
-                $query->whereRaw("
-                    (
-                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 16 AND 31) OR
-                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 16 AND 31) OR
-                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 16 AND 31)
-                    )
-                ");
-
-                // Exclude if any first-half exists (priority)
-                $query->whereRaw("
-                    NOT (
-                        (DATE_FORMAT($d1, '%Y-%m') = '{$currentMonth}' AND DAY($d1) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d2, '%Y-%m') = '{$currentMonth}' AND DAY($d2) BETWEEN 1 AND 15) OR
-                        (DATE_FORMAT($d3, '%Y-%m') = '{$currentMonth}' AND DAY($d3) BETWEEN 1 AND 15)
-                    )
-                ");
+            // Half filter
+            if ($half == '1' || $half == '2') {
+                $query->where('hlil.half', (int) $half);
             }
         }
 
@@ -1741,6 +1907,13 @@ class EmployeeAllocationController extends Controller
                             ->where('id', $allocationId)
                             ->update([
                                 'stage_id' => $stageId,
+                                'status' => DB::raw("
+                                    CASE
+                                        WHEN status = 1 THEN 2
+                                        WHEN status = 2 THEN 3
+                                        ELSE status
+                                    END
+                                "),
                                 'updated_at' => now()
                             ]);
                         
@@ -1769,6 +1942,13 @@ class EmployeeAllocationController extends Controller
                                 ->where('id', $allocationId)
                                 ->update([
                                     'stage_id' => $newStageId,
+                                    'status' => DB::raw("
+                                        CASE
+                                            WHEN status = 1 THEN 2
+                                            WHEN status = 2 THEN 3
+                                            ELSE status
+                                        END
+                                    "),
                                     'updated_at' => now()
                                 ]);
                             

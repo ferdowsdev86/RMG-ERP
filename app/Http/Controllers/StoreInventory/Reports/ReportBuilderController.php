@@ -1996,10 +1996,10 @@ class ReportBuilderController extends Controller
             ->orderBy('si.created_at', 'asc')
             ->get();
 
-        // dump($issued);
+        // dd($issued);
 
         // Fetch returned quantities with proper filters (date range + unit)
-        $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+        /*$returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
             ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
             ->selectRaw("
                 jt.roll_no,
@@ -2029,7 +2029,58 @@ class ReportBuilderController extends Controller
             $returnedQuery->whereIn('ret.unit_id', $input['unit']);
         }
 
-        $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());
+        $returned = collect($returnedQuery->orderBy('ret.created_at', 'ASC')->get());*/
+        $returnedQuery = DB::table('mbm_store_inventory.st_return as ret')
+            ->join('mbm_store_inventory.st_return_details as rdet', 'rdet.issue_id', 'ret.id')
+            ->select([
+                'rdet.qty_seg',
+                'rdet.order_id',
+                'rdet.clr_id',
+                'rdet.item_id',
+                'ret.unit_id',
+                DB::raw("CONCAT_WS('-', rdet.order_id, rdet.clr_id, rdet.item_id) as oci_key"),
+                'ret.issue_date as return_date',
+                'ret.created_at'
+            ]);
+
+        // Apply date range filter
+        if (!empty($from_date) && !empty($to_date)) {
+            $returnedQuery->whereBetween('ret.issue_date', [$from_date, $to_date]);
+        }
+
+        // Apply unit filter
+        if (!empty($input['unit'] ?? [])) {
+            $returnedQuery->whereIn('ret.unit_id', $input['unit']);
+        }
+
+        // Fetch and process JSON in PHP
+        $returned = $returnedQuery
+            ->orderBy('ret.created_at', 'ASC')
+            ->get()
+            ->flatMap(function ($row) {
+
+                $segments = json_decode($row->qty_seg, true);
+
+                // Safety check
+                if (!is_array($segments)) {
+                    return [];
+                }
+
+                return collect($segments)->map(function ($seg) use ($row) {
+
+                    return [
+                        'roll_no'       => $seg['roll_no'] ?? null,
+                        'returned_qty'  => $seg['qty'] ?? 0,
+                        'order_id'      => $row->order_id,
+                        'clr_id'        => $row->clr_id,
+                        'item_id'       => $row->item_id,
+                        'unit_id'       => $row->unit_id,
+                        'oci_key'       => $row->oci_key,
+                        'return_date'   => $row->return_date,
+                    ];
+                });
+            })
+            ->values(); // reset keys
 
         // dd($returnedQuery->get());
         // dd($returned);

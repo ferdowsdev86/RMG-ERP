@@ -820,7 +820,7 @@ class POController extends Controller
             );
             // dd($request->all());
             // PO create
-            $input["country_fob"] = $orderOtherCosting->agent_fob;
+            $input["country_fob"] = $orderOtherCosting->agent_fob??0;
             $input["selling_fob"] = $input["selling_fob"];
             $input["mr_order_entry_order_id"] = $input["order_id"];
             $input['entry_status'] = 0;
@@ -1300,7 +1300,7 @@ class POController extends Controller
             $mail["btn_link"] = url('/');
             $mail["subject"] = "PO(".$poNo.") deleted in ERP";
             $mail['body'] = 'This is to inform you that <b>PO('.$poNo.')</b>, deleted by '.auth()->user()->name.'('.auth()->user()->associate_id.')';
-            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+            $users = User::whereIn('email',['ferdows.alam@mbm.group', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
 
             foreach ($users as $user) {
                 $user->notify(
@@ -1946,7 +1946,7 @@ class POController extends Controller
                     $body .= '</tr>';
                     $body .= '</tbody></table>';
                     $mail['body'] = $body;
-                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'abu.sayid@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
+                    $users = User::whereIn('email',['ferdows.alam@mbm.group', 'sium@cuttingedgebd.com', 'noor.mishuary@mbmdhaka.com', 'planning@aql-bd.com', 'ashiqur.rahman@mbm.group', 'zobayear@mbmdhaka.com', 'mamun.mia@cuttingedgebd.com', 'cutting.section@aql-bd.com', 'samiul.alim@mbmdhaka.com', 'cutting.section@cuttingedgebd.com', 'cutting@mbmdhaka.com'])->get();
                     // dd($users);
                     foreach ($users as $user) {
                         $user->notify(

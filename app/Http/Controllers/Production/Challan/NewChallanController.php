@@ -1006,7 +1006,7 @@ class NewChallanController extends Controller
             }
 
             $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
-                'unit_id' => $request->unit,
+                'unit_id' => $request->req_type == 'os' ? NULL : $request->unit,
                 'mr_buyer_b_id' => $request->buyer,
                 'tracking_booking_id' => $request->tracking_id,
                 'challan_no' => substr($request->challan_no, 0, (strlen($request->challan_no)-9)).$challan_no,
@@ -1622,9 +1622,9 @@ class NewChallanController extends Controller
                                     $newRoll[$roll->roll_no] = $newRollNo;
                                     $clonedRoll = $roll->replicate();
                                     $clonedRoll->roll_no = $newRollNo;
-                                    $clonedRoll->inv_yds = 0;
+                                    $clonedRoll->inv_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
                                     $clonedRoll->inv_mtr =  round($clonedRoll->inv_yds * 0.9144,2);
-                                    $clonedRoll->act_yds = $rollData['actual_qty'] - ($rollData['transfer_qty'] ?? 0);
+                                    $clonedRoll->act_yds = null;
                                     $clonedRoll->created_at = $cloneDate;
                                     $clonedRoll->updated_at = $cloneDate;
                                     $clonedRoll->ref_fcr_id = $roll->id;
@@ -1655,6 +1655,7 @@ class NewChallanController extends Controller
                             foreach ($fabricRolls as $key => $fabric_roll) {
                                 $fabric_roll->unit_id = 16;
                                 $fabric_roll->inv_yds = $fcrQty[$fabric_roll->id] ?? $fabric_roll->inv_yds;
+                                $fabric_roll->inv_mtr =  round($fabric_roll->inv_yds * 0.9144,2);
                                 $fabric_roll->act_yds = $fcrQty[$fabric_roll->id] ?? ($fabric_roll->act_yds > 0 ? $fabric_roll->act_yds : null);
                                 $fabric_roll->save();
                             }
@@ -2002,6 +2003,7 @@ class NewChallanController extends Controller
                                             if($acc_data->receive_qty >= $acc['transfer_qty'])
                                             {
                                                 $acc_data->receive_qty = $acc_data->receive_qty - $acc['transfer_qty'];
+                                                $acc_data->lock_status = 1;
                                                 $acc_data->save();
                                             }else{
                                                 DB::rollBack();
@@ -2016,6 +2018,7 @@ class NewChallanController extends Controller
                                             if($acc_data->remaining_qty >= ($acc['transfer_qty'] ?? 0))
                                             {
                                                 $acc_data->remaining_qty = $acc_data->remaining_qty - ($acc['transfer_qty'] ?? 0);
+                                                $acc_data->lock_status = 1;
                                                 $acc_data->save();
                                             }else{
                                                 DB::rollBack();
@@ -2024,23 +2027,23 @@ class NewChallanController extends Controller
                                             }
                                         }
                                     }
-                                    $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
-                                        return $q->sum('transfer_qty');
-                                    })->toArray();
-                                    if(count($gi_child_data) > 0)
-                                    {
-                                        foreach ($gi_child_data as $id => $value) {
-                                            $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
-                                            if($gi_child)
-                                            {
-                                                if($gi_child->receive_qty >= $value)
-                                                {
-                                                    $gi_child->receive_qty = $gi_child->receive_qty - $value;
-                                                    $gi_child->save();
-                                                }
-                                            }
-                                        }
-                                    }
+                                    // $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
+                                    //     return $q->sum('transfer_qty');
+                                    // })->toArray();
+                                    // if(count($gi_child_data) > 0)
+                                    // {
+                                    //     foreach ($gi_child_data as $id => $value) {
+                                    //         $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
+                                    //         if($gi_child)
+                                    //         {
+                                    //             if($gi_child->receive_qty >= $value)
+                                    //             {
+                                    //                 $gi_child->receive_qty = $gi_child->receive_qty - $value;
+                                    //                 $gi_child->save();
+                                    //             }
+                                    //         }
+                                    //     }
+                                    // }
 
                                 
                         
@@ -3258,6 +3261,7 @@ class NewChallanController extends Controller
                         foreach ($fabricRolls as $key => $fabric_roll) {
                             $fabric_roll->unit_id = 16;
                             $fabric_roll->inv_yds = $fcrQty[$fabric_roll->id] ?? $fabric_roll->inv_yds;
+                            $fabric_roll->inv_mtr =  round($fabric_roll->inv_yds * 0.9144,2);
                             $fabric_roll->act_yds = $fcrQty[$fabric_roll->id] ?? ($fabric_roll->act_yds > 0 ? $fabric_roll->act_yds : null);
                             $fabric_roll->save();
                         }
@@ -3341,6 +3345,7 @@ class NewChallanController extends Controller
                                     if($acc_data->receive_qty >= $acc['transfer_qty'])
                                     {
                                         $acc_data->receive_qty = $acc_data->receive_qty - $acc['transfer_qty'];
+                                        $acc_data->lock_status = 1;
                                         $acc_data->save();
                                     }else{
                                         DB::rollBack();
@@ -3355,6 +3360,7 @@ class NewChallanController extends Controller
                                     if($acc_data->remaining_qty >= ($acc['transfer_qty'] ?? 0))
                                     {
                                         $acc_data->remaining_qty = $acc_data->remaining_qty - ($acc['transfer_qty'] ?? 0);
+                                        $acc_data->lock_status = 1;
                                         $acc_data->save();
                                     }else{
                                         DB::rollBack();
@@ -3363,23 +3369,23 @@ class NewChallanController extends Controller
                                     }
                                 }
                             }
-                            $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
-                                return $q->sum('transfer_qty');
-                            })->toArray();
-                            if(count($gi_child_data) > 0)
-                            {
-                                foreach ($gi_child_data as $id => $value) {
-                                    $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
-                                    if($gi_child)
-                                    {
-                                        if($gi_child->receive_qty >= $value)
-                                        {
-                                            $gi_child->receive_qty = $gi_child->receive_qty - $value;
-                                            $gi_child->save();
-                                        }
-                                    }
-                                }
-                            }
+                            // $gi_child_data = collect($rcv_accessories)->groupBy('gate_in_details_id')->map(function($q){
+                            //     return $q->sum('transfer_qty');
+                            // })->toArray();
+                            // if(count($gi_child_data) > 0)
+                            // {
+                            //     foreach ($gi_child_data as $id => $value) {
+                            //         $gi_child = GateInDetails::where('id', $id)->lockForUpdate()->firstOrFail();
+                            //         if($gi_child)
+                            //         {
+                            //             if($gi_child->receive_qty >= $value)
+                            //             {
+                            //                 $gi_child->receive_qty = $gi_child->receive_qty - $value;
+                            //                 $gi_child->save();
+                            //             }
+                            //         }
+                            //     }
+                            // }
                         }
                     }
                 }
@@ -3708,7 +3714,7 @@ class NewChallanController extends Controller
                     ->groupBy('a.id');
             }
 
-            $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'c.shipping_mode_name')
+            $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'b.b_address', 'c.shipping_mode_name')
                 ->orderBy('a.challan_date','asc')
                 ->get();
             // dd($challan_master);
@@ -3784,8 +3790,9 @@ class NewChallanController extends Controller
             }else{
                 $challan_childQuery = DB::table('mbm_production.pr_challan_child_general as a')
                 ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
+                ->leftJoin('mr_buyer as mb','a.buyer_id','mb.b_id')
                 ->whereIn('a.pr_challan_master_id', $challan_master_ids)
-                ->select('a.*','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
+                ->select('a.*', 'mb.b_shortname as b_name', 'mb.b_address','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
                 if($input->challan_type == 2) {
                     if(!empty($input->order_id)) {
                         $challan_childQuery->where('o.order_id',  $input->order_id);
@@ -4206,16 +4213,35 @@ class NewChallanController extends Controller
                 ->when($po_no,function($q) use ($po_no){
                     $q->where('oc.po_no','like',"%{$po_no}%");
                 })
-                ->select('o.type as os_type','oc.os_order_id','oc.po_id','oc.po_no','oc.clr_qty as po_qty',
-                'o.os_order_code as order_code','o.style as stl_no','o.buyer_id','b.b_shortname as b_name','o.odd as po_ex_fty',
-                'o.id as order_id','oc.sewing_qty',DB::raw('null as stl_id'),'oc.clr_id',DB::raw("'16' as hr_unit_id"),
-                DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),'mmc.clr_code','mmc.clr_addt_name',
-                DB::raw('NULL as transfer_qty'),DB::raw('NULL as remarks'),DB::raw("CONCAT_WS('_',oc.os_order_id,oc.clr_id,oc.po_id) as grp_key"))
+                ->select(
+                    'o.type as os_type',
+                    'oc.os_order_id',
+                    'oc.po_id',
+                    'oc.po_no',
+                    'oc.clr_qty as po_qty',
+                    'o.os_order_code as order_code',
+                    'o.style as stl_no',
+                    'o.buyer_id',
+                    'b.b_shortname as b_name',
+                    'o.odd as po_ex_fty',
+                    'o.id as order_id',
+                    'oc.sewing_qty',                    
+                    'oc.clr_id',
+                    'mmc.clr_code',
+                    'mmc.clr_addt_name',
+                    DB::raw('null as stl_id'),
+                    DB::raw("'16' as hr_unit_id"),
+                    DB::raw("(CASE WHEN mmc.clr_addt_name IS NOT NULL THEN CONCAT(mmc.clr_name,' (',mmc.clr_addt_name,')') ELSE mmc.clr_name END) as clr_name"),                    
+                    DB::raw('NULL as transfer_qty'),
+                    DB::raw('NULL as remarks'),
+                    DB::raw("CONCAT_WS('_',oc.os_order_id,oc.clr_id,oc.po_id) as grp_key")
+                )
                 ->get();
 
                 $group_keys = $purchase_orders->pluck('grp_key')->unique()->filter()->toArray();
                 if($unit_id && $type != 'os')
                 {
+                    //gsl to ceil
                     $challanRcvData = DB::table('mbm_production.pr_challan_child_general as g')
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(
@@ -4233,6 +4259,7 @@ class NewChallanController extends Controller
                     ->get()
                     ->keyBy('grp_key');
 
+                    //ceil to gsl
                     $challanSendData = DB::table('mbm_production.pr_challan_child_general as g')
                     ->join('mbm_production.pr_challan_master as m','g.pr_challan_master_id','m.id')
                     ->select(

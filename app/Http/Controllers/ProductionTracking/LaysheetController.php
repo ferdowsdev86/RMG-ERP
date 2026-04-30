@@ -1,26 +1,27 @@
 <?php
 namespace App\Http\Controllers\ProductionTracking;
 
-use App\User;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Production\DailyProduction;
-use App\Models\StoreInventory\StInventory;
-use App\Models\StoreInventory\StIssueRoll;
-use App\Models\ProductionTracking\Laysheet;
+use App\Models\ProductionTracking\BundleCutMaster;
 use App\Models\ProductionTracking\BundlePart;
-use App\Models\ProductionTracking\LaysheetRoll;
 use App\Models\ProductionTracking\CutPlanMarker;
+use App\Models\ProductionTracking\CutPlanMarkerStatement;
+use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\CutPlanMaster;
 use App\Models\ProductionTracking\CutPlanPoSize;
-use App\Models\ProductionTracking\BundleCutMaster;
-use App\Models\ProductionTracking\CutPlanMarkerStatement;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
-use App\Models\ProductionTracking\CutPlanMarkerStatementSize;
 use App\Models\ProductionTracking\CutPlanSize;
+use App\Models\ProductionTracking\Laysheet;
+use App\Models\ProductionTracking\LaysheetRoll;
 use App\Models\ProductionTracking\Sewing\DailyProductionSize;
+use App\Models\ProductionTracking\TempLaysheetRolls;
+use App\Models\StoreInventory\StInventory;
+use App\Models\StoreInventory\StIssueRoll;
+use App\User;
 use Error;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class LaysheetController extends Controller
 {
@@ -28,7 +29,7 @@ class LaysheetController extends Controller
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
-        ini_set('max_execution_time', 1500);
+        ini_set('max_execution_time', 5000);
     }
 
     public function index()
@@ -62,6 +63,7 @@ class LaysheetController extends Controller
         $data['status'] = 'error';
         DB::beginTransaction();
         try {
+            
             $laysheet = Laysheet::where('id', $id)
                         ->lockForUpdate()
                         ->first();
@@ -77,6 +79,8 @@ class LaysheetController extends Controller
                 'date' => date('d-M-Y h:i:s A')
             ];
             $laysheet->history = $history;
+            $laysheet->laysheet_back_status = 1;
+
             if($laysheet->save())
             {
                 if($type != 1)
@@ -95,38 +99,17 @@ class LaysheetController extends Controller
                             'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
                         ]);
                     }
-                    // StIssueRoll::whereIn('roll_no',$uniqueRolls)->update(['laysheet_status' => 1]);
-                    // $laysheetRollPrevData = DB::table('mbm_production.laysheet_rolls as lr')
-                    // ->join('mbm_production.laysheet as l','lr.ls_id','l.id')
-                    // ->whereIn("l.status",[1,2,3])
-                    // ->where('lr.ls_id','<>',$id)
-                    // ->whereIn('lr.roll_no',$uniqueRolls)
-                    // ->selectRaw('lr.roll_no, lr.remaining_qty')
-                    // ->orderBy('lr.id','asc')
-                    // ->lockForUpdate()
-                    // ->get()
-                    // ->groupBy('roll_no')->map(function($q){
-                    //     return $q->last()->remaining_qty;
-                    // });
-                    // $rolls = $rolls->groupBy('roll_no')->map(function($q,$roll_no) use ($laysheetRollPrevData){
-                    //     return $laysheetRollPrevData[$roll_no] ?? $q->first()->qty;
-                    // });
-                 
-                    // $st_inv_roll = StInventory::whereIn('roll',$uniqueRolls)->selectRaw('id,roll,qty,remaining_qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
-                    // foreach ($st_inv_roll as $inv) {
-                    //     $remaining = $rolls[$inv->roll] ?? 0;
-                    //     // $remaining = $inv->qty - $used;
-                    //     $inv->update([
-                    //         'laysheet_status'        => 0,
-                    //         'laysheet_remaining_qty' => $remaining > 0 ?  $remaining : 0,
-                    //     ]);
-                    // }
-                    // StIssueRoll::whereIn('roll_no',$rolls)->update(['laysheet_status' => 0]);
                 }
                 $bundle_cut_size_shade = [];
                 $bundle_cut_size = [];
                 if($is_approved)
                 {
+                    if(DB::table('mbm_production.bundle_statement')->where("cpms_id",$laysheet->cpms_id)->count() > 0)
+                    {
+                        DB::rollBack();
+                        $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
+                        return response()->json($data);
+                    }
                     $bundle_cut_size = DB::table('mbm_production.bundle_cut_size as bcs')
                     ->join('mbm_production.bundle_cut_master as bcm','bcs.bcm_id','bcm.id')
                     ->where('bcm.st_marker_id',$laysheet->cpms_id)
@@ -137,6 +120,19 @@ class LaysheetController extends Controller
 
                     if(!$bundle_cut_size->isEmpty())
                     {
+                        $po_ids = $bundle_cut_size->pluck('po_id')->unique()->filter()->toArray();
+                        // if(DailyProduction::where([
+                        //             'prod_unit_id' => $laysheet->unit_id, 
+                        //             'mr_operation_type_id' => 2 ,
+                        //             'prod_date' => $laysheet->laysheet_date,
+                        //             'status' => 'In'])
+                        //             ->whereIn('po_id',$po_ids)
+                        //             ->count() > 0)
+                        //     {
+                        //         DB::rollBack();
+                        //         $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
+                        //         return response()->json($data);
+                        //     }
                         foreach ($bundle_cut_size as $key => $value) {
                             $production = DailyProduction::where([
                                 'po_id'=>$value->po_id,
@@ -149,7 +145,20 @@ class LaysheetController extends Controller
                             {
                                 if($production->prod_qty >= $value->cut_qty)
                                 {
+                                    $cutting_history = $production->cutting_history ? json_decode($production->cutting_history) : [];
+                                    $cutting_history[] = [
+                                        'laysheet_code' => 'LS-'.$id,
+                                        'po_id' => $value->po_id,
+                                        'cut_qty' => $value->cut_qty,
+                                        'prev_qty' => $production->prod_qty,
+                                        'new_qty' => max(0,$production->prod_qty -  $value->cut_qty),
+                                        'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
+                                        'status' => 'Deleted',
+                                        'author' => auth()->user()->name,
+                                        'datetime' => date('d-M-Y h:i:s A')
+                                    ];
                                     $production->prod_qty = max(0,$production->prod_qty -  $value->cut_qty);
+                                    $production->cutting_history = json_encode($cutting_history);
                                     $production->update();
                                 }
                             }
@@ -168,9 +177,25 @@ class LaysheetController extends Controller
                             ->groupBy('po_id')
                             ->flatMap(fn($group) => $group)
                             ->values();  
-                            foreach ($bundle_cut_size_shade as $key => $value) {
+                            $bundle_po = $bundle_cut_size_shade->groupBy('po_id')->map(function($p){
+                                return $p->sum('qty');
+                            })->toArray();
+                            $po_ids = array_keys($bundle_po);
+                            // if(DailyProduction::where([
+                            //         'prod_unit_id' => $laysheet->unit_id, 
+                            //         'mr_operation_type_id' => 2 ,
+                            //         'prod_date' => $laysheet->laysheet_date,
+                            //         'status' => 'In'])
+                            //         ->whereIn('po_id',$po_ids)
+                            //         ->count() > 0)
+                            // {
+                            //     DB::rollBack();
+                            //      $data['message'] = 'Sewing production হয়ে গেছে, তাই এই লেইশিট রোলব্যাক করা যাবে না';
+                            //      return response()->json($data);
+                            // }
+                            foreach ($bundle_po as $po_id => $qty) {
                                 $production = DailyProduction::where([
-                                    'po_id'=>$value['po_id'],
+                                    'po_id'=>$po_id,
                                     'prod_unit_id' => $laysheet->unit_id, 
                                     'mr_operation_type_id' => 1 ,
                                     'prod_date' => $laysheet->laysheet_date])
@@ -178,9 +203,22 @@ class LaysheetController extends Controller
                                     ->first();
                                 if($production)
                                 {
-                                    if($production->prod_qty >= $value['qty'])
+                                    if($production->prod_qty >= $qty)
                                     {
-                                        $production->prod_qty = max(0,$production->prod_qty -  $value['qty']);
+                                        $cutting_history = $production->cutting_history ? json_decode($production->cutting_history) : [];
+                                        $cutting_history[] = [
+                                            'laysheet_code' => 'LS-'.$id,
+                                            'po_id' => $po_id,
+                                            'cut_qty' => $qty,
+                                            'prev_qty' => $production->prod_qty,
+                                            'new_qty' => max(0,$production->prod_qty -  $qty),
+                                            'laysheet_date' => date('d-M-Y',strtotime($laysheet->laysheet_date)),
+                                            'status' => 'Deleted',
+                                            'author' => auth()->user()->name,
+                                            'datetime' => date('d-M-Y h:i:s A')
+                                        ];
+                                        $production->prod_qty = max(0,$production->prod_qty -  $qty);
+                                        $production->cutting_history = json_encode($cutting_history);
                                         $production->update();
                                     }
                                 }
@@ -198,9 +236,9 @@ class LaysheetController extends Controller
                         ->update(['cutting_status' => 1]);
                 }
                 $data['status'] = 'success';
-                $data['message'] = $type == 1 ? 'Back to pending stage successfully':'Back to draft stage successfully';
+                $data['message'] = $type == 1 ? 'সফলভাবে পেন্ডিং স্টেজে ফিরে গেছে':'সফলভাবে অনুমোদন স্টেজে ফিরে গেছে';
             }else{
-                $data['message'] = 'Failed to back';
+                $data['message'] = 'পূর্বাবস্থায় ফিরিয়ে নেওয়া সম্ভব হয়নি';
             }
             DB::commit();
         } catch (\Throwable $th) {
@@ -230,7 +268,8 @@ class LaysheetController extends Controller
         l.marker_length, l.lay_length_yds, l.lay_length_inch, l.lay_length, l.consumption,
         l.total_fabric_qty, l.total_lay, l.total_fabric_used_qty, l.total_fabric_remaining_qty,
         l.total_fabric_short_qty, l.pattern_group, l.sg_group, l.status, l.created_by,l.causer_id,c.name as creator,
-        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,l.parimeter,cpms.lock_status,l.shade_type,l.remarks,cpm.gsl_style")
+        cc.name as approver,l.parimeter,l.total_cut_qty,l.total_fabric_cutting_qty,cpms.st_total_plies,
+        l.parimeter,cpms.lock_status,l.shade_type,l.remarks,cpm.gsl_style,l.laysheet_back_status")
         ->when(auth()->user()->can('Laysheet Approve') && !auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q){
             $q->where('l.notified_ids','LIKE',"%".auth()->user()->id."%");
         })
@@ -516,6 +555,7 @@ class LaysheetController extends Controller
         $color_ids = $request->clr_id;
         $os_order_ids = array_filter($request->os_order_ids);
 
+        // dd($order_ids,$color_ids,$os_order_ids);
         $inventory_rolls = collect(DB::table('mbm_store_inventory.st_issue as s')
         ->leftJoin('mbm_store_inventory.st_issue_details as sid', 's.id', '=', 'sid.issue_id')
         ->leftJoin('mbm_store_inventory.st_issue_roll as sr','sid.id', '=', 'sr.issue_details_id')
@@ -534,7 +574,7 @@ class LaysheetController extends Controller
             null as remaining_qty,
             null as short_qty,
             null as remarks,
-            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code,
+            o.order_id,o.order_code,os.id as os_order_id,os.os_order_code,sid.clr_id,
             AVG(approved_consumption) as avg_consumption
         ")
         ->when(count($os_order_ids) > 0,function($q) use ($os_order_ids){
@@ -543,7 +583,7 @@ class LaysheetController extends Controller
         ->when(count($os_order_ids) == 0,function($q) use ($order_ids){
             $q->whereIn('s.ref_order_id', $order_ids);
         })
-        ->when(count($color_ids) > 0,fn($q) => $q->whereIn('sid.clr_id',$color_ids))
+        ->whereIn('sid.clr_id',$color_ids)
         ->whereRaw("COALESCE(si.laysheet_remaining_qty, si.qty) > 0")
         ->where("si.roll_stage",99)
         ->groupBy('si.roll')
@@ -551,16 +591,245 @@ class LaysheetController extends Controller
 
         $rollNo = $inventory_rolls->pluck('roll_no')->unique()->filter()->toArray();
 
-        $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
-            return $q->last()->remaining_qty;
-        })->toArray();
+        $tempRoll = DB::table('mbm_production.temp_laysheet_rolls as t')
+        ->join('users as u','t.created_by','u.id')
+        ->whereIn('roll_no',$rollNo)
+        ->pluck('u.name','t.roll_no')
+        ->toArray();
 
-        $inventory_rolls =  $inventory_rolls->map(function($q) use ($laysheetRoll){
-            $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
+        // $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+        //     return $q->last()->remaining_qty;
+        // })->toArray();
+
+        $inventory_rolls =  $inventory_rolls->map(function($q) use ($tempRoll){
+            // $q->qty = $laysheetRoll[$q->roll_no] ?? $q->qty;
+            $q->temp_stage = isset($tempRoll[$q->roll_no]) ? 'yes' : 'no';
+            $q->roll_using_by = isset($tempRoll[$q->roll_no]) ? $tempRoll[$q->roll_no] : null;
             return $q;
         });
 
         return response()->json($inventory_rolls);
+    }
+
+    public function laysheet_data_capture(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            if(collect($request->rolls)->where('used_qty','<=',0)->count() > 0)
+            {
+                $data['message'] = 'রোল ব্যবহৃত পরিমাণ শূন্য হতে পারবে না।';
+                return response()->json($data);
+            }
+            $cut_plan   = CutPlanMaster::find($request->cpm_id);
+            $unit_id    = $cut_plan->unit_id;
+            $start_time = date('H:i:s',strtotime($request->start_time));
+            $end_time   = date('H:i:s',strtotime($request->end_time));
+            $cutPlanMarker = CutPlanMarker::where('id', $request->cp_marker_id)->first();
+            
+            $cutPlanMarkerStatement = CutPlanMarkerStatement::where('id', $request->cpms_id)
+                ->lockForUpdate()
+                ->first();
+            
+            $laysheet = Laysheet::create(collect($request->all())->except([
+                "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
+                "marker_sizes","marker_total_plies","marker_total_cut_qty","cpms_id2"
+            ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
+            'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
+            'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'created_by'=>auth()->user()->id])->all());
+            if($laysheet)
+            {
+                $cutPlanMarkerStatement->update(['laysheet_status' => 1]);
+                $rolls    = [];
+                $datetime = date('Y-m-d H:i:s');
+                foreach ($request->rolls as $value) {
+                    $rolls[] = collect($value)->except(['total_lay', 'avg_consumption','roll_using_by','temp_stage'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all();
+                }
+                if(count($rolls) > 0)
+                {
+                    LaysheetRoll::insert($rolls);
+
+                    $rollNo = collect($rolls)->pluck('roll_no')->unique()->filter()->toArray();
+                    $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                        return $q->last()->remaining_qty;
+                    })->toArray();
+
+                    $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                    foreach ($st_inv_roll as $inv) {
+                        $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                        $inv->update([
+                            'laysheet_status'        => 1,
+                            'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                        ]);
+                    }
+                    StIssueRoll::whereIn('roll_no',$rollNo)->lockForUpdate()->update(['laysheet_status' => 1]);
+                    TempLaysheetRolls::whereIn('roll_no',$rollNo)->delete();
+                }
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'লেইশিটের ডাটা সফলভাবে সংরক্ষণ করা হয়েছে';
+                $data['id'] = $laysheet->id;
+                $data['roll_ids'] = LaysheetRoll::where('ls_id',$laysheet->id)->pluck('id','roll_no')->toArray();
+            }else{
+                $data['message'] = 'তথ্য সংরক্ষণ করা সম্ভব হয়নি';
+            }
+            DB::commit();
+        }catch(\Exception $e){
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function storeLaysheetRollData(int $id,Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $laysheet = Laysheet::findOrFail($id);
+            $laysheet->total_fabric_qty = $request->total_fabric_qty;
+            $laysheet->total_lay = $request->total_lay;
+            $laysheet->total_fabric_used_qty = $request->total_fabric_used_qty;
+            $laysheet->total_fabric_remaining_qty = $request->total_fabric_remaining_qty;
+            $datetime = date('Y-m-d H:i:s');
+            if($laysheet->save())
+            {
+                $layRoll = LaysheetRoll::create(collect($request->roll_info)->except(['total_lay', 'avg_consumption','roll_using_by','temp_stage'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
+                $rollNo = $request->roll_info['roll_no'];
+                $laysheetRoll = collect(LaysheetRoll::where('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                    return $q->last()->remaining_qty;
+                })->toArray();
+
+                $st_inv_roll = StInventory::where('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                foreach ($st_inv_roll as $inv) {
+                    $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                    $inv->update([
+                        'laysheet_status'        => 1,
+                        'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                    ]);
+                }
+                StIssueRoll::where('roll_no',$rollNo)->update(['laysheet_status' => 1]);
+                TempLaysheetRolls::where('roll_no',$rollNo)->delete();
+                $data['status'] = 'success';
+                $data['message'] = 'লেইশিটের ডাটা সফলভাবে সংরক্ষণ করা হয়েছে';
+                $data['id'] = $layRoll->id;
+            }else{
+                $data['message'] = 'তথ্য সংরক্ষণ করা সম্ভব হয়নি';
+            }
+           
+            DB::commit();
+        }catch(\Exception $e){
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function removeLaysheetRollData(int $id,Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $laysheet = Laysheet::findOrFail($id);
+            $laysheet->total_fabric_qty = $request->total_fabric_qty;
+            $laysheet->total_lay = $request->total_lay;
+            $laysheet->total_fabric_used_qty = $request->total_fabric_used_qty;
+            $laysheet->total_fabric_remaining_qty = $request->total_fabric_remaining_qty;
+            $datetime = date('Y-m-d H:i:s');
+            if($laysheet->save())
+            {
+                LaysheetRoll::findOrFail($request->roll_info['id'])->delete();
+                $rollNo = $request->roll_info['roll_no'];
+                $laysheetRoll = collect(LaysheetRoll::where('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                    return $q->last()->remaining_qty;
+                })->toArray();
+
+                $st_inv_roll = StInventory::where('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                foreach ($st_inv_roll as $inv) {
+                    $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                    $inv->update([
+                        'laysheet_status'        => 0,
+                        'laysheet_remaining_qty' => $remaining > 0 ? $remaining : null,
+                    ]);
+                }
+                StIssueRoll::where('roll_no',$rollNo)->update(['laysheet_status' => 0]);
+                TempLaysheetRolls::where('roll_no',$rollNo)->delete();
+                $data['status'] = 'success';
+                $data['message'] = 'লেইশিটের ডাটা সফলভাবে সংরক্ষণ করা হয়েছে';
+            }else{
+                $data['message'] = 'তথ্য সংরক্ষণ করা সম্ভব হয়নি';
+            }
+           
+            DB::commit();
+        }catch(\Exception $e){
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function tempRollList()
+    {
+        $unit_id = auth()->user()->employee->as_unit_id;
+        $rolls = DB::table('mbm_production.temp_laysheet_rolls as r')
+        ->join('users as u','r.created_by','u.id')
+        ->join('hr_as_basic_info as b','u.associate_id','b.associate_id')
+        ->selectRaw("r.id,r.roll_no,u.name as username,DATE_FORMAT(r.created_at, '%d-%b-%Y %h:%i %p') as datetime")
+        ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q) use ($unit_id){
+            $q->where('b.as_unit_id',$unit_id);
+        })
+        ->get();
+        return response()->json($rolls);
+    }
+
+    public function rollTempStage($roll_no,$type)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            $userId = auth()->user()->id;
+            if($type == 'add')
+            {
+                $result = TempLaysheetRolls::updateOrCreate(['roll_no' => $roll_no],['roll_no' => $roll_no,'created_by' => $userId]);
+            }else{
+                $result = TempLaysheetRolls::where('roll_no', $roll_no)->count() > 0 ? TempLaysheetRolls::where('roll_no', $roll_no)->delete() : true;
+            }
+            if($result)
+            {
+                $data['status'] = 'success';
+                $data['message'] = $type == 'add' ? 'Added' : 'Deleted';
+            }else{
+                $data['message'] = $type == 'add' ? 'Failed to add' : 'Failed to delete';
+            }
+            DB::commit();
+        }catch(\Exception $e){
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+
+    public function bulkRemoveRollFromTempStage(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try {
+            if(count($request->rolls) > 0)
+            {
+                $deleted = TempLaysheetRolls::whereIn('roll_no',$request->rolls)->delete();
+                if($deleted)
+                {
+                     $data['status'] = 'success';
+                     $data['message'] = 'Deleted';
+                }
+            }else{
+                $data['message'] = 'No rolls send to delete';
+            }
+            DB::commit();
+        }catch(\Exception $e){
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
     }
 
     public function store(Request $request)
@@ -574,7 +843,6 @@ class LaysheetController extends Controller
                 return response()->json($data);
             }
             $cut_plan   = CutPlanMaster::find($request->cpm_id);
-            $orders     = DB::table('mr_order_entry')->whereIn('order_id',collect($cut_plan->order_data)->pluck('order_id')->unique()->values()->all())->pluck('prod_unit')->toArray();
             $unit_id    = $cut_plan->unit_id;
             $start_time = date('H:i:s',strtotime($request->start_time));
             $end_time   = date('H:i:s',strtotime($request->end_time));
@@ -670,43 +938,113 @@ class LaysheetController extends Controller
             $markerTotalUsedPlies = CutPlanMarkerStatement::where('cp_marker_id',$request->cp_marker_id)->sum('st_total_plies');
             $cutPlanMarker->update(['used_plies'=>$markerTotalUsedPlies]);
 
-            $laysheet = Laysheet::create(collect($request->all())->except([
-                "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
-                "marker_sizes","marker_total_plies","marker_total_cut_qty"
-            ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
-            'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
-            'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'created_by'=>auth()->user()->id])->all());
+            if(isset($request->id) && !empty($request->id))
+            {
+                $laysheet = Laysheet::findOrFail($request->id);
+                $laysheet->update(collect($request->all())->except([
+                    "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
+                    "marker_sizes","marker_total_plies","marker_total_cut_qty","cpms_id2"
+                ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
+                'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
+                'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'created_by'=>auth()->user()->id])->all());
+            }else{
+                $laysheet = Laysheet::create(collect($request->all())->except([
+                    "table_no","marker_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
+                    "marker_sizes","marker_total_plies","marker_total_cut_qty","cpms_id2"
+                ])->merge(["unit_id"=>$unit_id,'start_time' => $start_time,
+                'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
+                'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'created_by'=>auth()->user()->id])->all());
+            }
+            
+
+
             if($laysheet)
             {
-                $rolls    = [];
-                $datetime = date('Y-m-d H:i:s');
-                foreach ($request->rolls as $value) {
-                    $rolls[] = collect($value)->except(['total_lay', 'avg_consumption'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all();
-                }
-                if(count($rolls) > 0)
-                {
-                    LaysheetRoll::insert($rolls);
+                // $rolls    = [];
+                // $datetime = date('Y-m-d H:i:s');
+                // foreach ($request->rolls as $value) {
+                //     $rolls[] = collect($value)->except(['total_lay', 'avg_consumption','roll_using_by','temp_stage'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all();
+                // }
+                // if(count($rolls) > 0)
+                // {
+                //     LaysheetRoll::insert($rolls);
 
-                    $rollNo = collect($rolls)->pluck('roll_no')->unique()->filter()->toArray();
-                    $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                //     $rollNo = collect($rolls)->pluck('roll_no')->unique()->filter()->toArray();
+                //     $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                //         return $q->last()->remaining_qty;
+                //     })->toArray();
+
+                //     $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                //     foreach ($st_inv_roll as $inv) {
+                //         $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                //         $inv->update([
+                //             'laysheet_status'        => 1,
+                //             'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                //         ]);
+                //     }
+                //     StIssueRoll::whereIn('roll_no',$rollNo)->update(['laysheet_status' => 1]);
+                // }
+                $laysheetRolls = LaysheetRoll::where('ls_id',$laysheet->id)->get();
+                $previousRolls = collect($laysheetRolls)->pluck('id')->unique()->toArray();
+                $newRolls = collect($request->rolls)->pluck('id')->unique()->toArray();
+                $removedRolls = array_diff($previousRolls,$newRolls);
+                $prevRolls = collect($laysheet->rolls)->pluck('roll_no')->unique()->toArray();
+                StIssueRoll::whereIn('roll_no',$prevRolls)->update(['laysheet_status' => 0]);
+                // dd($removedRolls,$request->rolls);
+                //Update remove rolls information
+                if(count($removedRolls) > 0)
+                {
+                    $removeRollNo = LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->distinct()->pluck('roll_no')->toArray();
+                    LaysheetRoll::whereIn('id',$removedRolls)->where('ls_id',$request->id)->delete();
+                    $laysheetRemoveRoll = collect(LaysheetRoll::whereIn('roll_no',$removeRollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
                         return $q->last()->remaining_qty;
                     })->toArray();
 
-                    $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                    $st_inv_roll = StInventory::whereIn('roll',$removeRollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
                     foreach ($st_inv_roll as $inv) {
-                        $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                        $remaining = $laysheetRemoveRoll[$inv->roll] ?? 0;
                         $inv->update([
-                            'laysheet_status'        => 1,
-                            'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                            'laysheet_status'        => isset($laysheetRemoveRoll[$inv->roll]) ? 1 : 0,
+                            'laysheet_remaining_qty' => isset($laysheetRemoveRoll[$inv->roll] ) ? $laysheetRemoveRoll[$inv->roll] : null,
                         ]);
                     }
-                    StIssueRoll::whereIn('roll_no',$rollNo)->update(['laysheet_status' => 1]);
+                    StIssueRoll::whereIn('roll_no',$removeRollNo)->update(['laysheet_status' => 0]);
                 }
+                // dd($request->rolls);
+                $datetime = date('Y-m-d H:i:s');
+                foreach ($request->rolls as $value) {
+                    // dd($value);
+                    if(isset($value['id']) && !empty($value['id']))
+                    {
+                        LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at', 'avg_consumption','roll_using_by','temp_stage'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
+                    }else{
+                        LaysheetRoll::create(collect($value)->except(['total_lay', 'avg_consumption','roll_using_by','temp_stage'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
+                    }
+                    
+                }
+
+                //All Current Roll Information Update
+                $rollNo = collect($request->rolls)->pluck('roll_no')->unique()->filter()->toArray();
+                $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                    return $q->last()->remaining_qty;
+                })->toArray();
+
+                $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                foreach ($st_inv_roll as $inv) {
+                    $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                    $inv->update([
+                        'laysheet_status'        => 1,
+                        'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                    ]);
+                }
+                StIssueRoll::whereIn('roll_no',$rollNo)->lockForUpdate()->update(['laysheet_status' => 1]);
+                TempLaysheetRolls::whereIn('roll_no',$rollNo)->delete();
+                // dd('ok');
                 DB::commit();
                 $data['status'] = 'success';
-                $data['message'] = 'Laysheet data saved successfully';
+                $data['message'] = 'লেইশিটের ডাটা সফলভাবে সংরক্ষণ করা হয়েছে';
             }else{
-                $data['message'] = 'Failed to save data';
+                $data['message'] = 'তথ্য সংরক্ষণ করা সম্ভব হয়নি';
             }
 
         } catch (\Throwable $th) {
@@ -790,6 +1128,113 @@ class LaysheetController extends Controller
         return response()->json($data);
     }
 
+    public function laysheetRollData(int $id)
+    {
+        $data['status'] = 'error';
+        try{
+            $laysheetRolls = LaysheetRoll::where('ls_id',$id)->get();
+            $rollNo = collect($laysheetRolls)->pluck('roll_no')->unique()->filter()->toArray();
+            $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->selectRaw("id,CONCAT_WS('-','LS',ls_id) as ls_id,ls_id as laysheet_id,roll_no,qty,lay,used_qty,
+            remaining_qty,short_qty,'0' as last_status,'0' as first_status")->orderBy('id','asc')->get())->groupBy('roll_no');
+            $roll_data = [];
+            foreach ($laysheetRoll as $rollNo => &$rows) {
+                $rows = $rows->values();
+                $hasMismatch = false;
+                for ($i = 0; $i < $rows->count() - 1; $i++) {
+                    $currentRemaining = round((float) $rows[$i]->remaining_qty, 2);
+                    $nextQty         = round((float) $rows[$i + 1]->qty, 2);
+                    if ($currentRemaining != $nextQty) {
+                        $rows[$i]->last_status = 1;
+                        $rows[$i+1]->first_status = 1;
+                        $hasMismatch = true;
+                        break;
+                    }
+                }
+                if ($hasMismatch) {
+                    $roll_data[$rollNo] = $rows->toArray();
+                }
+            }
+            $data['status'] = 'success';
+            $data['rolls'] = $roll_data;
+        }catch(\Exception $e)
+        {
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
+    public function laysheetRollMismatchDataUpdate(Request $request)
+    {
+        $data['status'] = 'error';
+        DB::beginTransaction();
+        try{
+            $roll_data = collect($request->roll_data)->flatten(1);
+            if(collect($roll_data)->where('used_qty','<=',0)->count() > 0)
+            {
+                $data['message'] = 'রোল ব্যবহৃত পরিমাণ শূন্য হতে পারবে না।';
+                return response()->json($data);
+            }
+            $counter = 0;
+            foreach($roll_data as $roll)
+            {
+                $laysheetRoll = LaysheetRoll::where('id',$roll['id'])
+                ->lockForUpdate()
+                ->update(collect($roll)->only(['qty','used_qty','remaining_qty','short_qty'])->toArray());
+                if(!$laysheetRoll)
+                {
+                    DB::rollBack();
+                    $data['message'] = 'তথ্য সংরক্ষণ করা সম্ভব হয়নি';
+                    return response()->json($data);
+                }
+                $counter++;
+            }
+            if($counter == count($roll_data))
+            {
+                $rollNo = collect($roll_data)->pluck('roll_no')->unique()->filter()->toArray();
+                $laysheetRoll = collect(LaysheetRoll::whereIn('roll_no',$rollNo)->orderBy('id','asc')->get())->groupBy('roll_no')->map(function($q){
+                    return $q->last()->remaining_qty;
+                })->toArray();
+
+                $st_inv_roll = StInventory::whereIn('roll',$rollNo)->selectRaw('id,roll,qty,laysheet_status,laysheet_remaining_qty')->lockForUpdate()->get();
+                foreach ($st_inv_roll as $inv) {
+                    $remaining = $laysheetRoll[$inv->roll] ?? 0;
+                    $inv->update([
+                        'laysheet_status'        => 1,
+                        'laysheet_remaining_qty' => $remaining > 0 ? $remaining : 0,
+                    ]);
+                }
+                StIssueRoll::whereIn('roll_no',$rollNo)->lockForUpdate()->update(['laysheet_status' => 1]);
+                $laysheet_ids = $rollNo = collect($roll_data)->pluck('laysheet_id')->unique()->filter()->toArray();
+                $laysheet_data = DB::table('mbm_production.laysheet_rolls')
+                ->selectRaw("ls_id,ROUND(SUM(used_qty),2) as total_fabric_used_qty,ROUND(SUM(remaining_qty),2) total_fabric_remaining_qty,ROUND(SUM(short_qty),2) total_fabric_short_qty")
+                ->whereIn('ls_id',$laysheet_ids)
+                ->groupBy('ls_id')
+                ->get();
+                foreach($laysheet_data as $lay)
+                {
+                    $laysheet = Laysheet::where('id',$lay->ls_id)->lockForUpdate()->first();
+                    $laysheet->update([
+                        'total_fabric_used_qty' => $lay->total_fabric_used_qty,
+                        'total_fabric_remaining_qty' => $lay->total_fabric_remaining_qty,
+                        'total_fabric_short_qty' => $lay->total_fabric_short_qty,
+                        'updated_by' => auth()->user()->id
+                    ]);
+                    CutPlanMarkerStatement::where('id', $request->cpms_id)->lockForUpdate()->update([
+                        'st_net_yds' => $lay->total_fabric_used_qty,
+                        'st_net_yds_extra' => ceil($lay->total_fabric_used_qty + ($lay->total_fabric_used_qty * 0.02)),
+                    ]);
+                }
+                DB::commit();
+                $data['status'] = 'success';
+                $data['message'] = 'ডাটা সফলভাবে সংরক্ষণ করা হয়েছে';
+            }
+            
+        }catch(\Exception $e)
+        {
+            DB::rollBack();
+            $data['message'] = $e->getMessage();
+        }
+        return response()->json($data);
+    }
     public function changeStatus(int $id,int $status)
     {
         $data['status'] = 'error';
@@ -1188,7 +1633,7 @@ class LaysheetController extends Controller
 
             $laysheet->update(collect($request->all())->except([
                 "table_no","marker_no","cut_no","cp_table_id","cp_table_width", "st_ls", "po_no","start_time","end_time","rolls",
-                "marker_sizes","marker_total_plies","marker_total_cut_qty","st_total_plies"
+                "marker_sizes","marker_total_plies","marker_total_cut_qty","st_total_plies","cpms_id2"
             ])->merge([
             'end_time'=> $end_time,'total_cut_qty' => $cutPlanMarker->total_cut_qty,
             'total_fabric_cutting_qty' => $cutPlanMarkerStatement->st_total_item_qty,'updated_by'=>auth()->user()->id])->all());
@@ -1221,9 +1666,9 @@ class LaysheetController extends Controller
                     // dd($value);
                     if(isset($value['id']) && !empty($value['id']))
                     {
-                        LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at', 'avg_consumption'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
+                        LaysheetRoll::findOrFail($value['id'])->update(collect($value)->except(['id','ls_id','total_lay','created_at','updated_at', 'avg_consumption','roll_using_by','temp_stage'])->merge(['created_at' => $datetime,'updated_at' => $datetime])->all());
                     }else{
-                        LaysheetRoll::create(collect($value)->except(['total_lay', 'avg_consumption'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
+                        LaysheetRoll::create(collect($value)->except(['total_lay', 'avg_consumption','roll_using_by','temp_stage'])->merge(['ls_id' => $laysheet->id,'created_at' => $datetime,'updated_at' => $datetime])->all());
                     }
                     
                 }
@@ -1243,7 +1688,7 @@ class LaysheetController extends Controller
                     ]);
                 }
                 StIssueRoll::whereIn('roll_no',$rollNo)->update(['laysheet_status' => 1]);
-               
+               TempLaysheetRolls::whereIn('roll_no',$rollNo)->delete();
                 DB::commit();
                 $data['status'] = 'success';
                 $data['message'] = 'Laysheet data updated successfully';

@@ -371,16 +371,10 @@
                       </tr>
                     </tfoot>
                   </table>
+                  
                   <template v-if="attrs.action === 'input'">
-                    <template v-if="parseInt(masterData.status) === 0">
+                    <template v-if="parseInt(employee_budget_data.length) > 0 && [0, 3].includes(parseInt(employee_budget_data[0]['status']))">
                       <button
-                        v-if="
-                          view_mode == 0 ||
-                          (view_mode !== 0 &&
-                            employee_budget_data &&
-                            employee_budget_data[0] &&
-                            employee_budget_data[0].status == 0)
-                        "
                         class="btn btn-warning float-right"
                         :disabled="dataSubmitLoader"
                         @click="dataSubmit"
@@ -395,7 +389,7 @@
                         </span>
                       </button>
                     </template>
-                    <template v-if="parseInt(masterData.status) === 4">
+                    <template v-if="parseInt(employee_budget_data.length) > 0 && parseInt(employee_budget_data[0]['status']) === 4">
                       <h4 class="text-red text-right">Already HOD Approved</h4>
                     </template>
                   </template>

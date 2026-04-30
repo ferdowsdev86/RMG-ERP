@@ -209,7 +209,7 @@
                     </td>
                     <td>
                         @if (isset($booking->crl_id) && $booking->crl_id != '')
-                            @if ($color[$booking->crl_id]->clr_addt_name != '')
+                            @if (!empty($color[$booking->crl_id]) && $color[$booking->crl_id]->clr_addt_name != '')
                                 @if ($buyer_id == 68)
                                     {{$color[$booking->crl_id]->clr_addt_name??''}}
                                 @endif

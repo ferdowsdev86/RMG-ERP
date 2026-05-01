@@ -659,12 +659,24 @@ class BillingMasterController extends BaseController
     {
         // dd($request->all());
         $data['status'] = 'error';
-        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)->where('bill_no', $request->bill_no);
-        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)->where('invoice_no', $request->bill_no)->where('supplier_type', 'like', '%Supplier%');        
-        if($bm_cq->exists() || $br_cq->exists()){  
-            $br_info = $br_cq->first();
-            $sup_info = $br_info ? MrSupplier::where('sup_id', $br_info->supplier_id)->first() : '';
-            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+        $po_info = PurchaseOrder::where('id', $request->po_id)->where('reference_no', 'like', 'IJO%');
+        $local_supplier_id = "";
+        if($po_info->exists()){
+            $local_supplier_id = $request->local_supplier_id;
+        }
+
+        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)
+        ->when($local_supplier_id, function($q) use($local_supplier_id){
+            $q->where('local_supplier_id', $local_supplier_id);
+        })
+        ->where('bill_no', $request->bill_no);
+        
+        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)
+        ->where('invoice_no', $request->bill_no)
+        ->where('supplier_type', 'like', '%Supplier%');
+
+        if($bm_cq->exists() || $br_cq->exists()){
+            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for this Supplier';
             return response()->json($data);
         }
         
@@ -828,13 +840,25 @@ class BillingMasterController extends BaseController
     public function update(Request $request)
     {
         $data['status'] = 'error';
-        
-        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)->where('bill_no', $request->bill_no)->where('id', '<>', $request->id);
-        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)->where('invoice_no', $request->bill_no)->where('supplier_type', 'like', '%Supplier%');        
-        if($bm_cq->exists() || $br_cq->exists()){  
-            $br_info = $br_cq->first();
-            $sup_info = $br_info ? MrSupplier::where('sup_id', $br_info->supplier_id)->first() : '';
-            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+
+        $po_info = PurchaseOrder::where('id', $request->po_id)->where('reference_no', 'like', 'IJO%');
+        $local_supplier_id = "";
+        if($po_info->exists()){
+            $local_supplier_id = $request->local_supplier_id;
+        }
+
+        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)
+        ->when($local_supplier_id, function($q) use($local_supplier_id){
+            $q->where('local_supplier_id', $local_supplier_id);
+        })
+        ->where('id', '<>', $request->id)
+        ->where('bill_no', $request->bill_no);
+        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)
+        ->where('invoice_no', $request->bill_no)
+        ->where('supplier_type', 'like', '%Supplier%');
+
+        if($bm_cq->exists() || $br_cq->exists()){
+            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for this Supplier';
             return response()->json($data);
         }
 

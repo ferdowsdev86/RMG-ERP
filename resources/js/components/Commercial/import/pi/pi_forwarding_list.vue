@@ -137,6 +137,11 @@
                                                                 style="background: #0097A7 !important;">REGULAR
                                                                 PI</span>
                                                             <span
+                                                                v-else-if="row.tt_foc_type === null && parseInt(row.pi_type) === 0"
+                                                                class="badge badge-primary w-100"
+                                                                style="background: #0097A7 !important;">REGULAR
+                                                                PI</span>
+                                                            <span
                                                                 v-else-if="parseInt(row.tt_foc_type) === 0 && parseInt(row.pi_type) === 1"
                                                                 class="badge badge-primary w-100"
                                                                 style="background: #0097A7 !important;">DIRECT PI</span>
@@ -176,10 +181,10 @@
                                                     </template>
                                                     <template v-else-if="column.key === 'tt_approval_status'">
                                                         <span
-                                                            v-if="parseInt(row.tt_approval_status) === 1 && parseInt(row.tt_foc_type) !== 0"
+                                                            v-if="parseInt(row.tt_approval_status) === 1 && parseInt(row.tt_foc_type) > 0"
                                                             class="badge badge-success">Approved</span>
                                                         <span
-                                                            v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) !== 0"
+                                                            v-else-if="parseInt(row.tt_approval_status) === 0 && parseInt(row.tt_foc_type) > 0"
                                                             class="badge badge-danger">Pending</span>
                                                         <span v-else>-</span>
                                                     </template>

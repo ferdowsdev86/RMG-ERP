@@ -548,17 +548,21 @@
                 let sellBuyerCommission = 0;
                 if (sellingFob > 0 && buyerPercent > 0) {
                   sellBuyerCommission = Math.round(sellingFob * (buyerPercent / 100));
-                  sellingFob -= sellBuyerCommission;
+                  // sellingFob -= sellBuyerCommission;
                 }
 
                 // Agent commission
                 let sellAgentCommission = 0;
                 if (sellingFob > 0 && agentPercent > 0) {
                   sellAgentCommission = Math.round(sellingFob * (agentPercent / 100));
-                  sellingFob -= sellAgentCommission;
+                  // sellingFob -= sellAgentCommission;
                 }
 
                 // Post CM
+                // console.log(fabricCost)
+                // console.log(trimsCost)
+                // console.log(spCosting)
+                // console.log(extraCosting)
                 this.post_cm = (sellingFob - materialFob).toFixed(4);
 
                 // Build pi_summary

@@ -292,37 +292,46 @@ class BudgetController extends Controller
         DB::beginTransaction();        
         $hod_approve = auth()->user()->can(["Budget HOD Approve"]);
         $finance_approve = auth()->user()->can(['Budget Approve']);
-        $status = $finance_approve ? 1 : ($hod_approve ? 4 : 0);
+        $is_admin = auth()->user()->hasRole('Super Admin');
+        $status = $finance_approve && !$is_admin ? 1 : ($hod_approve ? 4 : 0);
 
         $budgetData = $req->all();
-        $budgetData = $finance_approve ? $budgetData : collect($req->all())->flatten(1);
+        $budgetData = $finance_approve && !$is_admin ? $budgetData : collect($req->all())->flatten(1);
         $cbtId = collect($budgetData)->pluck('cbt_id')->first();
         $cbtcIds = collect($budgetData)->pluck('cbtc_id')->unique()->values()->toArray();
-        // dd($budgetData);
+        // dd($status);
         try {
             // update employee budget
             foreach ($budgetData as $key => $ftc) {
-                $app_data = [];
-                if($finance_approve){
-                    $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? $ftc['approved_amount'];
-                    $app_data['approved_amount'] = $ftc['approved_amount'] ?? $ftc['hod_approved_amount'];
-                    $app_data['budget_approved_by'] = auth()->id();
-                    $app_data['budget_approved_at'] = now();
-                    $app_data['status'] = $status;
-                } else if($hod_approve){
-                    $app_data['hod_approved_at'] = now();
-                    $app_data['hod_approved_by'] = auth()->id();
-                    $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? 0;
-                    $app_data['status'] = $status;
-                }
-                
-                $dt = DB::table('pms.cash_budget_employee')
-                    ->where('id', $ftc['cbe_id'])
-                    ->update($app_data);
-                if (!$dt) {
-                    DB::rollBack();
-                    $data['message'] = "Something wrong, please reload this page and try again";
-                    return response()->json($data);
+                if(isset($ftc['cbe_id'])){
+                    $app_data = [];
+                    if($finance_approve && !$is_admin){
+                        // dd($status, $ftc);
+                        $approved_amount = 0;
+                        if(isset($ftc['approved_amount'])){
+                            $approved_amount = $ftc['approved_amount'];
+                        }
+                        $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? $approved_amount;
+                        $app_data['approved_amount'] = $approved_amount ?? $ftc['hod_approved_amount'];
+                        $app_data['budget_approved_by'] = auth()->id();
+                        $app_data['budget_approved_at'] = date('Y-d-d H:i:s');
+                        $app_data['status'] = $status;
+                    } else if($hod_approve){
+                        $app_data['hod_approved_at'] = date('Y-d-d H:i:s');
+                        $app_data['hod_approved_by'] = auth()->id();
+                        $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? 0;
+                        $app_data['status'] = $status;
+                    }
+                    // dd($ftc['cbe_id']);
+                    $dt = DB::table('pms.cash_budget_employee')
+                        ->where('id', $ftc['cbe_id'])
+                        ->update($app_data);
+                    
+                    if (!$dt) {
+                        DB::rollBack();
+                        $data['message'] = "Something wrong, please reload this page and try again.";
+                        return response()->json($data);
+                    }
                 }
             }
 
@@ -332,7 +341,7 @@ class BudgetController extends Controller
 
             if (!$child) {
                 DB::rollBack();
-                $data['message'] = "Something wrong, please reload this page and try again";
+                $data['message'] = "Something wrong, please reload this page and try again..";
                 return response()->json($data);
             }
 
@@ -342,7 +351,7 @@ class BudgetController extends Controller
             
             if (!$master) {
                 DB::rollBack();
-                $data['message'] = "Something wrong, please reload this page and try again";
+                $data['message'] = "Something wrong, please reload this page and try again...";
                 return response()->json($data);
             }
 

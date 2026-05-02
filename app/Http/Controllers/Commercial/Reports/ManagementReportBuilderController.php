@@ -5840,6 +5840,10 @@ class ManagementReportBuilderController extends Controller
                 $new_count = $new_val = 0;
                 foreach($po_stage_added as $key => &$curr)
                 {
+                    //  if($curr->po_id == 62910)
+                    //     {
+                    //         dd($curr,$all_log_po_stage_data->where('po_id',62910),$log_po_stage_data->where('po_id',62910));
+                    //     }
                     if(in_array($key,$same_month_order_to_po_keys))
                     {
                        continue; 
@@ -5848,6 +5852,7 @@ class ManagementReportBuilderController extends Controller
                     $new_val += $curr->value;
                     if($all_log_po_stage_data->has($key))
                     {
+                       
                         $prev       = $all_log_po_stage_data[$key];
                         $month_key        =  $prev->reporting_month;
                         $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
@@ -5972,55 +5977,129 @@ class ManagementReportBuilderController extends Controller
                             // $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
                         }
                     }else{
-
-                        if($curr->export_id && ($curr->expected_month == $month_year))
+                        if($all_log_po_stage_data->where('po_id',$curr->po_id)->count() > 0)
                         {
-                            $same_month_order_to_po_keys[] = $curr->po_invoice;
-                            continue;
-                           
-                        }
-
-                        $total_increase +=  $curr->value;
-                        $total_qty += $curr->qty;
-                        $total_val += $curr->value;
-                        $month_key        =  $curr->reporting_month;
-                        $monthYear        =  date('M-Y',strtotime($curr->reporting_month));
-
-                        if (!isset($month_wise_value_increase[$month_key])) {
-                            $month_wise_value_increase[$month_key] = [
-                                'month' => $monthYear,
-                                'total_qty' => 0,
-                                'total_value' => 0,
-                                'new' => [
-                                    'total_qty' => 0,
-                                    'total_value' => 0
-                                ],
-                                'increase' => [
-                                    'total_qty' => 0,
-                                    'total_value' => 0
-                                ],
-                                'data'=> [
-                                    'new' => [],
-                                    'increase' => [],
-                                ]
-                            ];
-                        }
-                         if($curr->export_id)
-                        {
-                            $curr->created_at = $curr->created_at ?? null;
-                        }else{
-                            if(isset($po_activity_log[$curr->po_id]['data']))
+                            $prev = $all_log_po_stage_data->where('po_id',$curr->po_id)->first();
+                            if($curr->expected_month == $prev->expected_month)
                             {
-                                $curr->user = $po_activity_log[$curr->po_id]['data']->name ?? null;
-                                $curr->created_at = $po_activity_log[$curr->po_id]['data']->created_at ?? null;
+                                $same_month_order_to_po_keys[] = $curr->po_id;
+                                continue;
+                            }else{
+                                $month_key        =  $prev->reporting_month;
+                                $monthYear        =  date('M-Y',strtotime($prev->reporting_month));
+                                $qty              = $curr->qty - $prev->qty;
+                                $value            = $curr->value - $prev->value;
+                                $curr->prev_price   = $prev->price;
+                                $curr->curr_price   = $curr->price;
+                                $curr->diff_price   = $curr->price-$prev->price;
+                                $curr->prev_qty   = $prev->qty;
+                                $curr->prev_value = $prev->value;
+                                $curr->curr_qty   = $curr->qty;
+                                $curr->curr_value = $curr->value;
+                                $curr->diff_qty   = $qty;
+                                $curr->diff_value = $value;
+                                $curr->actual_expected_dt = $prev->expected_dt;
+                                $curr->expected_month = $prev->reporting_month;
+                                $curr->prev_invoice_no = $prev->invoice_no;
+                                $curr->prev_stage = $prev->stage;
+                                $curr->stage = $curr->stage;
+                                $curr->prev_po_ex_fty = $prev->po_ex_fty;
+                                $curr->prev_invoice_ex_factory_date = $prev->invoice_ex_factory_date;
+                                $curr->prev_bl_date = $prev->bl_date;
+                                $curr->prev_rdt = $prev->rdt;
+                                $curr->prev_buyer_ageing = $prev->buyer_ageing;
+                                $curr->modification = 'no';
+                                $curr->prev_carry_forwarded = isset($prev->carry_forwarded) ? $prev->carry_forwarded : 'no';
+                                $curr->prev_carry_forwarded_actual_expected_dt = isset($prev->carry_forwarded) && $prev->carry_forwarded == 'yes' ? $prev->actual_expected_dt : null;
+                                $curr->prev_shipment_failed = isset($prev->shipment_failed) ? $prev->shipment_failed : 'no';
+                                if(isset($po_activity_log[$curr->po_id]['data']))
+                                {
+                                    $curr->user = $po_activity_log[$curr->po_id]['data']->name ?? null;
+                                    $curr->created_at = $po_activity_log[$curr->po_id]['data']->created_at ?? null;
+                                }
+                                if($month_key > $curr->reporting_month)
+                                {
+                                    // dd($curr,$prev);
+                                    $total_increase +=  $curr->value;
+                                    $total_qty += $curr->qty;
+                                    $total_val += $curr->value;
+                                    if(isset($receive_from_upcoming_month[$month_key])){
+                                        $receive_from_upcoming_month[$month_key]['data'][] = $curr;
+                                        $receive_from_upcoming_month[$month_key]['total_qty'] += $curr->qty;
+                                        $receive_from_upcoming_month[$month_key]['total_value'] += $curr->value;
+                                    }else{
+                                        $receive_from_upcoming_month[$month_key]['data'][] = $curr;
+                                        $receive_from_upcoming_month[$month_key]['total_qty'] = $curr->qty;
+                                        $receive_from_upcoming_month[$month_key]['total_value'] = $curr->value;
+                                        $receive_from_upcoming_month[$month_key]['month'] = $monthYear;
+                                    }
+                                }else{
+                                    $total_increase +=  $curr->value;
+                                    $total_qty += $curr->qty;
+                                    $total_val += $curr->value;
+                                    if(isset($receive_from_previous_month[$month_key])){
+                                        $receive_from_previous_month[$month_key]['data'][] = $curr;
+                                        $receive_from_previous_month[$month_key]['total_qty'] += $curr->qty;
+                                        $receive_from_previous_month[$month_key]['total_value'] += $curr->value;
+                                    }else{
+                                        $receive_from_previous_month[$month_key]['data'][] = $curr;
+                                        $receive_from_previous_month[$month_key]['total_qty'] = $curr->qty;
+                                        $receive_from_previous_month[$month_key]['total_value'] = $curr->value;
+                                        $receive_from_previous_month[$month_key]['month'] = $monthYear;
+                                    }
+                                }
                             }
+                        }else{
+                            if($curr->export_id && ($curr->expected_month == $month_year))
+                            {
+                                $same_month_order_to_po_keys[] = $curr->po_invoice;
+                                continue;
                             
+                            }
+
+                            $total_increase +=  $curr->value;
+                            $total_qty += $curr->qty;
+                            $total_val += $curr->value;
+                            $month_key        =  $curr->reporting_month;
+                            $monthYear        =  date('M-Y',strtotime($curr->reporting_month));
+
+                            if (!isset($month_wise_value_increase[$month_key])) {
+                                $month_wise_value_increase[$month_key] = [
+                                    'month' => $monthYear,
+                                    'total_qty' => 0,
+                                    'total_value' => 0,
+                                    'new' => [
+                                        'total_qty' => 0,
+                                        'total_value' => 0
+                                    ],
+                                    'increase' => [
+                                        'total_qty' => 0,
+                                        'total_value' => 0
+                                    ],
+                                    'data'=> [
+                                        'new' => [],
+                                        'increase' => [],
+                                    ]
+                                ];
+                            }
+                            if($curr->export_id)
+                            {
+                                $curr->created_at = $curr->created_at ?? null;
+                            }else{
+                                if(isset($po_activity_log[$curr->po_id]['data']))
+                                {
+                                    $curr->user = $po_activity_log[$curr->po_id]['data']->name ?? null;
+                                    $curr->created_at = $po_activity_log[$curr->po_id]['data']->created_at ?? null;
+                                }
+                                
+                            }
+                            $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
+                            $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
+                            $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
+                            $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
+                            $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
                         }
-                        $month_wise_value_increase[$month_key]['data']['new'][] = $curr;
-                        $month_wise_value_increase[$month_key]['new']['total_qty'] += $curr->qty;
-                        $month_wise_value_increase[$month_key]['new']['total_value'] += $curr->value;
-                        $month_wise_value_increase[$month_key]['total_qty'] += $curr->qty;
-                        $month_wise_value_increase[$month_key]['total_value'] += $curr->value;
+                        
                     }
                 }
 

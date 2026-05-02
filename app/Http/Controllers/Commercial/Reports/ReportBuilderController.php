@@ -4127,7 +4127,7 @@ class ReportBuilderController extends Controller
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
             DB::raw("IFNULL((a.inv_qty - d.po_qty),0) as excess_short"),
             DB::raw("REPLACE(FORMAT(d.po_qty * a.unit_price,2),',','') as excess_short_value"),
-            'c.cnt_name as destination','d.selling_fob as actual_fob','a.unit_price as discount_fob',
+            'c.cnt_name as destination','a.unit_price as actual_fob','a.unit_price as discount_fob',
             'unit.hr_unit_short_name as production_unit',
             // 'factory_unit.hr_unit_short_name as factory_unit',
             DB::raw("(CASE WHEN d.po_type= 'regular' THEN clr.clr_name ELSE d.remarks END) as pc9"),
@@ -4243,6 +4243,11 @@ class ReportBuilderController extends Controller
             }else{
                 $q->after_discount_ship_value = $q->ship_value;
             }
+
+            if($q->after_discount_ship_value > 0)
+                {
+                    $q->discount_fob = round($q->after_discount_ship_value/$q->ship_qty,2);
+                }
 
             if($q->hs_code_id)
             {

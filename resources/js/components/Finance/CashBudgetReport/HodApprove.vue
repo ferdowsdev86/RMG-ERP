@@ -533,10 +533,11 @@ export default {
         .then((res) => {
           $.notify(res.data.message, res.data.status);
           if (res.data.status == "success") {
-            this.deptDataSubmitLoader = false;
             this.dept_budget_modal = false;
             this.getData();
           }
+
+          this.deptDataSubmitLoader = false;
         })
         .catch((err) => {
           console.log(err);

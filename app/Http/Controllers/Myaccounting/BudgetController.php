@@ -292,37 +292,46 @@ class BudgetController extends Controller
         DB::beginTransaction();        
         $hod_approve = auth()->user()->can(["Budget HOD Approve"]);
         $finance_approve = auth()->user()->can(['Budget Approve']);
-        $status = $finance_approve ? 1 : ($hod_approve ? 4 : 0);
+        $is_admin = auth()->user()->hasRole('Super Admin');
+        $status = $finance_approve && !$is_admin ? 1 : ($hod_approve ? 4 : 0);
 
         $budgetData = $req->all();
-        $budgetData = $finance_approve ? $budgetData : collect($req->all())->flatten(1);
+        $budgetData = $finance_approve && !$is_admin ? $budgetData : collect($req->all())->flatten(1);
         $cbtId = collect($budgetData)->pluck('cbt_id')->first();
         $cbtcIds = collect($budgetData)->pluck('cbtc_id')->unique()->values()->toArray();
-        // dd($budgetData);
+        // dd($status);
         try {
             // update employee budget
             foreach ($budgetData as $key => $ftc) {
-                $app_data = [];
-                if($finance_approve){
-                    $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? $ftc['approved_amount'];
-                    $app_data['approved_amount'] = $ftc['approved_amount'] ?? $ftc['hod_approved_amount'];
-                    $app_data['budget_approved_by'] = auth()->id();
-                    $app_data['budget_approved_at'] = now();
-                    $app_data['status'] = $status;
-                } else if($hod_approve){
-                    $app_data['hod_approved_at'] = now();
-                    $app_data['hod_approved_by'] = auth()->id();
-                    $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? 0;
-                    $app_data['status'] = $status;
-                }
-                
-                $dt = DB::table('pms.cash_budget_employee')
-                    ->where('id', $ftc['cbe_id'])
-                    ->update($app_data);
-                if (!$dt) {
-                    DB::rollBack();
-                    $data['message'] = "Something wrong, please reload this page and try again";
-                    return response()->json($data);
+                if(isset($ftc['cbe_id'])){
+                    $app_data = [];
+                    if($finance_approve && !$is_admin){
+                        // dd($status, $ftc);
+                        $approved_amount = 0;
+                        if(isset($ftc['approved_amount'])){
+                            $approved_amount = $ftc['approved_amount'];
+                        }
+                        $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? $approved_amount;
+                        $app_data['approved_amount'] = $approved_amount ?? $ftc['hod_approved_amount'];
+                        $app_data['budget_approved_by'] = auth()->id();
+                        $app_data['budget_approved_at'] = date('Y-d-d H:i:s');
+                        $app_data['status'] = $status;
+                    } else if($hod_approve){
+                        $app_data['hod_approved_at'] = date('Y-d-d H:i:s');
+                        $app_data['hod_approved_by'] = auth()->id();
+                        $app_data['hod_approved_amount'] = $ftc['hod_approved_amount'] ?? 0;
+                        $app_data['status'] = $status;
+                    }
+                    // dd($ftc['cbe_id']);
+                    $dt = DB::table('pms.cash_budget_employee')
+                        ->where('id', $ftc['cbe_id'])
+                        ->update($app_data);
+                    
+                    if (!$dt) {
+                        DB::rollBack();
+                        $data['message'] = "Something wrong, please reload this page and try again.";
+                        return response()->json($data);
+                    }
                 }
             }
 
@@ -332,7 +341,7 @@ class BudgetController extends Controller
 
             if (!$child) {
                 DB::rollBack();
-                $data['message'] = "Something wrong, please reload this page and try again";
+                $data['message'] = "Something wrong, please reload this page and try again..";
                 return response()->json($data);
             }
 
@@ -342,7 +351,7 @@ class BudgetController extends Controller
             
             if (!$master) {
                 DB::rollBack();
-                $data['message'] = "Something wrong, please reload this page and try again";
+                $data['message'] = "Something wrong, please reload this page and try again...";
                 return response()->json($data);
             }
 
@@ -454,13 +463,13 @@ class BudgetController extends Controller
                 ->where('cbe.budget_amount', '>', 0)
                 ->where('cbt.month', $e->month)
                 ->where('cbt.unit_id', $e->unit_id);
-            if (!$is_super_admin) {
+            // if (!$is_super_admin) {
                 if($e->budget_input_by && filter_var($e->budget_input_by, FILTER_VALIDATE_INT) !== false){
                     $qryData = $qryData->where('cbe.budget_input_by', $e->budget_input_by);
                 } else {
                     $qryData = $qryData->whereIn('cbe.budget_input_by', $dept_head);
                 }
-            }
+            // }
             $qry = $qryData->orderBy('u.name')->get();
             // dd($qry);
 
@@ -571,7 +580,6 @@ class BudgetController extends Controller
                 // dd($cemp_data);
                 foreach ($cemp_data as $ftc) {
                     $budget_amount = 0;
-                    // if ($req->action == 'input') {
                     if($ftc['cbe_id'] > 0){
                         $qry = CashBudgetEmployee::find($ftc['cbe_id']);                        
                     } else if($ftc['cbe_id'] == "" && $ftc['budget_amount'] > 0){
@@ -789,10 +797,10 @@ class BudgetController extends Controller
         $qry = DB::table('pms.cash_budget_transfer as cbt')
             ->leftJoin('pms.cash_budget_transfer_child as cbtc', 'cbtc.cash_budget_transfer_id', '=', 'cbt.id')
             ->leftJoin('pms.cash_budget_employee as cbe', function ($join) use ($req) {
-                $join->on('cbe.cash_budget_transfer_child_id', '=', 'cbtc.id')
+                $join->on('cbe.cash_budget_transfer_child_id', 'cbtc.id')
                     ->where('cbe.budget_input_by', $req->user_id);
             })
-            ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', '=', 'cbtc.coa_id')
+            ->leftJoin('pms.chart_of_accounts as coa', 'coa.id', 'cbtc.coa_id')
             ->select(
                 'cbt.id as cbt_id',
                 'cbtc.id as cbtc_id',
@@ -1024,6 +1032,7 @@ class BudgetController extends Controller
             'cbe.budget_input_by',
             'u1.name as budgetApprovedBy',
             'cbt.month',
+            'cbt.cost_center_id',
             'cc.name as cost_center',
             'u2.name as hodApprovedBy',
             'u.name as budgetInputBy',
@@ -1088,6 +1097,7 @@ class BudgetController extends Controller
             'cbe.budget_input_by',
             'u1.name as budgetApprovedBy',
             'cbt.month',
+            'cbt.cost_center_id',
             'cc.name as cost_center',
             'u2.name as hodApprovedBy',
             'u.name as budgetInputBy',
@@ -1142,10 +1152,14 @@ class BudgetController extends Controller
             'dept_unit' => $dept_unit ?? [],
             'finance_approve' => $finance_approve
         ];
+
+        if($is_admin){
+            return view('accounting.backend.pages.reports.cash-budget.hod-approve', compact('data'));
+        }
         
-        if($finance_approve || $is_admin) {
+        if($finance_approve) {
             return view('accounting.backend.pages.reports.cash-budget.finance-approve', compact('data'));
-        } else if($hod_approve || $is_admin){
+        } else if($hod_approve){
             return view('accounting.backend.pages.reports.cash-budget.hod-approve', compact('data'));
         }
     }

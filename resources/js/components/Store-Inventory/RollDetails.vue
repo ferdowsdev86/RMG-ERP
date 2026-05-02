@@ -168,6 +168,7 @@
                                                     <td>
                                                         {{ d.inv_remaining_qty }}
                                                         <a data-toggle="tooltip" data-placement="top" title="Issued" data-original-title="Issued" v-if="d.issued_qty > 0" class="text-red">({{ d.issued_qty }})</a>
+
                                                     </td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
                                                 

@@ -580,6 +580,7 @@ class RollUpdateController extends Controller
                             WHEN r.requisition_type = 2 THEN 'Bulk'
                             WHEN r.requisition_type = 3 THEN 'Size Side'
                             WHEN r.requisition_type = 4 THEN 'FTL'
+                            WHEN r.requisition_type = 5 THEN 'Sample'
                             ELSE 'Unknown'
                         END as requisition_type
                     "),

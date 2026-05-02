@@ -72,6 +72,11 @@ class TransferInventoryController extends Controller
     {
         return response()->json($this->transferInventory->challan_list($request));
     }
+    
+    public function getRolls(Request $request)
+    {
+        return response()->json($this->transferInventory->getRolls($request));
+    }
 
     public function roll_list(Request $request,int $gi_id)
     {
@@ -371,6 +376,7 @@ class TransferInventoryController extends Controller
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', "f.id", "r.fcr_id")
                 ->where("r.tc_id", $challan->id)
                 ->select('f.id as fcr_id', 'f.roll_no', 'f.inp_from_unit_id', 'f.inp_to_unit_id')->get();
+            // dd($rollData);
 
             $rolls = $rollData->pluck('roll_no')->toArray();
 
@@ -589,7 +595,7 @@ class TransferInventoryController extends Controller
                                     ])
                                     ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
                                     ->first();
-                                    
+
 
                     if (is_null($order_stock)) {
                         throw new UserDisplayableException("Stock not found!");

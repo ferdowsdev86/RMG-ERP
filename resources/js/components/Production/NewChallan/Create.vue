@@ -180,8 +180,8 @@
                                 </div>
                                 <div class="col-md-2 col-sm-4 px-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3 && inputField.to_unit && parseInt(inputField.to_unit) !== 16 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && !inputField.os_unit_id">
                                     <div class="form-group has-required has-float-label mb-0" >
-                                        <v-select v-model="inputField.gi_id" :filterable="false" @input="getChallanRollList" :options="challans" label="challan_no"
-                                            :reduce="challan=>challan.id" @search="onSearch" id="challan_no" placeholder="Type to search challan ...">
+                                        <v-select v-model="inputField.gi_ids" :filterable="false" @input="getChallanRollList" :options="challans" label="challan_no"
+                                            :reduce="challan=>challan.id" @search="onSearch" id="challan_no" placeholder="Type to search challan ..." multiple>
                                         <template slot="no-options">
                                         Type to search challan ...
                                         </template>
@@ -2324,6 +2324,7 @@ export default {
                 tracking_id: null,
                 challan_no: null,
                 gi_id:null,
+                gi_ids: [],
                 challan_date_time: null,
                 challan_date: null,
                 ship_mode: "",
@@ -2908,7 +2909,29 @@ export default {
                 loading(true);
                 await axios.post(`/store_inventory/challan-list`,{challan_no:search})
                 .then(response => {
-                    this.challans = response.data;
+                    if (this.inputField.gi_ids.length == 0) {
+                        this.challans = response.data;
+                    } else {
+                        let prevChallans = [];
+                        this.inputField.gi_ids.forEach((itm) => {
+                            let idx = this.challans.findIndex(item => item.id == itm);
+
+                            if (idx != -1) {
+                                prevChallans.push(this.challans[idx]);
+                            }
+                        })
+                        console.log(prevChallans);
+                        
+                        console.log(this.challans);
+                        this.challans = [
+                            ...prevChallans,
+                            ...response.data
+                        ].filter((item, index, self) =>
+                            index === self.findIndex(challan => challan.id === item.id)
+                        );
+                        
+                    }
+                    
                 })
                 .catch(error => {
                     console.log(error)
@@ -2922,14 +2945,34 @@ export default {
         async getChallanRollList() {
             this.check_rolls = [];
             this.roll_list = [];
-            if (this.inputField.gi_id) {
-                this.rollLoader = true;
-                await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}?unit_id=${this.inputField.unit}`)
-                    .then((response) => {
-                        this.roll_list = response.data;
-                        this.rollLoader = false;
-                    });
+            if (!this.inputField.gi_ids || this.inputField.gi_ids.length === 0) {
+                return;
             }
+
+            this.rollLoader = true;
+
+            try {
+                const response = await axios.get('/store_inventory/roll-list/get_rolls', {
+                    params: {
+                        gi_ids: this.inputField.gi_ids, // array
+                        unit_id: this.inputField.unit
+                    }
+                });
+
+                this.roll_list = response.data;
+            } catch (error) {
+                console.error(error);
+            } finally {
+                this.rollLoader = false;
+            }
+            // if (this.inputField.gi_id) {
+            //     this.rollLoader = true;
+            //     await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}?unit_id=${this.inputField.unit}`)
+            //         .then((response) => {
+            //             this.roll_list = response.data;
+            //             this.rollLoader = false;
+            //         });
+            // }
         },
         checkAllRolls()
         {

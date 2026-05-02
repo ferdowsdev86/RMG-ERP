@@ -1009,7 +1009,7 @@ class NewChallanController extends Controller
             }
 
             $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
-                'unit_id' => $request->unit,
+                'unit_id' => $request->req_type == 'os' ? NULL : $request->unit,
                 'mr_buyer_b_id' => $request->buyer,
                 'tracking_booking_id' => $request->tracking_id,
                 'challan_no' => substr($request->challan_no, 0, (strlen($request->challan_no)-9)).$challan_no,

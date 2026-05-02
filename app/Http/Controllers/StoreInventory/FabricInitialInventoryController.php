@@ -1887,14 +1887,14 @@ class FabricInitialInventoryController extends Controller
             //         })
             //     ];
             // }));
-            if(count($color_old_rolls) > 0) {
-                $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
-                if(count($rollIdsDiff) > 0) {
-                    DB::table('mbm_store_inventory.fabric_color_rolls')
-                        ->whereIn('id', $rollIdsDiff)
-                        ->delete();
-                }
-            }
+            // if(count($color_old_rolls) > 0) {
+            //     $rollIdsDiff = array_values(array_diff($color_old_rolls, $currentRollIds));
+            //     if(count($rollIdsDiff) > 0) {
+            //         DB::table('mbm_store_inventory.fabric_color_rolls')
+            //             ->whereIn('id', $rollIdsDiff)
+            //             ->delete();
+            //     }
+            // }
             
             // insert
             if(count($insertRoll) > 0){

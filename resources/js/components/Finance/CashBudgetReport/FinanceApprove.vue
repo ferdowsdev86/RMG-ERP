@@ -520,10 +520,11 @@ export default {
         .then((res) => {
           $.notify(res.data.message, res.data.status);
           if (res.data.status == "success") {
-            this.deptDataSubmitLoader = false;
             this.dept_budget_modal = false;
             this.getData();
           }
+
+          this.deptDataSubmitLoader = false;
         })
         .catch((err) => {
           console.log(err);
@@ -541,7 +542,8 @@ export default {
       let search_items = {
         month: dt.month,
         unit_id: dt.unit_id,
-        user_id: dt.budget_input_by
+        user_id: dt.budget_input_by,
+        cost_center_id: dt.cost_center_id,
       };
       await axios
         .get(`/accounting/budget/get-individual-input-data`, {params: search_items})
@@ -580,7 +582,7 @@ export default {
         this.modalLoader = true;
         await axios
         .get("/accounting/budget/get-individual-input-data", {
-          params: {id: '', unit_id: row.unit_id, month: row.month, user_id: parseInt(row.budget_input_by) },
+          params: {id: '', unit_id: row.unit_id, cost_center_id: row.cost_center_id, month: row.month, user_id: parseInt(row.budget_input_by) },
         })
         .then((res) => {
           // console.log(res.data);
@@ -595,7 +597,7 @@ export default {
         this.modalLoader = true;
         await axios
           .get("/accounting/budget/get-individual-input-data", {
-            params: { id: '', unit_id: row.unit_id, month: row.month, user_id: this.user_id },
+            params: { id: '', unit_id: row.unit_id, cost_center_id: row.cost_center_id, month: row.month, user_id: this.user_id },
           })
           .then((res) => {
             console.log(res.data);

@@ -2247,37 +2247,8 @@ export default {
         payment_date: null,
       };
       this.inputFields.bills = this.options.responseData
-        .filter((item) => this.settlementIds.includes(item.id))
-        .map((item) => ({
-          id: item.subject_id,
-          unit_id: item.subject.unit_id,
-          cost_center_id: item.subject.cost_center
-            ? parseInt(item.subject.cost_center)
-            : null,
-          sub_cost_center_id: item.subject.sub_cost_center_id
-            ? parseInt(item.subject.sub_cost_center_id)
-            : null,
-          unit_name: item.subject.unit?.hr_unit_short_name,
-          bill_type: item.subject?.bill?.bill_type,
-          invoice_no: item.subject?.invoice_no,
-          invoice_date: item.subject?.bill_of_date,
-          currency: item.subject?.currency_data?.currency_name,
-          currency_id: item.subject.currency,
-          department_id: item.subject.department_id,
-          bill_amount: item.subject?.amount,
-          vat_amount:
-            item.subject?.compliance_status == 1 && item.subject?.vat_compliance == 1
-              ? parseFloat(item.subject?.vat_amount, 0)
-              : item.subject?.compliance_status == 1 && item.subject?.vat_compliance == 0
-                ? 0
-                : parseFloat(item.subject?.vat_amount, 0),
-          tax_pct: item.subject?.tax_pct,
-          tax_amount: parseFloat(item.subject?.tax_amount, 0),
-          actual_paid_amount: parseFloat(item.subject?.amount, 0),
-          paid_amount: parseFloat(item.subject?.amount, 0),
-          compliance_status: item.subject?.compliance_status,
-          vat_compliance: item.subject?.vat_compliance,
-        }));
+      .filter((item) => this.settlementIds.includes(item.id))
+      .map(this.mapBillItem);
 
       this.inputFields.bills.forEach((bill) => {
         this.billRowCalculation(bill);
@@ -2297,6 +2268,98 @@ export default {
       }
 
       console.log(this.inputFields.bills);
+    },
+
+    parseNumber(value) {
+      return parseFloat(value) || 0;
+    },
+
+    getVatAmount(subject) {
+      if (subject?.compliance_status == 1 && subject?.vat_compliance == 0) {
+        return 0;
+      }
+
+      let vat_percentage = subject?.vat_percentage;
+      let bill_amount = subject?.amount;
+      let new_vat_amount = 0;
+      let new_tax_amount = 0;
+      if(vat_percentage > 0){
+        let new_vat_p = parseFloat(vat_percentage) + 100;
+        let net_amount = (bill_amount / new_vat_p) * 100;
+        new_vat_amount = parseFloat(net_amount * (vat_percentage/100)).toFixed(2);
+        let tax_p = subject?.tax_pct;
+        if(tax_p > 0){
+          new_tax_amount = net_amount * (tax_p/100);
+        } else {
+          new_tax_amount = subject.tax_amount;
+        }
+      } else {
+        new_vat_amount = parseFloat(subject?.vat_amount).toFixed(2);
+        let tax_p = subject?.tax_pct;
+        if(tax_p > 0){
+          new_tax_amount = bill_amount * (tax_p/100);
+        } else {
+          new_tax_amount = subject.tax_amount;
+        }
+      }
+      subject.vat_amount = new_vat_amount;
+      return this.parseNumber(new_vat_amount);
+    },
+
+    getTaxAmountNew(subject){
+      let vat_percentage = subject?.vat_percentage;
+      let bill_amount = subject?.amount;
+      let new_vat_amount = 0;
+      let new_tax_amount = 0;
+      if(vat_percentage > 0){
+        let new_vat_p = parseFloat(vat_percentage) + 100;
+        let net_amount = (bill_amount / new_vat_p) * 100;
+        new_vat_amount = parseFloat(net_amount * (vat_percentage/100)).toFixed(2);
+        let tax_p = subject?.tax_pct;
+        if(tax_p > 0){
+          new_tax_amount = net_amount * (tax_p/100);
+        } else {
+          new_tax_amount = subject.tax_amount;
+        }
+      } else {
+        new_vat_amount = parseFloat(subject?.vat_amount).toFixed(2);
+        let tax_p = subject?.tax_pct;
+        if(tax_p > 0){
+          new_tax_amount = bill_amount * (tax_p/100);
+        } else {
+          new_tax_amount = subject.tax_amount;
+        }
+      }
+      subject.tax_amount = parseFloat(new_tax_amount).toFixed(2);
+      return this.parseNumber(parseFloat(new_tax_amount).toFixed(2));
+    },
+
+    mapBillItem(item) {
+      const subject = item.subject || {};
+
+      return {
+        id: item.subject_id,
+        unit_id: subject.unit_id,
+        cost_center_id: subject.cost_center ? parseInt(subject.cost_center) : null,
+        sub_cost_center_id: subject.sub_cost_center_id
+          ? parseInt(subject.sub_cost_center_id)
+          : null,
+        unit_name: subject.unit?.hr_unit_short_name,
+        bill_type: subject?.bill?.bill_type,
+        invoice_no: subject?.invoice_no,
+        invoice_date: subject?.bill_of_date,
+        currency: subject?.currency_data?.currency_name,
+        currency_id: subject.currency,
+        department_id: subject.department_id,
+        bill_amount: this.parseNumber(subject?.amount),
+        vat_amount: this.getVatAmount(subject),
+        tax_pct: subject?.tax_pct,
+        tax_amount: this.getTaxAmountNew(subject), //this.parseNumber(subject?.tax_amount),
+        actual_paid_amount: this.parseNumber(subject?.amount),
+        paid_amount: this.parseNumber(subject?.amount),
+        compliance_status: subject?.compliance_status,
+        vat_compliance: subject?.vat_compliance,
+      };
     },
     setBankLedger() {
       this.inputFields.bank_ledger_id = this.inputFields.bank_id
@@ -2389,7 +2452,7 @@ export default {
             }
           }
 
-          if (this.inputFields.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
+          if([2, 4].includes(parseInt(this.inputFields.payment_method)) && this.inputFields.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
             flag++;
             $.notify("Cheque number is missing", "error");
           }
@@ -2536,7 +2599,6 @@ export default {
       let payable_amount = parseFloat(cash_amount) < 0 ? Math.abs(cash_amount) : 0;
 
       this.fieldsConfirm.amount_paid = amount_paid;
-      // console.log(this.fieldsConfirm.amount_paid);
       this.fieldsConfirm.iou_balance = iou_balance + payable_amount;
       this.fieldsConfirm.tax_amount = tax_amount;
       this.fieldsConfirm.iou_balance_narration =
@@ -2707,7 +2769,7 @@ export default {
       }
     },
 
-    viewBillRecieve(data, k) {
+    viewBillRecieve(data, k) {    
       this.viewData = { ...data.subject, billData: {} };
       if (parseInt(data.subject.bill_receive_type) == 22) {
         axios
@@ -2772,18 +2834,31 @@ export default {
       this.fieldsConfirm.payment_date = null;
       this.fieldsConfirm.compliance_status = parseInt(data.subject.compliance_status);
       this.fieldsConfirm.vat_compliance = parseInt(data.subject.vat_compliance);
+
+      this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
+      this.fieldsConfirm.tax_amount = data.subject.tax_amount;
       let comp_sts = this.fieldsConfirm.compliance_status;
       let vat_comp = this.fieldsConfirm.vat_compliance;
+
       let do_vat = data.subject.vat_amount;
+      if(parseFloat(data.subject.vat_percentage) > 0){
+        let vat_p = parseFloat(data.subject.vat_percentage) + 100;
+        let net_a = (this.fieldsConfirm.amount / vat_p) * 100;
+        do_vat = parseFloat(net_a * (data.subject.vat_percentage/100)).toFixed(2);
+
+        //tax part
+        if(data.subject.tax_pct > 0){
+          this.fieldsConfirm.tax_amount = parseFloat(net_a * (data.subject.tax_pct/100)).toFixed(2);
+        }
+      }
+
       this.fieldsConfirm.vat_amount =
         comp_sts == 1 && vat_comp == 1
           ? do_vat
           : comp_sts == 1 && vat_comp == 0
             ? 0
             : do_vat;
-      this.fieldsConfirm.tax_percentage = data.subject.tax_pct;
-      this.fieldsConfirm.tax_amount = data.subject.tax_amount;
-      // console.log(this.fieldsConfirm.tax_amount, this.fieldsConfirm.compliance_status);
+      
       if (this.fieldsConfirm.compliance_status == 1) {
         if (do_vat > 0) {
           this.vat_apply_checked = true;
@@ -2951,7 +3026,7 @@ export default {
         }
       }
 
-      if ([2, 5].includes(parseInt(this.fieldsConfirm.payment_method)) && this.fieldsConfirm.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
+      if ([2, 4].includes(parseInt(this.fieldsConfirm.payment_method)) && this.fieldsConfirm.bank_id && (this.cheque_number == "" || this.cheque_number == "Cheque Number: Not Found")){
         flag = true;
         $.notify("Cheque number is missing", "error");
       }

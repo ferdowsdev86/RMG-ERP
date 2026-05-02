@@ -285,6 +285,7 @@ Route::group(['prefix' => 'commercial/cash-incentive', 'namespace' => 'Commercia
     Route::get('others-report', 'CashIncentiveController@others_report');
     Route::get('line-forwarding-report', 'CashIncentiveController@line_forwarding_report');
     Route::get('pending-invoice-list', 'CashIncentiveController@pendingInvoiceList');
+    Route::post('close-invoice', 'CashIncentiveController@closeInvoice');
 });
 
 /*-------shipment status--------*/

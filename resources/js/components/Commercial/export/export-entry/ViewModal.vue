@@ -54,7 +54,7 @@
                                 <!-- <template v-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
                                     <a href="javascript:void(0)" class="btn btn-sm hidden-print mr-2" @click="gslEditMode = !gslEditMode" :class="gslEditMode ? 'btn-success' : 'btn-warning'">{{ gslEditMode ? 'Save' : 'Edit Invoice'}}</a>
                                 </template> -->
-                                <button v-if="parseInt(item.mr_buyer_b_id) === 44"
+                                <button v-if="[44,206].includes(parseInt(item.mr_buyer_b_id))"
                                     type="button"
                                     class="btn btn-sm hidden-print"
                                     :class="gsl_status === true ? 'btn-info' : 'btn-success'"
@@ -2623,7 +2623,7 @@
 
 
                         <!-- Start :: JCP -->
-                        <div style="width:100%;" id="printArea" ref="contentToConvert" v-else-if="parseInt(item.mr_buyer_b_id) == 44 && gsl_status">
+                        <div style="width:100%;" id="printArea" ref="contentToConvert" v-else-if="[44,206].includes(parseInt(item.mr_buyer_b_id)) && gsl_status">
                             <!-- <button @click="generatePDF">Generate PDF</button> -->
                             <table class="table table-bordered table-sm custom-table" width="100%">
                                 <tbody>
@@ -2649,7 +2649,10 @@
                                         <td>DATE</td>
                                         <td style="text-align: left;" colspan="5">{{ dateFormat(item.exp_date) }}</td>
                                         <!-- <td>&nbsp;</td> -->
-                                        <td colspan="2">JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</td>
+                                        <td colspan="2">
+                                            <template v-if="parseInt(item.mr_buyer_b_id) === 44">JC PENNEY PURCHASING LLC <br> 6501 LEGACY DRIVE.<br>PLANO, TX, U.S.A. 75024-3698</template>
+                                            <template v-else-if="parseInt(item.mr_buyer_b_id) === 206" v-html="item.address"></template>
+                                        </td>
                                     </tr>
                                     <tr>
                                         <td colspan="8">&nbsp;</td>
@@ -2719,13 +2722,13 @@
 
                                     <tr v-for="(po, i) in item.po_info" :key="i">
                                         <td style="text-align: left; width: 180px;">{{ po.delivery_id }}</td>
-                                        <td style="text-align: left; width: 230px;">{{ parseInt(po.po_no).toString() }}</td>
+                                        <td style="text-align: left; width: 230px;">{{ po.po_no }}</td>
                                         <td style="text-align: left; width: 200px;">{{ po.lot_no }}</td>
-                                        <td style="text-align: left; width: 100px;">{{ po.carton_qty ? parseInt(po.carton_qty) : 0 }}</td>
+                                        <td style="text-align: left; width: 100px;">{{ parseInt(po.carton_qty||0) }}</td>
                                         <td style="width: 80px;">&nbsp;</td>
                                         <td style="text-align: left; width: 100px;">{{ parseInt(po.inv_qty) }} PCS</td>
-                                        <td style="text-align: left; width: 200px;">US {{ currencyFormat(parseFloat(po.gs_unit_price)) }} / PC</td>
-                                        <td style="text-align: left; width: 300px;">US {{ currencyFormat(parseFloat(po.gs_value)) }}</td>
+                                        <td style="text-align: left; width: 200px;">US {{ currencyFormat(parseFloat(po.gs_unit_price||0)) }} / PC</td>
+                                        <td style="text-align: left; width: 300px;">US {{ currencyFormat(parseFloat(po.gs_value||0)) }}</td>
                                     </tr>
 
                                     <tr>
@@ -2779,7 +2782,7 @@
                                     </tr>
 
                                     <tr v-if="item.file_id">
-                                        <td colspan="5">EXP NO.&nbsp;:&nbsp;{{ item.exp_no.toString() }}</td>
+                                        <td colspan="5">EXP NO.&nbsp;:&nbsp;{{ item.exp_no }}</td>
                                         <!-- <th colspan="2"></th> -->
                                         <td colspan="3">DATED&nbsp;:&nbsp;{{ dateFormat(item.exp_date) }}</td>
                                         <!-- <td></td>

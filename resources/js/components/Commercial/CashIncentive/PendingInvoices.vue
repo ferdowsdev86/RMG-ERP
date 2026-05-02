@@ -11,6 +11,9 @@
                                   <h5 class="modal-title right-modal-title text-center capitalize" id="modal-title-right">Pending Invoice List</h5>
                               </div>
                               <div class="col-md-4 text-right">
+                                <button class="btn btn-danger btn-sm" @click="closeSelectedRecords">
+                                    <i :class="btnLoader ? 'fa fa-spinner fa-spin' : 'fa fa-times'"></i> Close Selected
+                                </button>
                                 <button class="btn btn-success" @click="downloadExcel"><i class="fa fa-file-excel-o"></i></button>
 
                               </div>
@@ -50,6 +53,7 @@
                                     <table class="table table-bordered table-sm w-100" border="1">
                                         <thead>
                                             <tr class="text-center sticky-head">
+                                                
                                                 <th class="bg-primary">SL</th>
                                                 <th class="bg-primary">Unit</th>
                                                 <th class="bg-primary">Bank</th>
@@ -69,12 +73,15 @@
                                                 <th class="bg-primary">Tenor</th>
                                                 <th class="bg-primary">Cash Incentive %</th>
                                                 <th class="bg-primary">Incentive Amount ($)</th>
+                                                <th class="bg-primary">
+                                                    <input type="checkbox" :checked="isAllActiveChecked" @change="checkAllActiveTab($event)">
+                                                </th>
                                                
                                             </tr>
                                         </thead>
                                         <tbody>
                                             <template v-for="(record,i) in item[active]">
-                                            <tr v-for="(inv,j) in Object.values(record)" :key="`${i+'_'+j}`">
+                                            <tr v-for="(inv,j) in Object.values(record)" :key="`${i+'_'+j}`" :style="isIncentiveChecked(inv) ? 'background:#eaf7ff;' : ''">
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ i+1 }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.unit }}</td>
                                                 <td v-if="j===0" :rowspan="Object.values(record).length" style="text-align: center;" :style="Object.values(record).length > 1 ? 'vertical-align:top;':''">{{ inv.bank }}</td>
@@ -95,7 +102,13 @@
                                             
                                                 <td style="text-align: center;">{{ inv.incentive_type }}</td>
                                                 <td style="text-align: right;">{{ parseFloat(inv.incentive_value).toFixed(2) }}</td>
-                                                
+                                               <td class="text-center">
+                                                    <input
+                                                        type="checkbox"
+                                                        :checked="isIncentiveChecked(inv)"
+                                                        @change="toggleIncentive(inv, $event)"
+                                                    >
+                                                </td>
                                             </tr>
                                             </template>
                                         </tbody>
@@ -116,10 +129,32 @@ export default {
     data(){
         return {
             active: null,
+            btnLoader:false,
+            checkedRecords: [],
+            closeRemarks: ''
         }
     },
     created(){
         this.active = Object.keys(this.item)[0];
+    },
+    computed: {
+        activeTabRecords() {
+            return this.item && this.item[this.active] ? this.item[this.active] : [];
+        },
+
+        isAllActiveChecked() {
+            let allKeys = [];
+
+            this.activeTabRecords.forEach(record => {
+                Object.values(record).forEach(inv => {
+                    allKeys.push(this.getIncentiveKey(inv));
+                });
+            });
+
+            if (!allKeys.length) return false;
+
+            return allKeys.every(key => this.checkedRecords.includes(key));
+        }
     },
     methods: {
         onWheel(e) {
@@ -199,7 +234,112 @@ export default {
             });
 
             XLSX.writeFile(wb, "AllTabsReport.xlsx");
+        },
+        checkAllActiveTab(event) {
+            let allKeys = [];
+
+            this.activeTabRecords.forEach(record => {
+                Object.values(record).forEach(inv => {
+                    allKeys.push(this.getIncentiveKey(inv));
+                });
+            });
+
+            if (event.target.checked) {
+                allKeys.forEach(key => {
+                    if (!this.checkedRecords.includes(key)) {
+                        this.checkedRecords.push(key);
+                    }
+                });
+            } else {
+                this.checkedRecords = this.checkedRecords.filter(key => !allKeys.includes(key));
             }
+        },
+        getIncentiveKey(inv) {
+            return `${inv.invoice_no}_${inv.incentive_type}`;
+        },
+
+        isIncentiveChecked(inv) {
+            return this.checkedRecords.includes(this.getIncentiveKey(inv));
+        },
+
+        toggleIncentive(inv, event) {
+            const key = this.getIncentiveKey(inv);
+
+            if (event.target.checked) {
+                if (!this.checkedRecords.includes(key)) {
+                    this.checkedRecords.push(key);
+                }
+            } else {
+                this.checkedRecords = this.checkedRecords.filter(item => item !== key);
+            }
+        },
+        closeSelectedRecords() {
+
+            if (this.btnLoader) return;
+
+            let selected = [];
+            let usedKeys = new Set();
+
+            this.activeTabRecords.forEach(record => {
+                Object.values(record).forEach(inv => {
+                    const key = this.getIncentiveKey(inv);
+
+                    if (this.checkedRecords.includes(key) && !usedKeys.has(key)) {
+                        usedKeys.add(key);
+
+                        selected.push({
+                            invoice_no: inv.invoice_no,
+                            incentive_type: inv.incentive_type,
+                            incentive_value: inv.incentive_value,
+                            exp_no: inv.exp_no,
+                            file_no: inv.file_no
+                        });
+                    }
+                });
+            });
+
+            if (!selected.length) {
+                $.notify('Please select at least one incentive.','error');
+                return;
+            }
+
+            let remarks = prompt('Why do you want to close these selected incentives?');
+
+            if (remarks === null) {
+                return;
+            }
+
+            remarks = remarks.trim();
+
+            if (!remarks) {
+                $.notify('Please write close remarks.','error');
+                return;
+            }
+
+            if (!confirm('Are you sure to close selected incentives?')) {
+                return;
+            }
+
+            this.btnLoader = true;
+
+            axios.post('/commercial/cash-incentive/close-invoice', {
+                records: selected,
+                remarks: remarks
+            })
+            .then((res) => {
+                $.notify(res.data.message,res.data.status);
+                this.checkedRecords = [];
+                this.closeRemarks = '';
+                this.$parent.showPendingInvoices();
+                this.active = Object.keys(this.item)[0];
+            })
+            .catch(() => {
+                $.notify('Something went wrong','error');
+            })
+            .finally(() => {
+                this.btnLoader = false;
+            });
+        }
     },
 
 

@@ -167,7 +167,8 @@
                                                     <td>{{ d.inv_yds }}</td>
                                                     <td>
                                                         {{ d.inv_remaining_qty }}
-                                                        <a data-toggle="tooltip" data-placement="top" title="Issued" data-original-title="Issued" v-if="d.roll_stage != '' && d.inv_remaining_qty != d.inv_yds" class="text-red">({{ d.inv_yds - d.inv_remaining_qty }})</a>
+                                                        <a data-toggle="tooltip" data-placement="top" title="Issued" data-original-title="Issued" v-if="d.issued_qty > 0" class="text-red">({{ d.issued_qty }})</a>
+
                                                     </td>
                                                     <td>{{ d.laysheet_remaining_qty ?? '-' }}</td>
                                                 

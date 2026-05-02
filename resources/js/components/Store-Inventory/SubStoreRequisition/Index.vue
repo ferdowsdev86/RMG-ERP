@@ -2,7 +2,7 @@
     <div>
         <div class="panel">
             <div class="panel-body pb-0">
-                <div class="row">
+                <!-- <div class="row">
                     <div class="col-sm-12" style="width: 50%; float: left">
                         <h4 style="
                                 margin: 4px 10px;
@@ -13,10 +13,10 @@
                             Sub Store Requisition
                         </h4>
                     </div>
-                </div>
+                </div> -->
                 <div class="row">
-                    <!-- Left Side Start:: Search Input Fileds -->
-                    <div class="col-sm-4">
+                    <!-- Left Side Start:: Search Input Fields -->
+                    <div class="col-sm-2 pr-0">
                         <div class="form-group has-float-label has-required select-search-group">
                             <v-select v-model="fields.unit_id" label="hr_unit_short_name"
                                 :reduce="unit => unit.hr_unit_id" :filterable="false"
@@ -28,7 +28,7 @@
                         </div>
 
                     </div>
-                    <div class="col-sm-2" v-show="false">
+                    <div class="col-sm-2 pr-0" v-show="false">
                         <div class="form-group has-float-label has-required select-search-group">
                             <v-select v-model="fields.opr_id" label="opr_name" :reduce="opr => opr.opr_id"
                                 :filterable="false" :options="data.operations"
@@ -38,16 +38,16 @@
                             <label for="operation-type"> Operation Type</label>
                         </div>
                     </div>
-                    <div class="col-sm-4">
+                    <div class="col-sm-2 pr-0">
                         <div class="form-group has-float-label has-required">
                             <input type="date" v-model="fields.production_date"
                                 @input="getAvailableLine()"
-                                class="form-control" id="incentive-date" required>
-                            <label for="incentive-date">Production Date</label>
+                                class="form-control" id="prod-input-date" required>
+                            <label for="prod-input-date">Sewing Input Date</label>
                         </div>
                     </div>
 
-                    <div class="col-sm-3">
+                    <div class="col-sm-3 pr-0">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.line_id" label="hr_line_name" :reduce="line => line.hr_line_id"
                                 :filterable="false" :options="data.lines"
@@ -56,7 +56,19 @@
                             <label for="line"> Line</label>
                         </div>
                     </div>
-                    <div class="col-sm-1">
+                    <div class="col-sm-3 pr-0">
+                        <!-- <div class="form-group has-float-label">
+                            <input type="text" v-model="fields.statement_no" class="form-control" id="statement-no" placeholder="Type statement no ...">
+                            <label for="statement-no"> Statement No</label>
+                        </div> -->
+                        <div class="input-group">
+                          <div class="input-group-prepend">
+                            <span class="input-group-text" id="statement-no">ST-</span>
+                          </div>
+                          <input type="text"  v-model="fields.statement_no" class="form-control" placeholder="Type statement no ..." aria-label="Statement" aria-describedby="statement-no" @keyup.enter="getRequisitionables">
+                        </div>
+                    </div>
+                    <div class="col-sm-2">
                         <button
                                 type="button"
                                 class="btn btn-success"
@@ -135,7 +147,8 @@ export default {
                 opr_id: 2,
                 production_date: null,
                 line_id: null,
-                received_by: null
+                received_by: null,
+                statement_no: null,
             },
             data: {
                 units: [],
@@ -172,6 +185,7 @@ export default {
             if (this.fields.production_date == null ) requestable = false;
 
             if (requestable) {
+                $('.app-loader').show();
                 axios
                     .post('/store_inventory/requisition/sub-store/get-available-lines', { 
                         unit_id: this.fields.unit_id,
@@ -179,9 +193,11 @@ export default {
                         production_date: this.fields.production_date
                     })
                     .then(response => {
+                        $('.app-loader').hide();
                         this.data.lines = response.data
                     })
                     .catch(error => {
+                        $('.app-loader').hide();
                         if (error && error.response && error.response.status == 400 && error.response.data && error.response.data.message) {
                             $.notify(error.response.data.message, "error");
                         }
@@ -208,6 +224,8 @@ export default {
 
             if (this.fields.line_id == null ) requestable = false;
 
+            if (this.fields.statement_no != null ) requestable = true;
+
             if (!requestable) $.notify("Please select all the input.", "error");
 
             if (requestable) {
@@ -216,7 +234,8 @@ export default {
                         unit_id: this.fields.unit_id,
                         opr_id: this.fields.opr_id,
                         production_date: this.fields.production_date,
-                        line_id: this.fields.line_id
+                        line_id: this.fields.line_id,
+                        statement_no: this.fields.statement_no
                     }).then(response => {
                         this.data.requisitionables = response.data
                         this.showReqitionables = true;
@@ -380,9 +399,7 @@ export default {
     left: 0;
     display: inline-block;
 }
-.form-control {
-    height: 28px;
-}
+
 .custom-control {
     padding-top: 4px;
 }

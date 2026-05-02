@@ -174,7 +174,7 @@
                     </li>
                     <li v-if="canAny(['Sub Store Requisition'])" :class="{ active: isActive('sub-store') }">
                         <a class="iq-waves-effect" :href="`${url}/store_inventory/requisition/sub-store`">
-                            <i class="las la-folder-plus"></i> Sub Store
+                            <i class="las la-folder-plus"></i> Floor Requisition
                         </a>
                     </li>
                     <li v-if="canAny(['Sub Store Requisition'])" :class="{ active: isActive('sub-store-requisition-history') }">

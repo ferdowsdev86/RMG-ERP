@@ -34,6 +34,9 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Rap2hpoutre\FastExcel\FastExcel;
 use Validator;
+use setasign\Fpdi\Tcpdf\Fpdi;
+use iio\libmergepdf\Merger;
+use Illuminate\Support\Facades\File;
 
 class NewChallanController extends Controller
 {
@@ -3671,157 +3674,332 @@ class NewChallanController extends Controller
     {
         try {
             $input = json_decode($request->fields);
-            // dd($input);
-            $queryMaster = DB::table('mbm_production.pr_challan_master as a')
-                ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
-                ->leftJoin('mbmcomm.setup_shipping_mode as c', 'a.ship_mode_id', 'c.id')
-                ->when($input->from_date != '' && $input->to_date != '', function ($q) use ($input) {
-                    $q->whereBetween('a.challan_date', [$input->from_date, $input->to_date]);
+            if($input->challan_type == 2)
+            {
+                $challan_data = DB::table('mbm_production.pr_challan_child_general as c')
+                ->join('mbm_production.pr_challan_master as m','c.pr_challan_master_id','m.id')
+                ->join('mr_purchase_order as po','c.po_id','po.po_id')
+                ->join('mr_order_entry as o','po.mr_order_entry_order_id','o.order_id')
+                ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
+                ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
+                ->join('mr_material_color as cl','po.clr_id','cl.clr_id')
+                ->join('hr_unit as fu','m.unit_id','fu.hr_unit_id')
+                ->join('hr_unit as tu','m.to_unit_id','tu.hr_unit_id')
+                ->where('m.challan_type',2)
+                ->when(!empty($input->unit_id), function ($q) use ($input) {
+                    if($input->send_receive == 2)
+                    {
+                        $q->whereIn('m.to_unit_id',  $input->unit_id)->where("m.receive_status",1);
+                    }else{
+                        $q->whereIn('m.unit_id',  $input->unit_id);
+                    }
                 })
-                ->when(trim($input->challan_no) != "", function ($q) use ($input) {
-                    $q->where('a.challan_no', 'like', '%' . trim($input->challan_no) . '%');
+                ->when($input->from_date && $input->to_date, function ($q) use ($input) {
+                    $q->whereBetween('m.challan_date', [$input->from_date, $input->to_date]);
                 })
-                ->when(trim($input->vehicle_no) != "", function ($q) use ($input) {
-                    $q->where('a.vehicle_no', 'like', '%' . trim($input->vehicle_no) . '%');
+                 ->when(trim($input->vehicle_no) != "", function ($q) use ($input) {
+                    $q->where('m.vehicle_no', 'like', '%' . trim($input->vehicle_no) . '%');
                 })
                 ->when(trim($input->lock_no) != "", function ($q) use ($input) {
-                    $q->where('a.lock_no', 'like', '%' . trim($input->lock_no) . '%');
+                    $q->where('m.lock_no', 'like', '%' . trim($input->lock_no) . '%');
                 })
                 ->when(!empty($input->buyer_id), function ($q) use ($input) {
-                    $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
+                    $q->whereIn('o.mr_buyer_b_id',  $input->buyer_id);
+                })
+                ->when(isset($input->order) && !empty($input->order), function ($q) use ($input) {
+                    $q->whereIn('o.order_id',  $input->order);
+                })
+                ->when(isset($input->style) && !empty($input->style), function ($q) use ($input) {
+                    $q->whereIn('s.stl_id',  $input->style);
+                })
+                ->when(isset($input->po_id) && !empty($input->po_id), function ($q) use ($input) {
+                    $q->whereIn('po.po_id',  $input->po_id);
                 })
                 ->when(!empty($input->wash_type), function ($q) use ($input) {
-                    $q->where('a.wash_type',  $input->wash_type);
+                    $q->where('m.wash_type',  $input->wash_type);
                 })
-                ->when(!empty($input->unit_id), function ($q) use ($input) {
-                    if($input->challan_type == 2 && $input->send_receive == 2)
-                    {
-                        $q->whereIn('a.to_unit_id',  $input->unit_id)->where("a.receive_status",1);
-                    }else{
-                        $q->whereIn('a.unit_id',  $input->unit_id);
-                    }
-                })
-                ->where('a.challan_type',  $input->challan_type);
-            if($input->challan_type == 0 && !empty($input->order_id)) {
-                $queryMaster->leftJoin('mbm_production.pr_challan_child as pcc', 'a.id', 'pcc.pr_challan_master_id')
-                    ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
-                    ->where('po.mr_order_entry_order_id',  $input->order_id)
-                    ->groupBy('a.id');
-            }elseif($input->challan_type == 2 && !empty($input->order_id)) {
-                $queryMaster->leftJoin('mbm_production.pr_challan_child_general as pcc', 'a.id', 'pcc.pr_challan_master_id')
-                    // ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
-                    ->where('pcc.order_id',  $input->order_id)
-                    ->groupBy('a.id');
-            }
+                ->selectRaw("m.id,m.challan_no,m.challan_date,fu.hr_unit_short_name as from_unit,tu.hr_unit_short_name as to_unit,b.b_name,s.stl_no,o.order_code,po.po_no,cnt.cnt_name,
+                (CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,po.po_qty,po.po_ex_fty,c.shift_qty,c.received_qty")
+                ->orderBy('m.challan_date','asc')
+                ->orderBy('m.id','asc')
+                ->get()
+                ->groupBy('id')->map(function($q){
+                    $challan_info = $q->first();
+                    return [
+                        'from_unit' => $challan_info->from_unit,
+                        'to_unit' => $challan_info->to_unit,
+                        'challan_no' => $challan_info->challan_no,
+                        'challan_date' => $challan_info->challan_date,
+                        'total_send' => $q->sum('shift_qty'),
+                        'total_receive' => $q->sum('received_qty'),
+                        'po_data' => $q->values()->toArray(),
+                    ];
+                })->values();
+                if ($input->download == 'pdf') {
+                    ini_set('memory_limit', '1024M');
+                    ini_set('max_execution_time', 600);
+                    $flatRows = [];
 
-            $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'b.b_address', 'c.shipping_mode_name')
-                ->orderBy('a.challan_date','asc')
-                ->get();
-            // dd($challan_master);
-            $challan_master_ids = $challan_master->pluck('id')->all();
-            if(!in_array($input->challan_type,[1,2,3]))
-            {
-                $challan_child = DB::table('mbm_production.pr_challan_child as a')
-                    ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
-                    ->leftJoin('mr_order_entry as c', 'b.mr_order_entry_order_id', 'c.order_id')
-                    ->leftJoin('mr_style as d', 'c.mr_style_stl_id', 'd.stl_id')
-                    ->leftJoin('mr_material_color as e', 'b.clr_id', 'e.clr_id')
-                    ->leftJoin('mr_country as f', 'b.po_delivery_country', 'f.cnt_id')
-                    ->whereIn('a.pr_challan_master_id', $challan_master_ids)
-                    ->when(!empty($input->order_id), function ($q) use ($input) {
-                        $q->where('c.order_id',  $input->order_id);
-                    })
-                    ->select(
-                        'a.*',
-                        'b.po_no',
-                        'b.po_qty',
-                        'b.country_fob',
-                        'c.order_code',
-                        'd.stl_no',
-                        'd.stl_description',
-                        'e.clr_name',
-                        'f.cnt_name'
-                    )
-                    ->get()->groupBy('pr_challan_master_id');
+                    foreach ($challan_data as $i => $record) {
+                        foreach (($record['po_data'] ?? []) as $j => $inv) {
+                            $flatRows[] = [
+                                'sl' => $i + 1,
+                                'from_unit' => $record['from_unit'] ?? '',
+                                'to_unit' => $record['to_unit'] ?? '',
+                                'challan_no' => $record['challan_no'] ?? '',
+                                'challan_date' => $record['challan_date'] ?? '',
+                                'row_no' => $j + 1,
+                                'b_name' => $inv->b_name ?? '',
+                                'stl_no' => $inv->stl_no ?? '',
+                                'order_code' => $inv->order_code ?? '',
+                                'po_no' => $inv->po_no ?? '',
+                                'cnt_name' => $inv->cnt_name ?? '',
+                                'clr_name' => $inv->clr_name ?? '',
+                                'po_ex_fty' => $inv->po_ex_fty ?? '',
+                                'po_qty' => $inv->po_qty ?? 0,
+                                'shift_qty' => $inv->shift_qty ?? 0,
+                                'received_qty' => $inv->received_qty ?? 0,
+                            ];
+                        }
 
-            }elseif ($input->challan_type == 2) {
-                $challan_child = DB::table('mbm_production.pr_challan_wash_colors as wc')
-                ->leftJoin('mr_order_entry as o','wc.order_id','o.order_id')
-               ->leftJoin('mbm_production.pr_challan_child_general as c', function ($join) {
-                    $join->on('wc.pr_challan_master_id', '=', 'c.pr_challan_master_id')
-                        ->on('wc.order_id', '=', 'c.order_id')
-                        ->on('wc.clr_id', '=', 'c.clr_id')
-                        ->where('c.shift_qty', '>', 0); // this becomes part of the ON clause
-                })
-                ->whereIn('wc.pr_challan_master_id', $challan_master_ids)
-                ->when(!empty($input->order_id),function($q) use ($input){
-                    $q->where('wc.order_id',$input->order_id);
-                })
-                ->when(!empty($input->buyer_id),function($q) use ($input){
-                    $q->where('o.mr_buyer_b_id',$input->buyer_id);
-                })
-                ->selectRaw("wc.pr_challan_master_id,wc.order_id,wc.clr_id,wc.order_code,wc.clr_name,wc.shift_qty,wc.received_qty,wc.reject_qty,wc.clr_qty,wc.stl_no,c.po_no,c.po_qty,c.po_id,
-                c.received_qty as po_received_qty,c.reject_qty as po_reject_qty,CONCAT_WS('_',wc.order_id,wc.clr_id) as order_clr,o.mr_buyer_b_id as b_id,wc.remarks")
-                ->orderBy('wc.pr_challan_master_id','asc')
-                ->get()->groupBy('pr_challan_master_id')->map(function($q){
-                    $i = 1;
-                    $data = $q->groupBy('order_clr')->map(function($q) use (&$i){
-                        $order_color = $q->first();
-                        return (Object)[
-                            'stl_no' => $order_color->stl_no,
-                            'order_code' => $order_color->order_code,
-                            'clr_name' => $order_color->clr_name,
-                            'clr_qty' => $order_color->clr_qty,
-                            'b_id' => $order_color->b_id,
-                            'shift_qty' => $order_color->shift_qty,
-                            'received_qty' => $order_color->received_qty,
-                            'reject_qty' => $order_color->reject_qty,
-                            'po_data' => $q->where('po_id','>',0)->values()->map(function($p) use (&$i){
-                                $p->serial = $i;
-                                $i++;
-                                return $p;
-                            }),
-                            'rowspan' => $q->where('po_id','>',0)->count() > 0 ? $q->where('po_id','>',0)->count() : 1
+                        $flatRows[] = [
+                            'is_total' => true,
+                            'challan_no' => $record['challan_no'] ?? '',
+                            'shift_qty' => $record['total_send'] ?? 0,
+                            'received_qty' => $record['total_receive'] ?? 0,
                         ];
-                    })->values();
-                    return $data;
-                });
+                    }
 
+                    $totalSendQty = collect($challan_data)->sum('total_send');
+                    $totalReceiveQty = collect($challan_data)->sum('total_receive');
+
+                    $chunks = array_chunk($flatRows, 500);
+
+                    $tempPath = storage_path('app/temp_pdf');
+
+                    if (!File::exists($tempPath)) {
+                        File::makeDirectory($tempPath, 0777, true);
+                    }
+
+                    $merger = new Merger();
+
+                    foreach ($chunks as $index => $chunk) {
+                        $pdf = Pdf::setOptions([
+                            'isPhpEnabled' => true,
+                        ])->loadView('production.report.wash-chllan-report-pdf', [
+                            'rows' => $chunk,
+                            'fields' => $input,
+                            'totalSendQty' => $totalSendQty,
+                            'totalReceiveQty' => $totalReceiveQty,
+                            'showGrandTotal' => $index == 0,
+                        ])
+                        ->setPaper('a4', 'landscape');
+
+                        $filePath = $tempPath . '/wash_challan_part_' . $index . '.pdf';
+
+                        file_put_contents($filePath, $pdf->output());
+
+                        $merger->addFile($filePath);
+                    }
+
+                    $mergedPdf = $merger->merge();
+
+                    $mergedPath = storage_path('app/temp_pdf/wash_challan_merged.pdf');
+                    file_put_contents($mergedPath, $mergedPdf);
+
+                    $finalPdf = new Fpdi();
+
+                    $finalPdf->setPrintHeader(false);
+                    $finalPdf->setPrintFooter(false);
+                    $finalPdf->SetAutoPageBreak(false, 0);
+
+                    $pageCount = $finalPdf->setSourceFile($mergedPath);
+
+                    for ($pageNo = 1; $pageNo <= $pageCount; $pageNo++) {
+                        $templateId = $finalPdf->importPage($pageNo);
+                        $size = $finalPdf->getTemplateSize($templateId);
+
+                        $orientation = $size['width'] > $size['height'] ? 'L' : 'P';
+
+                        $finalPdf->AddPage($orientation, [$size['width'], $size['height']]);
+                        $finalPdf->useTemplate($templateId, 0, 0, $size['width'], $size['height']);
+
+                        $finalPdf->SetFont('helvetica', '', 6);
+                        $finalPdf->SetTextColor(0, 0, 0);
+
+                        $text = 'Page ' . $pageNo . ' of ' . $pageCount;
+
+                        $finalPdf->SetY($size['height'] - 10);
+                        $finalPdf->Cell(0, 5, $text, 0, 0, 'C');
+                    }
+
+                    $finalOutput = $finalPdf->Output('wash_challan_report.pdf', 'S');
+
+                    File::deleteDirectory($tempPath);
+
+                    return response($finalOutput)
+                        ->header('Content-Type', 'application/pdf')
+                        ->header('Content-Disposition', 'attachment; filename="wash_challan_report.pdf"');
+                                    }
+                $data['status'] = true;
+                $data['message'] = 'success';
+                $data["value"] = $challan_data;
+                $data["fields"] = $input;
             }else{
-                $challan_childQuery = DB::table('mbm_production.pr_challan_child_general as a')
-                ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
-                ->leftJoin('mr_buyer as mb','a.buyer_id','mb.b_id')
-                ->whereIn('a.pr_challan_master_id', $challan_master_ids)
-                ->select('a.*', 'mb.b_shortname as b_name', 'mb.b_address','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
-                if($input->challan_type == 2) {
-                    if(!empty($input->order_id)) {
-                        $challan_childQuery->where('o.order_id',  $input->order_id);
-                    }
-                    if(!empty($input->buyer_id)) {
-                        $challan_childQuery->where('o.mr_buyer_b_id',  $input->buyer_id);
-                    }
-                }
-                
-                $challan_child = $challan_childQuery->get()->groupBy('pr_challan_master_id');
-            }
 
-            // dd($challan_master_ids, $challan_child);
-            $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
-            collect($challan_master)->map(function ($q, $k) use ($challan_child, $unit) {
-                $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
-                $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
-                $q->transport_in_date = date("d-M-y", strtotime($q->transport_in_date)) ?? null;
-                $q->child_data = collect($challan_child[$q->id] ?? [])->values();
-                $q->no_of_data = $q->child_data->count();
-                $q->total_shipped = collect($q->child_data)->sum('shift_qty');
-                $q->total_received = collect($q->child_data)->sum('received_qty');
-                $q->total_reject = collect($q->child_data)->sum('reject_qty');
-                return $q;
-            });
-            // dd($challan_master);
-            $data['status'] = true;
-            $data['message'] = 'success';
-            $data["value"] = $challan_master;
+                $queryMaster = DB::table('mbm_production.pr_challan_master as a')
+                    ->leftJoin('mr_buyer as b', 'a.mr_buyer_b_id', 'b.b_id')
+                    ->leftJoin('mbmcomm.setup_shipping_mode as c', 'a.ship_mode_id', 'c.id')
+                    ->when($input->from_date != '' && $input->to_date != '', function ($q) use ($input) {
+                        $q->whereBetween('a.challan_date', [$input->from_date, $input->to_date]);
+                    })
+                    ->when(trim($input->challan_no) != "", function ($q) use ($input) {
+                        $q->where('a.challan_no', 'like', '%' . trim($input->challan_no) . '%');
+                    })
+                    ->when(trim($input->vehicle_no) != "", function ($q) use ($input) {
+                        $q->where('a.vehicle_no', 'like', '%' . trim($input->vehicle_no) . '%');
+                    })
+                    ->when(trim($input->lock_no) != "", function ($q) use ($input) {
+                        $q->where('a.lock_no', 'like', '%' . trim($input->lock_no) . '%');
+                    })
+                    ->when(!empty($input->buyer_id), function ($q) use ($input) {
+                        $q->whereIn('a.mr_buyer_b_id',  $input->buyer_id);
+                    })
+                    ->when(!empty($input->wash_type), function ($q) use ($input) {
+                        $q->where('a.wash_type',  $input->wash_type);
+                    })
+                    ->when(!empty($input->unit_id), function ($q) use ($input) {
+                        if($input->challan_type == 2 && $input->send_receive == 2)
+                        {
+                            $q->whereIn('a.to_unit_id',  $input->unit_id)->where("a.receive_status",1);
+                        }else{
+                            $q->whereIn('a.unit_id',  $input->unit_id);
+                        }
+                    })
+                    ->where('a.challan_type',  $input->challan_type);
+                if($input->challan_type == 0 && !empty($input->order_id)) {
+                    $queryMaster->leftJoin('mbm_production.pr_challan_child as pcc', 'a.id', 'pcc.pr_challan_master_id')
+                        ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
+                        ->where('po.mr_order_entry_order_id',  $input->order_id)
+                        ->groupBy('a.id');
+                }elseif($input->challan_type == 2 && !empty($input->order_id)) {
+                    $queryMaster->leftJoin('mbm_production.pr_challan_child_general as pcc', 'a.id', 'pcc.pr_challan_master_id')
+                        // ->leftJoin('mr_purchase_order as po', 'pcc.po_id', 'po.po_id')
+                        ->where('pcc.order_id',  $input->order_id)
+                        ->groupBy('a.id');
+                }
+
+                $challan_master = $queryMaster->select('a.*', 'b.b_shortname', 'b.b_address', 'c.shipping_mode_name')
+                    ->orderBy('a.challan_date','asc')
+                    ->get();
+                // dd($challan_master);
+                $challan_master_ids = $challan_master->pluck('id')->all();
+                if(!in_array($input->challan_type,[1,2,3]))
+                {
+                    $challan_child = DB::table('mbm_production.pr_challan_child as a')
+                        ->leftJoin('mr_purchase_order as b', 'a.po_id', 'b.po_id')
+                        ->leftJoin('mr_order_entry as c', 'b.mr_order_entry_order_id', 'c.order_id')
+                        ->leftJoin('mr_style as d', 'c.mr_style_stl_id', 'd.stl_id')
+                        ->leftJoin('mr_material_color as e', 'b.clr_id', 'e.clr_id')
+                        ->leftJoin('mr_country as f', 'b.po_delivery_country', 'f.cnt_id')
+                        ->whereIn('a.pr_challan_master_id', $challan_master_ids)
+                        ->when(!empty($input->order_id), function ($q) use ($input) {
+                            $q->where('c.order_id',  $input->order_id);
+                        })
+                        ->select(
+                            'a.*',
+                            'b.po_no',
+                            'b.po_qty',
+                            'b.country_fob',
+                            'c.order_code',
+                            'd.stl_no',
+                            'd.stl_description',
+                            'e.clr_name',
+                            'f.cnt_name'
+                        )
+                        ->get()->groupBy('pr_challan_master_id');
+
+                }elseif ($input->challan_type == 2) {
+                    $challan_child = DB::table('mbm_production.pr_challan_wash_colors as wc')
+                    ->leftJoin('mr_order_entry as o','wc.order_id','o.order_id')
+                ->leftJoin('mbm_production.pr_challan_child_general as c', function ($join) {
+                        $join->on('wc.pr_challan_master_id', '=', 'c.pr_challan_master_id')
+                            ->on('wc.order_id', '=', 'c.order_id')
+                            ->on('wc.clr_id', '=', 'c.clr_id')
+                            ->where('c.shift_qty', '>', 0); // this becomes part of the ON clause
+                    })
+                    ->whereIn('wc.pr_challan_master_id', $challan_master_ids)
+                    ->when(!empty($input->order_id),function($q) use ($input){
+                        $q->where('wc.order_id',$input->order_id);
+                    })
+                    ->when(!empty($input->buyer_id),function($q) use ($input){
+                        $q->where('o.mr_buyer_b_id',$input->buyer_id);
+                    })
+                    ->selectRaw("wc.pr_challan_master_id,wc.order_id,wc.clr_id,wc.order_code,wc.clr_name,wc.shift_qty,wc.received_qty,wc.reject_qty,wc.clr_qty,wc.stl_no,c.po_no,c.po_qty,c.po_id,
+                    c.received_qty as po_received_qty,c.reject_qty as po_reject_qty,CONCAT_WS('_',wc.order_id,wc.clr_id) as order_clr,o.mr_buyer_b_id as b_id,wc.remarks")
+                    ->orderBy('wc.pr_challan_master_id','asc')
+                    ->get()->groupBy('pr_challan_master_id')->map(function($q){
+                        $i = 1;
+                        $data = $q->groupBy('order_clr')->map(function($q) use (&$i){
+                            $order_color = $q->first();
+                            return (Object)[
+                                'stl_no' => $order_color->stl_no,
+                                'order_code' => $order_color->order_code,
+                                'clr_name' => $order_color->clr_name,
+                                'clr_qty' => $order_color->clr_qty,
+                                'b_id' => $order_color->b_id,
+                                'shift_qty' => $order_color->shift_qty,
+                                'received_qty' => $order_color->received_qty,
+                                'reject_qty' => $order_color->reject_qty,
+                                'po_data' => $q->where('po_id','>',0)->values()->map(function($p) use (&$i){
+                                    $p->serial = $i;
+                                    $i++;
+                                    return $p;
+                                }),
+                                'rowspan' => $q->where('po_id','>',0)->count() > 0 ? $q->where('po_id','>',0)->count() : 1
+                            ];
+                        })->values();
+                        return $data;
+                    });
+
+                }else{
+                    $challan_childQuery = DB::table('mbm_production.pr_challan_child_general as a')
+                    ->leftJoin('mr_order_entry as o','a.order_id','o.order_id')
+                    ->leftJoin('mr_buyer as mb','a.buyer_id','mb.b_id')
+                    ->whereIn('a.pr_challan_master_id', $challan_master_ids)
+                    ->select('a.*', 'mb.b_shortname as b_name', 'mb.b_address','o.mr_buyer_b_id as b_id', DB::raw('@cnt_name := null AS cnt_name'), DB::raw('@country_fob := null AS country_fob'));
+                    if($input->challan_type == 2) {
+                        if(!empty($input->order_id)) {
+                            $challan_childQuery->where('o.order_id',  $input->order_id);
+                        }
+                        if(!empty($input->buyer_id)) {
+                            $challan_childQuery->where('o.mr_buyer_b_id',  $input->buyer_id);
+                        }
+                    }
+                    
+                    $challan_child = $challan_childQuery->get()->groupBy('pr_challan_master_id');
+                }
+
+                // dd($challan_master_ids, $challan_child);
+                $unit = Unit::orderBy('hr_unit_name','DESC')->get()->keyBy('hr_unit_id')->toArray();
+                collect($challan_master)->map(function ($q, $k) use ($challan_child, $unit) {
+                    $q->unit_name = $unit[$q->unit_id]['hr_unit_short_name'] ?? null;
+                    $q->challan_date = date("d-M-y", strtotime($q->challan_date)) ?? null;
+                    $q->transport_in_date = date("d-M-y", strtotime($q->transport_in_date)) ?? null;
+                    $q->child_data = collect($challan_child[$q->id] ?? [])->values();
+                    $q->no_of_data = $q->child_data->count();
+                    $q->total_shipped = collect($q->child_data)->sum('shift_qty');
+                    $q->total_received = collect($q->child_data)->sum('received_qty');
+                    $q->total_reject = collect($q->child_data)->sum('reject_qty');
+                    return $q;
+                });
+       
+                $data['status'] = true;
+                $data['message'] = 'success';
+                $data["value"] = $challan_master;
+                $data["fields"] = $input;
+            }
         } catch (\Throwable $th) {
             $data['status'] = False;
             $data['message'] = $th->getMessage();
@@ -3829,6 +4007,7 @@ class NewChallanController extends Controller
         }
         return response()->json($data);
     }
+
 
     public function wash_trasnsfer_po_list(int $unit_id,Request $request)
     {

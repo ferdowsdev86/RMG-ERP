@@ -1033,4 +1033,36 @@ class CashIncentiveController extends Controller
         $data = $invoicesCollection->groupBy(fn($rows) => collect($rows)->first()['file_no']);
         return response()->json($data);
     }
+
+    public function closeInvoice(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $special_invoices = collect($request->records)->whereIn('incentive_type',[4,3,2])->pluck('invoice_no')->unique()->filter()->toArray();
+            $regular_invoices = collect($request->records)->whereNotIn('incentive_type',[4,3,2])->pluck('invoice_no')->unique()->filter()->toArray();
+            
+            if(count($special_invoices) > 0)
+            {
+                ExportMaster::whereIn('invoice_no',$special_invoices)->update([
+                    'incentive_special' => 3,
+                    'si_close_remarks' => $request->remarks,
+                ]);
+            }
+            
+            if(count($regular_invoices) > 0)
+            {
+                ExportMaster::whereIn('invoice_no',$regular_invoices)->update([
+                    'incentive_regular' => 3,
+                    'ri_close_remarks' => $request->remarks,
+                ]);
+            }
+            
+            $data['status'] = 'success';
+            $data['message'] = 'Invoice closed successfully';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+
+        return response()->json($data);
+    }
 }

@@ -46,7 +46,16 @@ class SubStoreRequisitionService extends BaseService
                     ->groupBy('o.order_id')
                     ->get()
                     ->keyBy('order_id');
-                // dd($totalProductionByOrderId);
+                $statementIssue = DB::table('mbm_store_inventory.st_statement_issue')
+                    ->where('st_id', $request['statement_no'])
+                    ->select(
+                        'order_id',
+                        'bom_id',
+                        DB::raw("SUM(issue_qty) as total_issue_qty")
+                    )
+                    ->groupBy(['order_id', 'bom_id'])
+                    ->get();
+
                 $unitId = collect($totalProductionByOrderId)->pluck('unit_id')->first()??0;
             } else {
                 if (!isset($request['unit_id']) || intval($request['unit_id']) == 0)  throw new UserDisplayableException("Unit required!");
@@ -93,6 +102,21 @@ class SubStoreRequisitionService extends BaseService
                 ], 400);
             }
 
+            if(empty($request['statement_no'])) {
+                $statementIssue = DB::table('mbm_store_inventory.st_inventory')
+                    ->whereIn('order_id', $orderIds)
+                    ->select('order_id', 'bom_id', DB::raw("SUM(issued_qty) as total_issue_qty"))
+                    ->groupBy(['order_id', 'bom_id'])
+                    ->get();
+            }
+
+            $statementIssue = $statementIssue
+                ->groupBy('order_id')
+                ->map(function ($orders) {
+                    return $orders->pluck('total_issue_qty', 'bom_id');
+                })
+                ->toArray();
+
             $bomCosting = DB::table('mr_order_bom_costing_booking as bom')
                 ->select('bom.id as bom_id', 'bom.order_id', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.size', 'bom.item_description', DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'), 'i.id as item_id', 'i.item_name')
                 ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
@@ -108,7 +132,7 @@ class SubStoreRequisitionService extends BaseService
             $bomIds = $bomCosting->pluck('bom_id');
 
             // find alread requisitioned items
-            $alreadyIssuedRequestionsData = [];
+            /*$alreadyIssuedRequestionsData = [];
             $alreadyIssuedRequestions = SubStoreRequisitionIssueMaster::with('details')->whereIn('order_id', $orderIds)->get()->keyBy('order_id');
             
             $alreadyIssuedRequestions = $alreadyIssuedRequestions->map(function($issue) use (&$alreadyIssuedRequestionsData) {
@@ -119,7 +143,7 @@ class SubStoreRequisitionService extends BaseService
                 $issue->details->map(function($detail) use ($issue, &$alreadyIssuedRequestionsData) {
                     $alreadyIssuedRequestionsData[$issue->order_id][$detail->item_id] = $detail->toArray()['total_iss_qty'];
                 });
-            });
+            });*/
 
             // finding out the stock
             $stocks = DB::table('mbm_store_inventory.st_inventory as inv')
@@ -234,7 +258,7 @@ class SubStoreRequisitionService extends BaseService
                     );
 
                     // Already issued
-                    $alreadyIssuedQty = $alreadyIssuedRequestionsData[$order_id][$item->item_id] ?? 0;
+                    $alreadyIssuedQty = (!empty($statementIssue[$order_id]) && !empty($statementIssue[$order_id][$item->bom_id]))?($statementIssue[$order_id][$item->bom_id] ?? 0):0;
 
                     // Remaining requisition able qty
                     $requisitionableQty = max(0, $reqQty - $alreadyIssuedQty);

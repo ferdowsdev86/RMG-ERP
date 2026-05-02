@@ -68,9 +68,19 @@
                     <div class="sc-card-icon-wrap sc-icon-blue">
                         <i class="las la-user-shield"></i>
                     </div>
-                    <div class="sc-card-body">
+                    <!-- <div class="sc-card-body">
                         <div class="sc-card-value">{{ load_data?.summary?.employees || 0 }}</div>
                         <div class="sc-card-label">On-Roll</div>
+                    </div> -->
+                    <div class="sc-card-split">
+                        <div class="sc-split-item sc-split-border">
+                            <div class="sc-card-value sc-val-orange">{{ load_data?.summary?.maternity || 0 }}</div>
+                            <div class="sc-card-label nowrap">Maternity</div>
+                        </div>
+                        <div class="sc-split-item">
+                            <div class="sc-card-value">{{ load_data?.summary?.employees || 0 }}</div>
+                            <div class="sc-card-label">On-Roll</div>
+                        </div>
                     </div>
                 </div>
 
@@ -2652,6 +2662,7 @@ export default {
                     total_mmr_present: 0,
                     total_mmr_onroll: 0,
                     budget: 0,
+                    maternity: 0,
                     total_salary: 0,
                     present_salary: 0,
                     absent_salary: 0,
@@ -2703,6 +2714,7 @@ export default {
                     summary.total_mmr_onroll  += u.total_mmr_onroll || 0;
                     summary.employees        += u.employees || 0;
                     summary.budget           += parseInt(u.budget) || 0;
+                    summary.maternity        += parseInt(u.maternity) || 0;
                     summary.total_salary     += u.total_salary || 0;
                     summary.present_salary   += u.present_salary || 0;
                     summary.absent_salary    += u.absent_salary || 0;
@@ -7022,8 +7034,9 @@ export default {
                                 let value = 0;
 
                                 if (p.seriesName === 'OT Budget') value = Number(raw.ot_budget) || 0;
-                                if (p.seriesName === 'Non-OT Budget') value = Number(raw.non_ot_budget) || 0;
                                 if (p.seriesName === 'OT Actual') value = Number(raw.ot) || 0;
+                                if (p.seriesName === 'Non-OT Budget') value = Number(raw.non_ot_budget) || 0;
+                                
                                 if (p.seriesName === 'Non-OT Actual') value = Number(raw.nonot) || 0;
 
                                 content += `${p.marker} ${p.seriesName}: ${value}<br/>`;
@@ -7043,7 +7056,7 @@ export default {
                     },
 
                     legend: {
-                        data: ['OT Budget', 'Non-OT Budget', 'OT Actual', 'Non-OT Actual']
+                        data: ['OT Budget', 'OT Actual', 'Non-OT Budget', 'Non-OT Actual']
                     },
 
                     grid: {
@@ -7106,19 +7119,20 @@ export default {
                             barMinHeight: 3
                         },
                         {
-                            name: 'Non-OT Budget',
-                            type: 'bar',
-                            stack: 'budget',
-                            data: budgetSeries.map(d => d.nonot),
-                            barMinHeight: 3
-                        },
-                        {
                             name: 'OT Actual',
                             type: 'bar',
                             stack: 'actual',
                             data: actualSeries.map(d => d.ot),
                             barMinHeight: 3
                         },
+                        {
+                            name: 'Non-OT Budget',
+                            type: 'bar',
+                            stack: 'budget',
+                            data: budgetSeries.map(d => d.nonot),
+                            barMinHeight: 3
+                        },
+                        
                         {
                             name: 'Non-OT Actual',
                             type: 'bar',

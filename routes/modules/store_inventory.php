@@ -372,6 +372,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         // sub store requisition
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
+        Route::post('/sub-store/save-issue', 'SubStoreRequisitionController@saveIssue');
+        Route::post('/sub-store/get-other-order-item-info', 'SubStoreRequisitionController@getOtherInfo');
         Route::apiResource('/sub-store', SubStoreRequisitionController::class, ['except' => ['show', 'update', 'destroy']]);
 
         // sub store requisition history

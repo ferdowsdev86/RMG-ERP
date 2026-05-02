@@ -28,6 +28,15 @@
                         </div>
 
                     </div>
+                    <!-- <div class="col-sm-2 pr-0">
+                        <div class="form-group has-float-label has-required select-search-group">
+                            <v-select v-model="fields.category" label="name" :reduce="cat => cat.id"
+                                :filterable="false" :options="categories"
+                                id="operation-category" placeholder="Type to search category ...">
+                            </v-select>
+                            <label for="operation-category"> Category</label>
+                        </div>
+                    </div> -->
                     <div class="col-sm-2 pr-0" v-show="false">
                         <div class="form-group has-float-label has-required select-search-group">
                             <v-select v-model="fields.opr_id" label="opr_name" :reduce="opr => opr.opr_id"
@@ -47,7 +56,7 @@
                         </div>
                     </div>
 
-                    <div class="col-sm-3 pr-0">
+                    <div class="col-sm-2 pr-0">
                         <div class="form-group has-float-label has-required">
                             <v-select v-model="fields.line_id" label="hr_line_name" :reduce="line => line.hr_line_id"
                                 :filterable="false" :options="data.lines"
@@ -56,7 +65,7 @@
                             <label for="line"> Line</label>
                         </div>
                     </div>
-                    <div class="col-sm-3 pr-0">
+                    <div class="col-sm-2 pr-0">
                         <!-- <div class="form-group has-float-label">
                             <input type="text" v-model="fields.statement_no" class="form-control" id="statement-no" placeholder="Type statement no ...">
                             <label for="statement-no"> Statement No</label>
@@ -146,6 +155,7 @@ export default {
                 unit_id: null,
                 opr_id: 2,
                 production_date: null,
+                category: null,
                 line_id: null,
                 received_by: null,
                 statement_no: null,
@@ -157,6 +167,7 @@ export default {
                 requisitionables: [],
                 users: [],
             },
+            categories:[{id: 1, name: 'Sewing Input'}, {id: 2, name: 'Order'}],
             showReqitionables: false,
             requisitionables: [],
             loading: false,

@@ -46,6 +46,8 @@
                                 </div>
                                 <div class="col-5 text-center">
                                     <h4><b>Requisition for: {{ tableData.requisition_category }}, {{ tableData.item_name }}</b></h4>
+                                    <h4><b>Issue Floor: {{ tableData.floor_name || null }}</b></h4>
+                                    <h4><b>Issue Line: {{ tableData.line_name || null }}</b></h4>
                                 </div>
                                 <div class="col-3 text-right">
                                     <p><b>ISSUE NO. :</b> &nbsp; {{ tableData.issue_no }}</p>
@@ -80,7 +82,7 @@
                                                 <th class="text-center"  style="width: 7% !important;">
                                                     Order Qty
                                                 </th>
-                                                <th class="text-center" style="width: 7% !important;">
+                                                <th v-if="tableData.type== 1" class="text-center" style="width: 7% !important;">
                                                     Act Con
                                                 </th>
                                                 <th class="text-center" style="width: 7% !important;">
@@ -128,13 +130,16 @@
                                                 <!-- <th class="text-center" style="width: 7% !important;">
                                                     Remarks
                                                 </th> -->
+                                                <th v-if="tableData.type== 2" class="text-center" style="width: 7% !important;">
+                                                    Ref Order
+                                                </th>
                                             </tr>
                                         </thead>
 
                                         <tbody >
 
                                             <tr v-if="table_length < 1">
-                                                <td colspan="12">
+                                                <td colspan="13">
                                                     <h4 class="text-center">
                                                         No Data Found
                                                     </h4>
@@ -160,9 +165,9 @@
                                                     {{ data.shade == null?'-':data.shade }}
                                                 </td>
                                                 <td class="text-center" >
-                                                    {{ data.order_qty}}
+                                                    {{ data.order_qty }}
                                                 </td>
-                                                <td class="text-center">
+                                                <td v-if="tableData.type== 1" class="text-center">
                                                  {{ data.approved_consumption }}
                                                 </td>
                                                 <td class="text-center">
@@ -227,6 +232,7 @@
                                                 <!-- <td class="text-center" v-if="tableData.type== 2">{{ data.tape_color}}</td>
                                                 <td class="text-center" v-if="tableData.type== 2">{{ data.size_length}}</td> -->
                                                 <!-- <td class="text-center">{{data.remarks}}</td> -->
+                                                <td class="text-center" v-if="tableData.type== 2">{{ data.ref_order }}</td>
 
                                             </tr>
                                             <tr v-if="table_length > 1">

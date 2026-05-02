@@ -39,6 +39,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('transfer-inventory-attributes', 'TransferInventoryController@attributes');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
+    Route::get('roll-list/get_rolls', 'TransferInventoryController@getRolls');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     Route::get('raw-material-transfer-list', 'TransferInventoryController@rawMaterialTransferList');
     Route::get('gsl-fabric-return-challan-data/{id}', 'TransferInventoryController@gslFabricReturnData');

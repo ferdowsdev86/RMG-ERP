@@ -1808,7 +1808,7 @@ class NewChallanController extends Controller
                             ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
                             ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
                             ->leftJoin('mbm_store_inventory.gate_in_details as gid','f.gi_details_id','gid.id')
-                            ->where('f.gi_id',$request->gi_id)
+                            // ->where('f.gi_id',$request->gi_id)
                             ->whereIn('f.id',collect($request->rolls)->pluck('id')->toArray())
                             ->selectRaw("f.*, f.bin_id as f_bin_id,c.pm_clr_name,c.pm_clr_addt_name,c.pm_clr_id,c.pm_clr_code, f.aw_clr_id,f.aw_clr_name,
                             f.aw_clr_addt_name, f.aw_clr_code,gid.mr_cat_item_id,g.receiver_unit_id,inv.bin_id,c.art_id as article_id,CONCAT_WS('_',c.pm_clr_id,c.art_id) as color_article,
@@ -2572,6 +2572,7 @@ class NewChallanController extends Controller
             $data['pi_no']  = '';
             if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 1 && $data['master_data']->to_unit_id != 16 && empty($data['master_data']->os_unit_id))
             {
+                $pi_data = [];
                 $gateIn = DB::table('mbm_store_inventory.gate_in as gi')->where('gi.id',$data['master_data']->gi_id)->first();
                 if($gateIn)
                 {
@@ -2619,7 +2620,7 @@ class NewChallanController extends Controller
             $data['acc_challan_type'] = '';
             if($data['master_data']->challan_type == 3 && $data['master_data']->rm_garment == 1 && $data['master_data']->material_type == 2)
             {
-   
+
                 $data['accessories'] = PrChallanAccessories::where('pr_challan_master_id',$id)->get()->toArray();
                 $data['acc_challan_type'] = collect($data['accessories'])->where('st_inv_id','>',0)->count() > 0 ? 'System' : 'Custom';
             }

@@ -21,38 +21,90 @@ class SubStoreRequisitionService extends BaseService
      */
     public function getRequisitionables(array $request)
     {
+        // dd($request);
         try {
-            if (!isset($request['unit_id']) || intval($request['unit_id']) == 0)  throw new UserDisplayableException("Unit required!");
+            if(!empty($request['statement_no'])) {
+                $totalProductionByOrderId = DB::table('mbm_production.bundle_statement_details as bsd')
+                    ->select('bs.unit_id', 'o.order_id', 'o.mr_style_stl_id as stl_id', 'o.mr_buyer_b_id as buyer_id', 'o.order_code', 'o.order_qty', DB::raw('SUM(bsd.po_qty) as prod_qty'), 's.stl_no', 'bs.line_id', 'bs.statement_date', 'l.hr_line_name', 'l.hr_line_floor_id as floor_id',
+                        DB::raw("
+                            JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'po_no', p.po_no,
+                                    'po_id', bsd.po_id,
+                                    'qty', bsd.po_qty
+                                )
+                            ) as po_details
+                        ")
+                    )
+                    ->leftJoin('mbm_production.bundle_statement as bs', 'bsd.bs_id', 'bs.id')
+                    // ->leftJoin('daily_productions as d', 'bsd.prod_id', 'd.id')
+                    ->leftJoin('mr_purchase_order as p', 'bsd.po_id', 'p.po_id')
+                    ->leftJoin('mr_order_entry as o', 'p.mr_order_entry_order_id', 'o.order_id')
+                    ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                    ->leftJoin('hr_line as l', 'bs.line_id', 'l.hr_line_id')
+                    ->where('bs.id', $request['statement_no'])
+                    ->groupBy('o.order_id')
+                    ->get()
+                    ->keyBy('order_id');
+                // dd($totalProductionByOrderId);
+                $unitId = collect($totalProductionByOrderId)->pluck('unit_id')->first()??0;
+            } else {
+                if (!isset($request['unit_id']) || intval($request['unit_id']) == 0)  throw new UserDisplayableException("Unit required!");
             
-            if (!isset($request['opr_id']) || intval($request['opr_id']) == 0) throw new UserDisplayableException("Operation required!");
-            
-            if (!isset($request['production_date']) || intval($request['production_date']) == 0) throw new \Exception("Production date required!");
+                if (!isset($request['opr_id']) || intval($request['opr_id']) == 0) throw new UserDisplayableException("Operation required!");
+                
+                if (!isset($request['production_date']) || intval($request['production_date']) == 0) throw new \Exception("Production date required!");
 
-            if (!isset($request['line_id']) || intval($request['line_id']) == 0) throw new UserDisplayableException("Line required!");
+                if (!isset($request['line_id']) || intval($request['line_id']) == 0) throw new UserDisplayableException("Line required!");
 
-            // get total production quantity group by order
-            $totalProductionByOrderId = DB::table('daily_productions as dp')
-                                            ->select('dp.order_id', 'odr.order_code', DB::raw('SUM(dp.prod_qty) as prod_qty'))
-                                            ->leftJoin('pt_sewing_daily_line_targets as lt', 'lt.id', 'dp.pt_daily_line_target_id')
-                                            ->leftJoin('hr_line as l', 'l.hr_line_id', 'lt.hr_line_id')
-                                            ->leftJoin('mr_order_entry as odr', 'odr.order_id', 'dp.order_id')
-                                            ->where('dp.mr_operation_type_id', $request['opr_id'])
-                                            ->where('dp.prod_unit_id', $request['unit_id'])
-                                            ->where('dp.prod_date', $request['production_date'])
-                                            ->where('dp.prod_qty', '<>', 0)
-                                            ->where('dp.status', 'In')
-                                            ->where('l.hr_line_id', $request['line_id'])->groupBy('dp.order_id')->get()->keyBy('order_id');
+                // get total production quantity group by order
+                $totalProductionByOrderId = DB::table('daily_productions as dp')
+                    ->select(
+                        'dp.order_id', 'dp.prod_unit_id as unit_id', 'dp.stl_id', 'odr.order_code', 'odr.mr_buyer_b_id as buyer_id', 'odr.order_qty', DB::raw('SUM(dp.prod_qty) as prod_qty'), 'dp.e_stl_no as stl_no', 'l.hr_line_name', 'dp.prod_date as statement_date', 'lt.hr_line_id as line_id', 'l.hr_line_floor_id as floor_id',
+                        DB::raw("
+                            JSON_ARRAYAGG(
+                                JSON_OBJECT(
+                                    'po_no', dp.e_po_no,
+                                    'po_id', dp.po_id,
+                                    'qty', dp.prod_qty
+                                )
+                            ) as po_details
+                        ")
+                    )
+                    ->leftJoin('pt_sewing_daily_line_targets as lt', 'lt.id', 'dp.pt_daily_line_target_id')
+                    ->leftJoin('hr_line as l', 'l.hr_line_id', 'lt.hr_line_id')
+                    ->leftJoin('mr_order_entry as odr', 'odr.order_id', 'dp.order_id')
+                    ->where('dp.mr_operation_type_id', $request['opr_id'])
+                    ->where('dp.prod_unit_id', $request['unit_id'])
+                    ->where('dp.prod_date', $request['production_date'])
+                    ->where('dp.prod_qty', '<>', 0)
+                    ->where('dp.status', 'In')
+                    ->where('l.hr_line_id', $request['line_id'])
+                    ->groupBy('dp.order_id')
+                    ->get()
+                    ->keyBy('order_id');
+                $unitId = $request['unit_id'];
+            }
 
             $orderIds = array_keys($totalProductionByOrderId->toArray());
+            if(empty($orderIds)) {
+                return response()->json([
+                    "message" => "No data found!"
+                ], 400);
+            }
 
             $bomCosting = DB::table('mr_order_bom_costing_booking as bom')
-                                            ->select('bom.id as bom_id', 'bom.order_id', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.item_description', DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'), 'i.id as item_id', 'i.item_name')
-                                            ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
-                                            ->leftJoin('mr_material_category as cat', 'cat.mcat_id', 'i.mcat_id')
-                                            ->whereIn('bom.order_id', $orderIds)
-                                            ->whereIn('cat.mcat_id', [2, 3]) // accessories
-                                            ->get();
-        
+                ->select('bom.id as bom_id', 'bom.order_id', 'bom.uom', 'bom.consumption', 'bom.extra_percent', 'bom.size', 'bom.item_description', DB::raw('FORMAT(((consumption / 100) * extra_percent) + consumption, 4) as unit_consumption'), 'i.id as item_id', 'i.item_name')
+                ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
+                // ->leftJoin('mr_material_category as cat', 'cat.mcat_id', 'i.mcat_id')
+                ->whereIn('bom.order_id', $orderIds)
+                // ->whereIn('cat.mcat_id', [2, 3]) // accessories
+                ->where(function ($q){
+                    $q->whereNotIn('i.ref_item', ['fabric', 'pocketing', 'interlining'])
+                        ->orWhereNull('i.ref_item');
+                })
+                ->get();
+
             $bomIds = $bomCosting->pluck('bom_id');
 
             // find alread requisitioned items
@@ -70,55 +122,148 @@ class SubStoreRequisitionService extends BaseService
             });
 
             // finding out the stock
-            DB::enableQueryLog();
-            $stocks = DB::table('mbm_store_inventory.st_inventory as si')
-                        ->select("item_id", DB::raw("SUM(si.remaining_qty) as remaining_qty"), "cpd.mr_order_bom_costing_booking_id as bom_id", "cpd.pi_unit_price", "bom.order_id")
-                        // ->select("*")
-                        ->leftJoin('cm_pi_details as cpd', 'cpd.id', 'si.pi_details_id')
-                        ->leftJoin('mr_order_bom_costing_booking as bom', 'bom.id', 'cpd.mr_order_bom_costing_booking_id')
-                        ->whereIn('bom.id', $bomIds)
-                        ->whereIn('bom.order_id', $orderIds)
-                        ->groupBy('bom_id')
-                        ->get()->keyBy('item_id');
-            // dd($stocks);
+            $stocks = DB::table('mbm_store_inventory.st_inventory as inv')
+                // ->select("item_id", DB::raw("SUM(si.remaining_qty) as remaining_qty"), "cpd.mr_order_bom_costing_booking_id as bom_id", "cpd.pi_unit_price", "bom.order_id")
+                ->selectRaw("
+                    inv.unit_id, inv.order_id, inv.item_id, inv.po_id, inv.cnt_id, inv.clr_id, inv.size_id, inv.tape_id, inv.size_name, inv.size_length, inv.shade_id, inv.tex_id, inv.thread_brand, inv.bom_id, inv.art_id, inv.remaining_qty, inv.booking_qty, inv.uom_id,
+                    inv.id,
+                    CONCAT_WS(
+                        '-',
+                        inv.unit_id, inv.order_id, inv.item_id, IFNULL(inv.po_id, 0), IFNULL(inv.cnt_id, 0), IFNULL(inv.clr_id, 0), IFNULL(inv.size_id, 0), IFNULL(inv.tape_id, 0), IFNULL(inv.size_name, 0), IFNULL(inv.size_length, 0), IFNULL(inv.shade_id, 0), IFNULL(inv.tex_id, 0), IFNULL(inv.thread_brand, 0), IFNULL(inv.bom_id, 0), IFNULL(inv.art_id, 0)
+                    ) as group_key
+                ")
+                ->whereIn('inv.bom_id', $bomIds)
+                ->whereIn('inv.order_id', $orderIds)
+                ->where('inv.unit_id', $unitId)
+                ->where('inv.remaining_qty', '>', 0)
+                ->get();
+            $poIds = collect($stocks)->where('po_id', '>', 0)->pluck('po_id')->unique()->values();
+            $getPo = [];
+            if(!empty($poIds)) {
+                $getPo = DB::table('mr_purchase_order')
+                    ->whereIn('po_id', $poIds)
+                    ->pluck('po_no', 'po_id');
+            }
+            $items = item_by_id();
+            $colors = material_color_by_id();
+            $articles = article_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $thread_brands = thread_brand_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+            $stockData = collect($stocks)->map(function($q)use($items, $colors, $articles, $uoms, $shades, $texs, $tapes, $sizes, $thread_brands, $totalProductionByOrderId, $getPo){
+                $q->item_name = $items[$q->item_id]->item_name;
+                $q->item_category = $items[$q->item_id]->mcat_id;
+                $clr_name = '';
+                if($q->clr_id != null && $q->clr_id != ''){
+                    $clr = $colors[$q->clr_id]->clr_name??'';
+                    $clrAdd = $colors[$q->clr_id]->clr_addt_name??'';
+                    $clr_name = ', #Color: '.$clr.' | '.$clrAdd;
+                }
+
+                $q->uom_name = $q->uom_id !=null && $q->uom_id != '0'?$uoms[$q->uom_id]->measurement_name:'';
+                // $art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $q->brand_id =  $q->thread_brand;
+                $q->art_name = $q->art_id !=null?$articles[$q->art_id]->art_name:'';
+                $shade_name = $q->shade_id !=null?', #Shade: '.$shades[$q->shade_id]->shade_name:'';
+                $tex_name = $q->tex_id !=null?', #Tex: '.$texs[$q->tex_id]->tex_name:'';
+                $thread_brand = $q->thread_brand !=null?', #Brand: '.$thread_brands[$q->thread_brand]->name:'';
+                $tape_name = $q->tape_id !=null?', #Tape: '.$tapes[$q->tape_id]->tape_color:'';
+                $size_name = $q->size_id > 0?', #Size: '.($sizes[$q->size_id]->mr_product_pallete_name??''):'';
+                $q->size_length_size = $q->size_length;
+                $size_length = $q->size_length !=null?', #Length: '.$q->size_length:'';
+                $poNo = $q->po_id != null ?'#PO: '.($getPo[$q->po_id]??null):'';
+                $q->description = $poNo.$clr_name.$size_name.$tape_name.$size_length.$shade_name.$thread_brand.$tex_name;
+                $q->description = ltrim($q->description, ', #');
+                return collect($q)->only(['id', 'unit_id', 'item_id', 'bom_id', 'order_id', 'remaining_qty', 'booking_qty', 'uom_name', 'item_name', 'size_length_size', 'art_name', 'description'])
+                    ->merge([
+                        'order_code' => $totalProductionByOrderId[$q->order_id]->order_code,
+                        'issue_inv' => 0,
+                        'issue_booking' => 0
+                    ]);
+            })->groupBy('bom_id', true);
             
             $bomCostingGrpByOrderId = $bomCosting->groupBy('order_id');
             $requisitionables = [];
-            $totalProductionByOrderId->map(function($order, $order_id) use (&$requisitionables, $bomCostingGrpByOrderId, $stocks, $alreadyIssuedRequestionsData) {
-                $requisitionables[$order->order_code] = [];
+            foreach ($totalProductionByOrderId as $order_id => $order) {
+                $poDetails = json_decode($order->po_details, true);
 
-                $bomCostingGrpByOrderId[$order_id]->map(function($item, $itemId) use (&$requisitionables, $order, $order_id, $stocks, $alreadyIssuedRequestionsData) {
-                    $stock = isset($stocks[$item->item_id]) && $stocks[$item->item_id]->order_id == $order_id ? $stocks[$item->item_id]->remaining_qty : 0;
-                    $bomId = $item->bom_id;
-                    $piUnitPrice = isset($stocks[$item->item_id]) && $stocks[$item->item_id]->order_id == $order_id ? $stocks[$item->item_id]->pi_unit_price : 0;
-                    $reqQty = ceil(floatval($item->unit_consumption) * floatval($order->prod_qty)); // unit consumption is calculated from the database
-                    $alreadyIssuedQty = isset($alreadyIssuedRequestionsData[$order_id]) && isset($alreadyIssuedRequestionsData[$order_id][$item->item_id]) ? intval($alreadyIssuedRequestionsData[$order_id][$item->item_id]) : 0;
-                    $requisitionableQty = $reqQty - $alreadyIssuedQty;
-                    if (!isset($requisitionables[$order->order_code])) $requisitionables[$order->order_code] = [];
-                    $requisitionables[$order->order_code]['checked'] =  false;
-                    if (!isset($requisitionables[$order->order_code]['details'])) $requisitionables[$order->order_code]['details'] = [];
-                    $requisitionables[$order->order_code]['details'][$itemId] = [
-                        'order_id' => $order_id,
-                        'pi_unit_price' => $piUnitPrice,
-                        'bom_id' => $bomId,
-                        'uom' => $item->uom,
-                        'consumption' => $item->consumption,
-                        'extra_percent' => $item->extra_percent,
-                        'item_id' => $item->item_id,
-                        'item_name' => $item->item_name,
-                        'item_description' => $item->item_description,
-                        'per_unit_cost' => $item->unit_consumption,
-                        'prod_qty' => $order->prod_qty,
-                        'req_qty' => $reqQty,
-                        'total_cost' => floatval($item->unit_consumption) * floatval($order->prod_qty),
-                        'stock' => $stock,
-                        'already_issued' => $alreadyIssuedQty, // this will come upon calculating requisition
-                        'new_issue' => $stock < $requisitionableQty ? $stock : $requisitionableQty,
-                        'checked' => false
+                $poSummary = collect($poDetails)
+                    ->groupBy('po_id')
+                    ->map(function ($items) {
+                        return [
+                            'po_no' => $items->first()['po_no'],
+                            'po_id' => $items->first()['po_id'],
+                            'qty'   => $items->sum('qty'),
+                        ];
+                    })
+                    ->values();
+
+                $orderCode = $order->order_code;
+                $requisitionables[$orderCode] = [
+                    'checked'   => false,
+                    'order_id'  => $order_id,
+                    'order_no'  => $orderCode,
+                    'stl_no'    => $order->stl_no,
+                    'prod_qty'  => $order->prod_qty,
+                    'unit_id'   => $order->unit_id,
+                    'buyer_id'  => $order->buyer_id,
+                    'stl_id'    => $order->stl_id,
+                    'line_id'   => $order->line_id,
+                    'order_qty' => $order->order_qty,
+                    'line_name' => $order->hr_line_name,
+                    'floor_id'  => $order->floor_id,
+                    'details'   => [],
+                    'statement_date' => $order->statement_date,
+                    'po_details'     => $poSummary,
+                ];
+                if (!isset($bomCostingGrpByOrderId[$order_id])) {
+                    continue;
+                }
+                foreach ($bomCostingGrpByOrderId[$order_id] as $itemId => $item) {
+
+                    $stockInfo = collect($stockData[$item->bom_id]??[]);
+
+                    $stockQty = $stockInfo->sum('remaining_qty') ?? 0;
+
+                    // Required quantity
+                    $reqQty = (int) ceil(
+                        (float) $item->unit_consumption * (float) $order->prod_qty
+                    );
+
+                    // Already issued
+                    $alreadyIssuedQty = $alreadyIssuedRequestionsData[$order_id][$item->item_id] ?? 0;
+
+                    // Remaining requisition able qty
+                    $requisitionableQty = max(0, $reqQty - $alreadyIssuedQty);
+
+                    $requisitionables[$orderCode]['details'][$itemId] = [
+                        'order_id'        => $order_id,
+                        'bom_id'          => $item->bom_id,
+                        'uom'             => $item->uom,
+                        'consumption'     => $item->consumption,
+                        'extra_percent'   => $item->extra_percent,
+                        'unit_id'         => $unitId,
+                        'item_id'         => $item->item_id,
+                        'item_name'       => $item->item_name,
+                        'item_description'=> $item->item_description,
+                        'per_unit_cost'   => $item->unit_consumption,
+                        'prod_qty'        => $order->prod_qty,
+                        'req_qty'         => $reqQty,
+                        'total_cost'      => (float) $item->unit_consumption * (float) $order->prod_qty,
+                        'stock'           => $stockQty,
+                        'already_issued'  => $alreadyIssuedQty,
+                        'new_issue'       => min($stockQty, $requisitionableQty),
+                        'checked'         => false,
+                        'stock_info'      => $stockInfo->values(),
+                        'issue_qty'       => 0,
+                        'remarks'         => null,
                     ];
-                });
-            });
-
+                }
+            }
+            // dd($requisitionables);
             return $requisitionables;
             
         } catch (\Exception $e) {
@@ -351,5 +496,125 @@ class SubStoreRequisitionService extends BaseService
         });
         
         return collect($data)->paginate(10);
+    }
+
+    public function getOtherInfoData(array $request)
+    {
+        // dd($request);
+        try {
+            $stockQuery = DB::table('mbm_store_inventory.st_inventory as inv')
+                ->selectRaw("
+                    inv.unit_id, inv.order_id, inv.item_id, inv.po_id, inv.cnt_id, inv.clr_id, inv.size_id, inv.tape_id, inv.size_name, inv.size_length, inv.shade_id, inv.tex_id, inv.thread_brand, inv.bom_id, inv.art_id, inv.remaining_qty, inv.booking_qty, inv.uom_id,
+                    inv.id,
+                    o.order_code, s.stl_no,
+                    CONCAT_WS(
+                        '-',
+                        inv.unit_id, inv.order_id, inv.item_id, IFNULL(inv.po_id, 0), IFNULL(inv.cnt_id, 0), IFNULL(inv.clr_id, 0), IFNULL(inv.size_id, 0), IFNULL(inv.tape_id, 0), IFNULL(inv.size_name, 0), IFNULL(inv.size_length, 0), IFNULL(inv.shade_id, 0), IFNULL(inv.tex_id, 0), IFNULL(inv.thread_brand, 0), IFNULL(inv.bom_id, 0), IFNULL(inv.art_id, 0)
+                    ) as group_key
+                ")
+                ->join('mbm_store_inventory.st_accessories_details as ad', 'inv.acc_code', 'ad.barcode')
+                ->leftJoin('mr_order_entry as o', 'inv.order_id', 'o.order_id')
+                ->leftJoin('mr_style as s', 'o.mr_style_stl_id', 's.stl_id')
+                ->where('inv.remaining_qty', '>', 0)
+                ->where('inv.unit_id', $request['unit_id'])
+                ->where('inv.item_id', $request['item_id']);
+            if(!empty($request['inv_id'])) {
+                $stockQuery->whereNotIn('inv.id', $request['inv_id']);
+            }
+            // filter
+
+            $stocks = $stockQuery->get();
+            // dd($stocks);
+            $poIds = collect($stocks)->where('po_id', '>', 0)->pluck('po_id')->unique()->values();
+            $getPo = [];
+            if(!empty($poIds)) {
+                $getPo = DB::table('mr_purchase_order')
+                    ->whereIn('po_id', $poIds)
+                    ->pluck('po_no', 'po_id');
+            }
+            $items = item_by_id();
+            $colors = material_color_by_id();
+            $articles = article_by_id();
+            $uoms = uom_by_id();
+            $shades = thread_shade_by_id();
+            $texs = thread_tex_by_id();
+            $threadBrands = thread_brand_by_id();
+            $tapes = tape_color_by_id();
+            $sizes = size_by_id();
+            $country = country_by_id();
+
+            $stockData = $stocks->map(function ($q) use (
+                $items, $colors, $articles, $uoms,
+                $shades, $texs, $tapes, $sizes,
+                $threadBrands, $getPo, $country
+            ) {
+                $item = $items[$q->item_id] ?? null;
+
+                $q->item_name     = $item->item_name ?? null;
+                $q->item_category = $item->mcat_id ?? null;
+                $q->uom_name      = $uoms[$q->uom_id]->measurement_name ?? null;
+                $q->art_name      = $articles[$q->art_id]->art_name ?? null;
+
+                $q->clr_name     = $colors[$q->clr_id]->clr_name ?? null;
+                $q->shade_name   = $shades[$q->shade_id]->shade_name ?? null;
+                $q->tex_name     = $texs[$q->tex_id]->tex_name ?? null;
+                $q->thread_brand = $threadBrands[$q->thread_brand]->name ?? null;
+                $q->tape_name    = $tapes[$q->tape_id]->tape_color ?? null;
+                $q->size_name    = $sizes[$q->size_id]->mr_product_pallete_name ?? null;
+                $q->country_name = $country[$q->cnt_id]->cnt_name ?? null;
+
+                $q->size_length_size = $q->size_length ?? null;
+                $q->poNo             = $getPo[$q->po_id] ?? null;
+
+                /* =====================
+                   DESCRIPTION BUILDER
+                ====================== */
+                $q->description = collect([
+                    'PO'      => $q->poNo,
+                    'Country' => $q->country_name,
+                    'Color'   => $q->clr_name,
+                    'Size'    => $q->size_name,
+                    'Length'  => $q->size_length,
+                    'Tape'    => $q->tape_name,
+                    'Shade'   => $q->shade_name,
+                    'Brand'   => $q->thread_brand,
+                    'Tex'     => $q->tex_name,
+                ])
+                    ->filter()
+                    ->map(fn ($v, $k) => "{$k}: {$v}")
+                    ->implode(', ');
+                // dd($q->description);
+                $q->issue_inv     = 0;
+                $q->issue_booking = 0;
+                $q->checked       = false;
+
+                /* =====================
+                   CLEANUP (CORRECT)
+                ====================== */
+                unset(
+                    $q->po_id,
+                    $q->cnt_id,
+                    $q->art_id,
+                    $q->clr_id,
+                    $q->size_id,
+                    $q->tape_id,
+                    $q->shade_id,
+                    $q->uom_id
+                );
+
+                return $q;
+            });
+            // dd($stockData);
+            return response()->json([
+                'type' => 'success',
+                'values' => $stockData
+            ]);
+        } catch (\Exception $e) {
+            // dd($e->getMessage());
+            return response()->json([
+                'type' => 'error',
+                'message' => $e->getMessage()
+            ]);
+        }
     }
 }

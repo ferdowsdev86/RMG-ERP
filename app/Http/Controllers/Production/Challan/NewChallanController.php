@@ -988,7 +988,8 @@ class NewChallanController extends Controller
                 // Sum transferable_qty from rolls
                 // dd($request->rolls);
                 // $transfer_qty = collect($request->rolls)->sum('transfer_qty');
-                $transfer_qty = collect($request->rolls)->sum('transferable_qty');
+                // $transfer_qty = collect($request->rolls)->sum('transferable_qty');
+                $transfer_qty = collect($request->rolls)->sum('transfering_qty');
             } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 2 && $request->challan_source == 1) {
                 // Sum transfer_qty from accessories
                 $transfer_qty = collect($request->accessories)->sum('transfer_qty');
@@ -1005,7 +1006,8 @@ class NewChallanController extends Controller
             $transfer_qty = is_numeric($transfer_qty) ? max(0, (float) $transfer_qty) : 0;
             $totalRollQty = $request->total_roll_qty;
             if ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit != 16 && empty($request->os_unit_id)) {
-                $totalRollQty = collect($request->rolls)->sum('transferable_qty');
+                // $totalRollQty = collect($request->rolls)->sum('transferable_qty');
+                $transfer_qty = collect($request->rolls)->sum('transfering_qty');
             }
 
             $pr_challan_master_id = DB::table('mbm_production.pr_challan_master')->insertGetId([
@@ -1056,7 +1058,7 @@ class NewChallanController extends Controller
             if (isset($request->tracking_id)) {
                 DB::table('tracking_booking')->where('id', $request->tracking_id)->update(['vehicle_no' => $request->vehicle_no, 'truck_load_date' => $request->challan_date]);
             }
-
+           
             if($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit == -1) {
                 $pr_challan_child_general = [];
                 foreach ($request->order as $order) {
@@ -1706,6 +1708,7 @@ class NewChallanController extends Controller
                         }
                     }
                 } elseif ($request->challan_type == 3 && $request->rm_garment == 1 && $request->material_type == 1 && $request->to_unit != 16 && empty($request->os_unit_id)) { // FABRIC TRANSFER TO REGULAR UNIT
+                    
                     if ($pr_challan_master_id) {
                         $challanMaster = PrChallanMaster::find($pr_challan_master_id);
                         
@@ -1731,6 +1734,72 @@ class NewChallanController extends Controller
                                             ->all();
                     }
 
+                    $newFCR = [];
+                    $newStInv = [];
+
+                    $rollsByRollNo = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                            ->whereIn('f.roll_no', collect($request->rolls)->pluck('roll_no')->toArray())
+                            ->selectRaw("f.id, f.warehouse_id, f.bin_id as f_bin_id, f.roll_no")
+                            ->orderBy('f.id','asc')
+                            ->get()->keyBy('roll_no');
+
+                    foreach ($request->rolls as $roll) {
+                        // dd($request->rolls);
+                        if($roll['transferable_qty'] > 0 && (($roll['transferable_qty'] - $roll['transfering_qty']) > 0))
+                        {
+                            $newFCR[] = $roll['roll_no'];
+                            $newStInv[] = $roll['roll_no'];
+                        }
+                    }
+
+                    // Clone Fabric Color Rolls
+                    $cloneRolls = FabricColorRoll::whereIn('roll_no',$newFCR)->get();
+                    $newRoll = [];
+                    $cloneDate = date('Y-m-d H:i:s');
+                    if(!$cloneRolls->isEmpty()) {
+                        $clonedFCRIds = [];
+                        foreach ($cloneRolls as $roll) {
+                            $rollData = collect($request->rolls)->where('roll_no',$roll->roll_no)->first();
+                            $newRollNo = $roll->roll_no . '02';
+                            $newRoll[$roll->roll_no] = $newRollNo;
+                            $clonedRoll = $roll->replicate();
+                            $clonedRoll->roll_no = $newRollNo;
+                            $clonedRoll->inv_yds = $rollData['transferable_qty'] - ($rollData['transfering_qty'] ?? 0);
+                            $clonedRoll->inv_mtr =  round($clonedRoll->inv_yds * 0.9144, 2);
+                            $clonedRoll->act_yds = null;
+                            $clonedRoll->created_at = $cloneDate;
+                            $clonedRoll->updated_at = $cloneDate;
+                            $clonedRoll->ref_fcr_id = $rollsByRollNo[$roll->roll_no]->id;
+                            $clonedRoll->unit_id = null;
+                            $clonedRoll->inp_from_unit_id = (int) $request->unit;
+                            $clonedRoll->inp_to_unit_id = (int) $request->to_unit;
+                            $clonedRoll->save();
+                            $clonedFCRIds[] = $clonedRoll->id;
+                        }
+                    }
+
+                    //Clone St Inventory
+                    $cloneStInvs = StInventory::whereIn('roll', $newStInv)->get();
+                    // dd($cloneStInvs);
+                    if(!$cloneStInvs->isEmpty()) {
+                    foreach ($cloneStInvs as $stInv) {
+                            $rollData = collect($request->rolls)->where('roll', $stInv->roll_no)->first();
+                            $clonedStInv = $stInv->replicate();
+                            $clonedStInv->roll = $newRoll[$stInv->roll] ?? $stInv->roll . '02';
+                            $clonedStInv->qty =  $rollData['transferable_qty'] - ($rollData['transfering_qty'] ?? 0);
+                            $clonedStInv->remaining_qty =  $rollData['transferable_qty'] - ($rollData['transfering_qty'] ?? 0);
+                            $clonedStInv->issued_qty = 0;
+                            $clonedStInv->laysheet_remaining_qty = null;
+                            $clonedStInv->laysheet_status = 0;
+                            $clonedStInv->created_at = $cloneDate;
+                            $clonedStInv->updated_at = $cloneDate;
+                            $clonedStInv->unit_id = null;
+                            $clonedStInv->inp_from_unit_id = (int) $request->unit;
+                            $clonedStInv->inp_to_unit_id = (int) $request->to_unit;
+                            $clonedStInv->save();
+                        }
+                    }
+
                     $rolls = DB::table('mbm_store_inventory.fabric_color_rolls as f')
                             ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
                             ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
@@ -1750,15 +1819,52 @@ class NewChallanController extends Controller
 
                     $rollsByRollNo = $rolls->keyBy('roll_no');
 
+                    $partialTransferedMainRolls = [];
+                    collect($challan_rolls)->map(function ($item) use (&$partialTransferedMainRolls) {
+                        if (round($item['transferable_qty'], 2) != round($item['transfering_qty'], 2)) {
+                            $partialTransferedMainRolls[] = $item['roll_no'];
+                        }
+                    });
+
+                    if (!empty($partialTransferedMainRolls)) {
+                        foreach ($partialTransferedMainRolls as $roll) {
+                            $clnRoll = collect($challan_rolls)
+                                ->where('roll_no', $roll)
+                                ->first();
+
+                            if (!$clnRoll) {
+                                continue;
+                            }
+
+                            $deductQty = round(
+                                (float) $clnRoll['transferable_qty'] - (float) $clnRoll['transfering_qty'],
+                                2
+                            );
+
+                            if ($deductQty <= 0) {
+                                continue;
+                            }
+
+                            DB::table('mbm_store_inventory.st_inventory')
+                                ->where('roll', $roll)
+                                ->decrement('remaining_qty', $deductQty);
+                        }
+                    }
+
                     DB::table('mbm_production.pr_challan_child_general')->insert( // INSERTING ROLLS TO CHILD GENERAL TABLE
                         collect($challan_rolls)
                             ->map(function ($item) use ($rollsByRollNo) { // ASSIGN NEW ELEMENT AND REMOVE SOME ELEMENT FORM $item
                                 // ASSIGNING
-                                $item['transfer_qty'] = $item["transferable_qty"];
-                                $item['warehouse_id'] = $rollsByRollNo[$item['roll_no']]->warehouse_id;
-                                $item['bin_id'] = $rollsByRollNo[$item['roll_no']]->f_bin_id;
+                                if (round($item['transferable_qty'], 2) != round($item["transfering_qty"], 2)) {
+                                    $item['roll_no'] = $item['roll_no'] . '02';
+                                    $item['is_partial'] = true;
+                                }
+                                $item['transfer_qty'] = $item["transfering_qty"];
+                                $item['warehouse_id'] = $rollsByRollNo[$item['roll_no']]->warehouse_id ?? null;
+                                $item['bin_id'] = $rollsByRollNo[$item['roll_no']]->f_bin_id ?? null;
                                 
                                 // REMOVING
+                                unset($item["transfering_qty"]);
                                 unset($item["transferable_qty"]);
                                 unset($item["gi_order_id"]);
                                 unset($item["gi_order_code"]);
@@ -1772,7 +1878,10 @@ class NewChallanController extends Controller
                     // dd($bin_rolls);
 
                     $rollIds = collect($rolls)->pluck('id')->all();//plucked all roll ids
-                    $rollNos = collect($rolls)->pluck('roll_no')->all();
+                    $rollNos = collect($rolls)->pluck('roll_no')->filter(function ($item) use ($partialTransferedMainRolls) {
+                        return !in_array($item, $partialTransferedMainRolls);
+                    })->all();
+                    
                     if($bin_rolls->count() > 0) { // binned roll selected, MAKE FABRIC FLOTABLE
                         DB::table("mbm_store_inventory.st_inventory as i")
                             ->whereIn('roll', (array) $rollNos) // ensures array
@@ -1800,14 +1909,18 @@ class NewChallanController extends Controller
                     $challnRolls = [];
 
                     foreach ($rolls as $key => $roll) {
+                        $fcrId = $roll->id;
+                        if (in_array($roll->roll_no, $partialTransferedMainRolls)) {
+                            $newRoll = DB::table("mbm_store_inventory.fabric_color_rolls")->select('id')->where("roll_no", $roll->roll_no . '02')->get()->first();
+                            $fcrId = $newRoll->id;
+                        }
                         $challnRolls[] = collect($roll)->only([
                             'bin_id', 'art_id', 'pm_clr_id', 'pm_clr_name', 'pm_clr_addt_name', 'pm_clr_code', 'aw_clr_id', 'aw_clr_name',
                             'aw_clr_addt_name', 'aw_clr_code', 'sup_roll_no', 'cutable_width', 'inv_width', 'act_width', 'inv_yds',
                             'act_yds', 'inv_mtr', 'lot_no', 'shrinkage_group', 'shade', 'fp_status', 'wash_shrinkage_status','unit_id','inspection_result_id'
-                        ])->merge(['tc_id' => $pr_challan_master_id, 'fcr_id' => $roll->id,'challan_type'=>2,'created_at' => date('Y-m-d H:i:s')])->all();
+                        ])->merge(['tc_id' => $pr_challan_master_id, 'fcr_id' => $fcrId,'challan_type'=>2,'created_at' => date('Y-m-d H:i:s')])->all();
                     }
-                    if(count($challnRolls))
-                    {
+                    if(count($challnRolls)) {
                         TransferChallanRoll::insert($challnRolls);
                     }
 

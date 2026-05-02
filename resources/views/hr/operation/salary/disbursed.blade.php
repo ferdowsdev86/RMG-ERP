@@ -385,7 +385,7 @@
                                         </font>
                                         </span>
                                     </p>
-                                    @if($emp->as_location == 7)
+                                    @if(array_key_exists($emp->as_id, $salaryAddDeduct))
                                         
                                         <p style="margin:0;padding:0px 2px;">
                                             <span style="text-align: left; width: 65%; float: left;  white-space: wrap;">খাবার বাবদ কর্তন </span>

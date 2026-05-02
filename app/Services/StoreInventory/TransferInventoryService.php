@@ -353,7 +353,8 @@ class TransferInventoryService
         }
         $serial = 1;
         return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, o2.order_code as gi_order_code, o2.order_id as gi_order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,
-                    CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END as transferable_qty,
+                    ROUND(CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END, 2) as transferable_qty,
+                    ROUND(CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END, 2) as transfering_qty,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
                     CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,
                      c.pm_clr_id as clr_id,inv.bin_id")

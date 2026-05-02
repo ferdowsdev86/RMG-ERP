@@ -980,6 +980,7 @@
                                             <th class="bg-primary sticky-head text-center">Color</th>
                                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Transferable (Yds)</th>
+                                            <th class="bg-primary sticky-head text-center">Transfering (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Four Point</th>
                                             <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
                                             <th class="bg-primary sticky-head text-center">BIN</th>
@@ -1064,6 +1065,10 @@
                                                         <td class="text-center">{{ roll.after_clr_group_name }}</td>
                                                         <td class="text-center">{{ roll.inv_yds }}</td>
                                                         <td class="text-center">{{ roll.transferable_qty }}</td>
+                                                        <td class="text-center">
+                                                            <input v-if="roll.checked" class="form-control" style="    border: 1px solid #efefef; background: beige;" type="number" v-model="roll.transfering_qty" :id="`transfering_qty_${i}_${j}`" />
+                                                            <template v-else>{{ roll.transfering_qty }}</template>
+                                                        </td>
                                                         <td class="text-center" :class="parseInt(roll.fp_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.fp_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="parseInt(roll.wash_shrinkage_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{ roll.bin_id ? 'Yes' : 'No' }}</td>

@@ -236,8 +236,10 @@ class PurchaseController extends BaseController
                 $po->g_invoice = $bill->pluck('invoice_file') ?? null;
                 $po->g_vat = $bill->pluck('vat_file') ?? null;
                 $po->bill_amount = $bill->sum('bill_amount');
+                $po->sub_total_amount = $bill->sum('sub_total_amount');
                 $po->bill_vat_amount = $bill->sum('vat_amount');
                 $po->bill_tax_amount = $bill->sum('tax_amount');
+                $po->bill_exclude_vat = $bill->sum('sub_total_amount');
                 $vat_comp = $po->vat_compliance == 1 ? $po->bill_vat_amount : 0;
                 $po->payable = number_format($po->bill_amount - $vat_comp - $po->bill_tax_amount);
             }

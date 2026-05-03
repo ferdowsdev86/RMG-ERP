@@ -1814,11 +1814,17 @@ class SupportController extends Controller
                     '08:00:00' => [
                         ['out_time_start' => '01:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
                     ],
+                    '09:00:00' => [
+                        ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
                     '11:00:00' => [
                         ['out_time_start' => '04:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
                     ],
                     '14:00:00' => [
                         ['out_time_start' => '07:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
+                    ],
+                    '15:00:00' => [
+                        ['out_time_start' => '08:00:00', 'out_time_end' => null, 'amount' => 100, 'day_offset' => 1],
                     ],
                 ];
             }

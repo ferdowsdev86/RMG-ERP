@@ -5202,7 +5202,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.qty')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
@@ -5529,9 +5529,9 @@ class GateIn2InventoryController extends Controller
 
                 ->whereIn('f.roll_type', [1,2,3])
 
-                ->where("f.unit_id", request()->unit)
+                ->whereIn("f.unit_id", request()->units)
 
-                ->where("inv.unit_id", request()->unit)
+                ->whereIn("inv.unit_id", request()->units)
 
                 ->whereNotNull("inv.roll")
                 ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
@@ -5807,8 +5807,8 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
-                        ->where("inv.unit_id", (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
+                        ->whereIn("inv.unit_id", request()->units)
                         ->where("f.is_liability", true)
                         ->where('gi.packing_status', 2);
                         // ->where('f.inv_yds', '>', 0);

@@ -9379,7 +9379,7 @@ class GateIn2InventoryController extends Controller
                         $q->whereIn("g.id", $request->gi_ids);
                     })
                     ->where(DB::raw("COALESCE(f.order_id, f.gi_order_id)"), (int)$request->order_id)
-                    ->where('f.unit_id', (int)$request->unit_id)
+                    ->whereIn('f.unit_id', $request->units)
                     ->whereIn('f.roll_type', [1, 3])
                     ->when($clrId, function($q) use ($clrId) {
                         $q->where('f.aw_clr_id', $clrId);
@@ -9446,7 +9446,7 @@ class GateIn2InventoryController extends Controller
                         $q->whereIn("g.id", $request->gi_ids);
                     })
                     ->where('inv.order_id', (int)$request->order_id)
-                    ->where('inv.unit_id', (int)$request->unit_id)
+                    ->whereIn('inv.unit_id', $request->units)
                     ->when($clrId, function($q) use ($clrId) {
                         $q->where('inv.clr_id', $clrId);
                     }, function ($q) {

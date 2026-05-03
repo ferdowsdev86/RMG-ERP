@@ -164,6 +164,7 @@ class ManagementReportBuilderController extends Controller
                 'a.wash_receive_qty',
                 'a.wash_delivery_qty',
                 DB::raw("'0' as stl_flag"),
+                DB::raw("'regular' as category"),
                 // DB::raw("'1' as ord_flag"),
                 DB::raw("'0' as po_cutting"),
                 DB::raw("'0' as sewing_in"),
@@ -242,6 +243,7 @@ class ManagementReportBuilderController extends Controller
                 'a.wash_receive_qty as wash_in',
                 'a.wash_delivery_qty as po_wash',
                 DB::raw("'0' as stl_flag"),
+                DB::raw("'regular' as category"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '1' THEN dp.prod_qty ELSE 0 END) as po_cutting"),
                 DB::raw("SUM(CASE WHEN dp.status = 'In' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as sewing_in"),
                 DB::raw("SUM(CASE WHEN dp.status = 'Out' AND dp.mr_operation_type_id = '2' THEN dp.prod_qty ELSE 0 END) as po_sewing"),
@@ -309,6 +311,82 @@ class ManagementReportBuilderController extends Controller
 
         $prodPo = $prodPoQuery->groupBy('a.po_id')->get();
 
+        // gsl production
+        $gslProdPoQuery = DB::table('mr_purchase_order as a')
+            ->select(
+                'b.order_month as month',
+                'b.order_year',
+                'b.pcd as pcd_date',
+                'b.order_code as order_no',
+                'b.unit_id',
+                'b.mr_buyer_b_id as b_id',
+                'b.mr_style_stl_id as stl_id',
+                'b.order_id',
+                'b.order_delivery_date',
+                'b.order_qty',
+                'b.mr_season_se_id',
+                'a.po_no',
+                'a.po_id',
+                'a.clr_id',
+                'a.po_ex_fty',
+                'a.po_qty',
+                's.stl_no',
+                DB::raw("'gsl' as category"),
+                DB::raw("'0' as stl_flag"),
+                DB::raw("SUM(cutting_qty) as po_cutting"),
+                DB::raw("SUM(wash_send) as wash_in"),
+                DB::raw("SUM(wash_qty) as po_wash"),
+                DB::raw("'0' as sewing_in"),
+                DB::raw("SUM(sewing_qty) as po_sewing"),
+                DB::raw("'0' as finishing_in"),
+                DB::raw("SUM(finish_qty) as po_finishing"),
+                DB::raw("SUM(packing_qty) as po_packing"),
+                DB::raw("SUM(ship_qty) as po_ship_qty"),
+                'a.po_delivery_country'
+            )
+            ->join('mr_order_entry as b', 'a.mr_order_entry_order_id', '=', 'b.order_id')
+            ->join('mr_style as s', 'b.mr_style_stl_id', '=', 's.stl_id');
+        $gslProdPoQuery->join('mbm_os.os_daily_productions as dp', 'a.po_id', '=', 'dp.po_id');
+
+        $gslProdPoQuery->whereNotNull('a.po_no')
+            ->whereNotNull('a.po_qty')
+            ->when(isset($input['stl_id']), function ($q) use ($input) {
+                $q->where('s.stl_id', $input['stl_id']);
+            })
+            ->when(isset($input['buyer_id']), function ($q) use ($input) {
+                $q->where('b.mr_buyer_b_id', $input['buyer_id']);
+            })
+            ->when(isset($input['order_id']) && $input['order_id'] != '', function ($q) use ($input) {
+                $q->where('a.mr_order_entry_order_id', $input['order_id']);
+            })
+            ->when(isset($input['os_order_id']) && $input['os_order_id'] != '', function ($q) use ($input) {
+                $q->where('dp.os_order_id', $input['os_order_id']);
+            })
+            ->when(isset($input['stl_no']) && !empty($input['stl_no']), function ($q) use ($input) {
+                $q->where('s.stl_no', 'like', '%'.$input['stl_no'].'%');
+            })
+            ->when(isset($input['po_no']) && $input['po_no'] != '', function ($q) use ($input) {
+                $q->where('a.po_no', 'like', '%'.$input['po_no'].'%');
+            });
+
+        if($shipFlag == 1){
+            if($fromToStatus == 0) {
+                $gslProdPoQuery->where(function ($o) use ($from_date, $to_date) {
+                    $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                });
+            }
+           
+        }else{
+            $gslProdPoQuery->where(function ($o) use ($from_date, $to_date, $prodPoIds) {
+                $o->whereBetween('a.po_ex_fty', [$from_date, $to_date]);
+                if(count($prodPoIds) > 0){
+                    $o->orWhereIn('a.po_id', $prodPoIds);
+                }
+            });
+        }
+
+        $gslProdPo = $gslProdPoQuery->groupBy('a.po_id')->get();
+        // dd($gslProdPo);
         $getStlIds = collect($prodPo)->pluck('stl_id')->unique()->values();
         if(count($getStlIds) > 0){
             $getStlProd = DB::table('mr_style')
@@ -373,7 +451,7 @@ class ManagementReportBuilderController extends Controller
         $sevenDayBefore = date('Y-m-d',strtotime($from_date. ' -7 days'));
         $orderIds = collect($prodPo)->pluck('order_id')->unique()->all();
 
-        $prodPo = collect($prodPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo,
+        $prodPo = collect($prodPo)->merge($gslProdPo)->sortBy('po_ex_fty')->groupBy('order_id')->map(function($q)use($units, $buyers, $colors, $st_issue, $pi_data, $sevenDayBefore, $todayProdPo,
          $countries,$getSeason, $getProductType, $getStlProd){
             $order_data = collect($q)->first();
             $order = (object)[];
@@ -436,10 +514,18 @@ class ManagementReportBuilderController extends Controller
                 }
                 $p->clr_name = Str::limit($colors[$p->clr_id]->clr_name, 10)??'';
                 $p->full_clr_name = $colors[$p->clr_id]->clr_name??'';
-                $p->cutting_wip = $p->po_cutting - $p->sewing_in;
-                $p->sewing_wip = $p->sewing_in - $p->po_sewing;
-                $p->wash_wip = $p->wash_in - $p->po_wash;
-                $p->finishing_wip = $p->finishing_in > 0 && $p->po_finishing > 0 ?  $p->finishing_in - $p->po_finishing : 0;
+                if($p->category == 'gsl') {
+                    $p->cutting_wip = $p->po_cutting - $p->po_sewing;
+                    $p->sewing_wip = $p->po_cutting > 0?($p->po_cutting - $p->po_sewing):0;
+                    $p->wash_wip = $p->wash_in - $p->po_wash;
+                    $p->finishing_wip = $p->po_wash > 0?($p->po_wash - $p->po_finishing) : 0;
+                }else{
+                    $p->cutting_wip = $p->po_cutting - $p->sewing_in;
+                    $p->sewing_wip = $p->sewing_in - $p->po_sewing;
+                    $p->wash_wip = $p->wash_in - $p->po_wash;
+                    $p->finishing_wip = $p->finishing_in > 0 && $p->po_finishing > 0 ?  $p->finishing_in - $p->po_finishing : 0;
+                }
+                
                 $p->country = $countries[$p->po_delivery_country]->cnt_name;
                 $fg_stock = abs($p->finishing_wip) - $p->po_ship_qty;
                 $p->fg_stock = $fg_stock > 0 ? $fg_stock : 0;
@@ -1198,116 +1284,176 @@ class ManagementReportBuilderController extends Controller
     {
         // dd($request->all());
         try {
+            $oprId = $request->opr_id;
             // DB::enableQueryLog();
-            $getData = DB::table('daily_productions as dp')
-                ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name',
-                    // 'dp.status',
-                    DB::raw("CASE
-                        WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
-                            AND dp.mr_operation_type_id = " . LINE::OPR_WASH . "
-                            AND dp.status = 'IN' THEN 'IN'
+            if($request->category == 'gsl') {
+                $getProData = DB::table('mbm_os.os_daily_productions as dp')
+                    ->select('dp.*', 'ou.unit_name', 'oo.type', 'ou.fty_code')
+                    ->leftJoin('mbm_os.os_orders as oo', 'dp.os_order_id', 'oo.id')
+                    ->leftJoin('mbm_os.os_units as ou', 'oo.os_unit_id', 'ou.id')
+                    ->where('dp.po_id', $request->po_id)
+                    ->orderBy('oo.os_unit_id', 'asc')
+                    ->get();
 
-                        WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
-                            AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . "
-                            AND dp.status = 'IN' THEN 'OUT'
-
-                        ELSE dp.status
-                    END as status"),
-
-                    DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"),
-                    DB::raw("CASE 
-                            WHEN dp.status = 'Out' AND dp.mr_operation_type_id = 2 
-                            THEN EXISTS (
-                                SELECT 1
-                                FROM mbm_ie.day_efficiency_snap snp
-                                WHERE snp.report_date = dp.prod_date
-                                AND snp.unit_id = dp.prod_unit_id
-                            )
-                            ELSE 0
-                        END as is_edit_disable")
-                )
-                ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
-                // ->leftJoin('mbm_ie.day_efficiency_snap as snp', function ($on) {
-                //     $on->on('snp.report_date', '=', 'dp.prod_date')
-                //     ->on('snp.unit_id', '=', 'dp.prod_unit_id');
-                // })
-                ->where('dp.po_id', $request->po_id)
-                ->when((int)$request->opr_id != LINE::OPR_WASH, function ($query) use ($request) {
-                    $query->where('dp.mr_operation_type_id', $request->opr_id);
-                })
-                ->when((int)$request->opr_id == LINE::OPR_WASH, function ($query) {
-                    $query->where('dp.status', 'IN')->whereIn('dp.mr_operation_type_id', [LINE::OPR_WASH, LINE::OPR_FINISHING]);
-                })
-                ->where('dp.prod_unit_id', $request->prod_unit_id)
-                ->where('dp.prod_qty', '>', 0)
-                ->orderBy('dp.status', 'asc')
-                ->orderBy('dp.created_at', 'desc')
-                ->get()->map(function ($item) {
-                    $item->is_edit_disable = ($item->is_edit_disable == "0") ? false : true; 
-                    return $item;
-                })
-                ->toArray();
-                
-            // dd(DB::getQueryLog());
-            if(count($getData) > 0){
-                $userId = array_unique(array_column($getData, 'created_by'));
-                $prodIds = array_unique(array_column($getData, 'id'));
-                $activity = DB::table('mbm_production.production_activity as pa')
-                    ->select('pa.production_id', 'pa.old_qty', 'pa.new_qty', 'u.name as created_by', 'pa.created_at')
-                    ->leftJoin('users as u', 'pa.created_by', 'u.id')
-                    ->whereIn('pa.production_id', $prodIds)
-                    ->orderBy('pa.id', 'asc')
-                    ->get()
-                    ->groupBy('production_id', true);
-
-                $users = DB::table('users')->whereIn('id', $userId)->pluck('name', 'id')->all();
-
-                $floor = floor_by_id();
-                $line = line_by_id();
-                $getData = collect($getData)->groupBy('status', true)->map(function($data)use($users, $floor, $line, $activity){
-                    $p = (object)[];
-                    $p->values = collect($data)->map(function($q)use($users, $floor, $line, $activity){
-                        if($q->updated_by != null){
-                            $name = $users[$q->updated_by]??null;
-                            $crated_at = date('Y-m-d', strtotime($q->updated_at));
-                        }
-                        if(!isset($name) || $name == null){
-                            $name = $users[$q->created_by]??null;
-                        }
-                        if(!isset($crated_at) || $crated_at == null){
-                            $crated_at = date('Y-m-d', strtotime($q->created_at));
-                        }
-                        $q->name = $name;
-                        $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
-                        $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
-                        $q->created_at = $crated_at;
+                $userId = collect($getProData)->pluck('created_by')->filter()->unique()->values();
+                $users = [];
+                if(count($userId) > 0) {
+                    $users = DB::table('users')->whereIn('id', $userId)->pluck('name', 'id')->all();
+                }
+                $getData = [];
+                if($request->opr_id == 9) {
+                    $inValues = collect($getProData)->map(function($q)use($users, $oprId){
+                        $q->name = $users[$q->created_by]??null;
+                        $q->floor_name = '-';
+                        $q->line_name = $q->fty_code;
+                        $q->created_at = date('Y-m-d', strtotime($q->created_at));
                         $q->edit_category = 'existing';
-                        $q->history = $activity[$q->id]??null;
+                        $q->prod_qty = $q->wash_send;
+                        $q->history = null;
                         return $q;
-                    })->values();
-                    $p->total = collect($p->values)->sum('prod_qty')??0;
-                    return $p;
-                });
-            }
+                    })->where('prod_qty', '>', 0)->values();
+                    // dd($inValues);
+                    $getData['In'] = (object)[
+                        'values' => $inValues,
+                        'total' =>collect($inValues)->sum('prod_qty')??0
+                    ];
+                }
 
-            if($request->view_type == 'edit'){
-                if($request->opr_id == '1'){
-                    if(count($getData) == 0){
-                        $getData['Out']->values = [];
+                $outValues = collect($getProData)->map(function($q)use($users, $oprId){
+                    $q->name = $users[$q->created_by]??null;
+                    $q->floor_name = '-';
+                    $q->line_name = $q->fty_code;
+                    $q->created_at = date('Y-m-d', strtotime($q->created_at));
+                    $q->edit_category = 'existing';
+                    if($oprId == 1) {
+                        $q->prod_qty = $q->cutting_qty;
+                    }elseif($oprId == 2) {
+                        $q->prod_qty = $q->sewing_qty;
+                    }elseif($oprId == 3) {
+                        $q->prod_qty = $q->finish_qty;
+                    }elseif($oprId == 9) {
+                        $q->prod_qty = $q->wash_qty;
                     }
-                }else{
-                    if(count($getData) < 2){
-                        if(!isset($getData['In'])){
-                            $getData['In'] = new \stdClass();
-                            $getData['In']->values = [];
-                        }
-                        if(!isset($getData['Out'])){
-                            $getData['Out'] = new \stdClass();
+                    $q->history = null;
+                    return $q;
+                })->where('prod_qty', '>', 0)->values();
+
+                $getData['Out'] = (object)[
+                    'values' => $outValues,
+                    'total' =>collect($outValues)->sum('prod_qty')??0
+                ];
+            } else {
+                $getData = DB::table('daily_productions as dp')
+                    ->select('pt.hr_floor_id', 'pt.hr_line_id', 'dp.e_clr_name',
+                        // 'dp.status',
+                        DB::raw("CASE
+                            WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
+                                AND dp.mr_operation_type_id = " . LINE::OPR_WASH . "
+                                AND dp.status = 'IN' THEN 'IN'
+
+                            WHEN {$request->opr_id} = " . LINE::OPR_WASH . "
+                                AND dp.mr_operation_type_id = " . LINE::OPR_FINISHING . "
+                                AND dp.status = 'IN' THEN 'OUT'
+
+                            ELSE dp.status
+                        END as status"),
+
+                        DB::raw("(dp.prod_qty - dp.rewash_qty) as prod_qty"), 'dp.created_by', 'dp.updated_by', 'dp.created_at', 'dp.updated_at', 'dp.prod_date', 'dp.pt_daily_line_target_id', 'dp.id', DB::raw("(dp.prod_qty - dp.rewash_qty) as existing_qty"),
+                        DB::raw("CASE 
+                                WHEN dp.status = 'Out' AND dp.mr_operation_type_id = 2 
+                                THEN EXISTS (
+                                    SELECT 1
+                                    FROM mbm_ie.day_efficiency_snap snp
+                                    WHERE snp.report_date = dp.prod_date
+                                    AND snp.unit_id = dp.prod_unit_id
+                                )
+                                ELSE 0
+                            END as is_edit_disable")
+                    )
+                    ->leftJoin('pt_sewing_daily_line_targets as pt', 'dp.pt_daily_line_target_id', 'pt.id')
+                    // ->leftJoin('mbm_ie.day_efficiency_snap as snp', function ($on) {
+                    //     $on->on('snp.report_date', '=', 'dp.prod_date')
+                    //     ->on('snp.unit_id', '=', 'dp.prod_unit_id');
+                    // })
+                    ->where('dp.po_id', $request->po_id)
+                    ->when((int)$request->opr_id != LINE::OPR_WASH, function ($query) use ($request) {
+                        $query->where('dp.mr_operation_type_id', $request->opr_id);
+                    })
+                    ->when((int)$request->opr_id == LINE::OPR_WASH, function ($query) {
+                        $query->where('dp.status', 'IN')->whereIn('dp.mr_operation_type_id', [LINE::OPR_WASH, LINE::OPR_FINISHING]);
+                    })
+                    ->where('dp.prod_unit_id', $request->prod_unit_id)
+                    ->where('dp.prod_qty', '>', 0)
+                    ->orderBy('dp.status', 'asc')
+                    ->orderBy('dp.created_at', 'desc')
+                    ->get()->map(function ($item) {
+                        $item->is_edit_disable = ($item->is_edit_disable == "0") ? false : true; 
+                        return $item;
+                    })
+                    ->toArray();
+                    
+                // dd(DB::getQueryLog());
+                if(count($getData) > 0){
+                    $userId = array_unique(array_column($getData, 'created_by'));
+                    $prodIds = array_unique(array_column($getData, 'id'));
+                    $activity = DB::table('mbm_production.production_activity as pa')
+                        ->select('pa.production_id', 'pa.old_qty', 'pa.new_qty', 'u.name as created_by', 'pa.created_at')
+                        ->leftJoin('users as u', 'pa.created_by', 'u.id')
+                        ->whereIn('pa.production_id', $prodIds)
+                        ->orderBy('pa.id', 'asc')
+                        ->get()
+                        ->groupBy('production_id', true);
+
+                    $users = DB::table('users')->whereIn('id', $userId)->pluck('name', 'id')->all();
+
+                    $floor = floor_by_id();
+                    $line = line_by_id();
+                    $getData = collect($getData)->groupBy('status', true)->map(function($data)use($users, $floor, $line, $activity){
+                        $p = (object)[];
+                        $p->values = collect($data)->map(function($q)use($users, $floor, $line, $activity){
+                            if($q->updated_by != null){
+                                $name = $users[$q->updated_by]??null;
+                                $crated_at = date('Y-m-d', strtotime($q->updated_at));
+                            }
+                            if(!isset($name) || $name == null){
+                                $name = $users[$q->created_by]??null;
+                            }
+                            if(!isset($crated_at) || $crated_at == null){
+                                $crated_at = date('Y-m-d', strtotime($q->created_at));
+                            }
+                            $q->name = $name;
+                            $q->floor_name = $floor[$q->hr_floor_id]['hr_floor_name']??'';
+                            $q->line_name = $line[$q->hr_line_id]['hr_line_name']??'';
+                            $q->created_at = $crated_at;
+                            $q->edit_category = 'existing';
+                            $q->history = $activity[$q->id]??null;
+                            return $q;
+                        })->values();
+                        $p->total = collect($p->values)->sum('prod_qty')??0;
+                        return $p;
+                    });
+                }
+
+                if($request->view_type == 'edit'){
+                    if($request->opr_id == '1'){
+                        if(count($getData) == 0){
                             $getData['Out']->values = [];
+                        }
+                    }else{
+                        if(count($getData) < 2){
+                            if(!isset($getData['In'])){
+                                $getData['In'] = new \stdClass();
+                                $getData['In']->values = [];
+                            }
+                            if(!isset($getData['Out'])){
+                                $getData['Out'] = new \stdClass();
+                                $getData['Out']->values = [];
+                            }
                         }
                     }
                 }
             }
+            
             $data['type'] = 'success';
             $data['values'] = $getData;
             if ((int)$request->opr_id == LINE::OPR_WASH) {

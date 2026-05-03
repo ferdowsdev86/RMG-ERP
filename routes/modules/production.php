@@ -14,6 +14,11 @@ Route::group(['prefix' => 'production'], function () {
             Route::patch('cutting-monitoring-report/remarks', 'Reports\CuttingMonitoringReportController@updateRemarks');
         });
 
+        Route::get('production-mtd-report', 'Reports\ProductionMtdReportController@index');
+        Route::get('po-list-select', 'Reports\ProductionMtdReportController@poList');
+        Route::post('production-mtd-report', 'Reports\ProductionMtdReportController@reports');
+        Route::post('production-mtd-report-excel', 'Reports\ProductionMtdReportController@excelDownload');
+
         Route::get('cad-bulk-consumption', 'CADBulkConsumptionAssignController@index');
         Route::get('cad-bulk-consumption-data', 'CADBulkConsumptionAssignController@dataTable');
         Route::post('cad-bulk-consumption-update', 'CADBulkConsumptionAssignController@update');

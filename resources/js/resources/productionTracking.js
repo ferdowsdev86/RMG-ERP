@@ -48,6 +48,8 @@ Vue.component('daily-quality-report', require('../components/ProductionTracking/
 Vue.component('po-wise-production-tracking', require('../components/ProductionTracking/PoWiseProductionTracking.vue').default);
 Vue.component('production-data-bank', require('../components/ProductionTracking/ProductionDataBank.vue').default);
 
+Vue.component('production-mtd-report', require('../components/ProductionTracking/reports/ProductionMtdReport.vue').default);
+
 // qr-generate
 
 Vue.component('prod-qr-generate', require('../components/ProductionTracking/ProdQrGenerate.vue').default);

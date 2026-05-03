@@ -193,9 +193,10 @@
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:30:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'08:00:00', 'message':'Processing'},
-                            {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 09:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 11:00:00', 'status':'warning', 'value':3,'time':'11:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 14:00:00', 'status':'warning', 'value':3,'time':'14:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 15:00:00', 'status':'warning', 'value':3,'time':'15:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Updated Special Category Bill', 'value':4,'status':'warning', 'message':'Processing'},
                         ];
                     }else if(this.setBill.id == 5){
@@ -207,9 +208,10 @@
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 07:00:00', 'status':'warning', 'value':3,'time':'07:30:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'08:00:00', 'message':'Processing'},
-                            {'flag':false, 'name': 'Generate Bill - 08:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 09:00:00', 'status':'warning', 'value':3,'time':'09:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 11:00:00', 'status':'warning', 'value':3,'time':'11:00:00', 'message':'Processing'},
                             {'flag':false, 'name': 'Generate Bill - 14:00:00', 'status':'warning', 'value':3,'time':'14:00:00', 'message':'Processing'},
+                            {'flag':false, 'name': 'Generate Bill - 15:00:00', 'status':'warning', 'value':3,'time':'15:00:00', 'message':'Processing'},
                         ];
                     }else if(this.setBill.id == 2){
                         this.process = [

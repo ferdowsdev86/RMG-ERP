@@ -176,6 +176,11 @@
                 <ImportExportPerformance  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Export Performance Report -->
+            <!-- Start :: UD Accessoreis Import Report -->
+            <div v-else-if="fields.report_type === 'ud_accessories_import_summary'">
+                <UDAccessoriesImportSummary  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: UD Accessoreis Import Report -->
             <!-- Start :: Import Bank Charge Monitoring Report -->
             <div v-else-if="fields.report_type === 'import_bank_charge_monitoring'">
                 <ImportBankChargeMonitoring  :item="getData.data" :fields="fields" />
@@ -4480,6 +4485,7 @@ import ImportAcceptanceMonitoring from "./ImportAcceptanceMonitoring.vue";
 import CashIncentiveMonitoring from "./CashIncentiveMonitoring.vue";
 import ImportOutstanding from "./ImportOutstanding.vue";
 import PaymentStatementGSLReport from "./PaymentStatementGSLReport.vue";
+import UDAccessoriesImportSummary from "./UDAccessoriesImportSummary.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4514,7 +4520,8 @@ export default {
         ImportAcceptanceMonitoring,
         CashIncentiveMonitoring,
         ImportOutstanding,
-        PaymentStatementGSLReport
+        PaymentStatementGSLReport,
+        UDAccessoriesImportSummary
     },
     data() {
         return {
@@ -4596,7 +4603,8 @@ export default {
                 'export_apparel_history',
                 'import_acceptance_monitoring',
                 'import_outstanding',
-                'payment_statement_gsl'
+                'payment_statement_gsl',
+                'ud_accessories_import_summary'
             ],
             previous_balance: 0,
             current_balance: 0,

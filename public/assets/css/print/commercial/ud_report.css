@@ -83,7 +83,7 @@
         page-break-after: always;
     } */
     /* .report-section-fixed{border: 1px solid black !important;padding-bottom: 5px;} */
-    .content-table td{text-align: center;padding: 0 !important;}
+    .content-table td{text-align: center;padding: 2px !important;}
     .content-table td table td{text-align: center;height: 20px !important;font-size: 6pt !important;padding: 3px !important;}
     .last-row-border-bottom tr:nth-child(even) td{border-bottom: 1px solid #000 !important;}
     .each-row-border-bottom td{border-bottom: 1px solid #000 !important;}

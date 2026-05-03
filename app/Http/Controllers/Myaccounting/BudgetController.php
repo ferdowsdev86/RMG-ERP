@@ -299,7 +299,8 @@ class BudgetController extends Controller
         $budgetData = $finance_approve && !$is_admin ? $budgetData : collect($req->all())->flatten(1);
         $cbtId = collect($budgetData)->pluck('cbt_id')->first();
         $cbtcIds = collect($budgetData)->pluck('cbtc_id')->unique()->values()->toArray();
-        // dd($status);
+        $cbtcIds = array_map('intval', $cbtcIds);
+        
         try {
             // update employee budget
             foreach ($budgetData as $key => $ftc) {
@@ -324,36 +325,42 @@ class BudgetController extends Controller
                     }
                     // dd($ftc['cbe_id']);
                     $dt = DB::table('pms.cash_budget_employee')
-                        ->where('id', $ftc['cbe_id'])
+                        ->where('id', (int) $ftc['cbe_id'])
                         ->update($app_data);
                     
-                    if (!$dt) {
-                        DB::rollBack();
-                        $data['message'] = "Something wrong, please reload this page and try again.";
-                        return response()->json($data);
-                    }
+                    // if (!$dt) {
+                    //     DB::rollBack();
+                    //     $data['message'] = "Something wrong, please reload this page and try again.";
+                    //     return response()->json($data);
+                    // }
                 }
             }
-
+            
             $child = DB::table('pms.cash_budget_transfer_child')
                 ->whereIn('id', $cbtcIds)
+                // ->when($hod_approve, function($q){
+                //     $q->where('status', 3);
+                // })
+                // ->when($finance_approve && !$is_admin, function($q){
+                //     $q->where('status', 4);
+                // })
                 ->update(['status' => $status]);
-
-            if (!$child) {
-                DB::rollBack();
-                $data['message'] = "Something wrong, please reload this page and try again..";
-                return response()->json($data);
-            }
-
+            // dd($cbtcIds, $status, $child);
+            // if (!$child) {
+            //     DB::rollBack();
+            //     $data['message'] = "Something wrong, please reload this page and try again..";
+            //     return response()->json($data);
+            // }
+            
             $master = DB::table('pms.cash_budget_transfer')
-                ->where('id', $cbtId)
+                ->where('id', (int) $cbtId)
                 ->update(['status' => $status]);
             
-            if (!$master) {
-                DB::rollBack();
-                $data['message'] = "Something wrong, please reload this page and try again...";
-                return response()->json($data);
-            }
+            // if (!$master) {
+            //     DB::rollBack();
+            //     $data['message'] = "Something wrong, please reload this page and try again...";
+            //     return response()->json($data);
+            // }
 
             // $cbtcData = collect();
 

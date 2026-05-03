@@ -3555,7 +3555,7 @@ class GateIn2InventoryController extends Controller
                 $q->where('g.bin_status', 2)
                   ->orWhere('g.packing_status', 1);
             })
-            ->where('d.unit_id', request()->unit)
+            ->whereIn('d.unit_id', request()->units)
             ->when(!is_null($buyerId), function ($q) use ($buyerId) {
                 $q->where('b.b_id', $buyerId);
             });
@@ -5202,7 +5202,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.qty')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
@@ -5529,9 +5529,9 @@ class GateIn2InventoryController extends Controller
 
                 ->whereIn('f.roll_type', [1,2,3])
 
-                ->where("f.unit_id", request()->unit)
+                ->whereIn("f.unit_id", request()->units)
 
-                ->where("inv.unit_id", request()->unit)
+                ->whereIn("inv.unit_id", request()->units)
 
                 ->whereNotNull("inv.roll")
                 ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
@@ -5807,8 +5807,8 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
-                        ->where("inv.unit_id", (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
+                        ->whereIn("inv.unit_id", request()->units)
                         ->where("f.is_liability", true)
                         ->where('gi.packing_status', 2);
                         // ->where('f.inv_yds', '>', 0);
@@ -6058,6 +6058,7 @@ class GateIn2InventoryController extends Controller
         $grpKey = [];
 
         $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc', 'has_relaxation'];
+        // dd(request()->units);
 
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inprocess
@@ -6266,7 +6267,7 @@ class GateIn2InventoryController extends Controller
                         // ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.roll')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), (int) $searchableBuyer);
                         })
@@ -6771,8 +6772,8 @@ class GateIn2InventoryController extends Controller
                         ->whereIn('f.roll_type', [1, 2, 3]) // [regular, claim, replace]
                         
                         // ->where("inv.unit_id", request()->unit)
-                        ->where("f.unit_id", request()->unit)
-                        ->where("inv.unit_id", request()->unit)
+                        ->whereIn("f.unit_id", request()->units)
+                        ->whereIn("inv.unit_id", request()->units)
                         ->whereNotNull("inv.roll")
                         ->when($remainingGreaterThenZeroChcek, function ($q) {
                             // Case TRUE: Must have remaining > 0, only stages 1,2,3
@@ -9378,7 +9379,7 @@ class GateIn2InventoryController extends Controller
                         $q->whereIn("g.id", $request->gi_ids);
                     })
                     ->where(DB::raw("COALESCE(f.order_id, f.gi_order_id)"), (int)$request->order_id)
-                    ->where('f.unit_id', (int)$request->unit_id)
+                    ->whereIn('f.unit_id', $request->units)
                     ->whereIn('f.roll_type', [1, 3])
                     ->when($clrId, function($q) use ($clrId) {
                         $q->where('f.aw_clr_id', $clrId);
@@ -9445,7 +9446,7 @@ class GateIn2InventoryController extends Controller
                         $q->whereIn("g.id", $request->gi_ids);
                     })
                     ->where('inv.order_id', (int)$request->order_id)
-                    ->where('inv.unit_id', (int)$request->unit_id)
+                    ->whereIn('inv.unit_id', $request->units)
                     ->when($clrId, function($q) use ($clrId) {
                         $q->where('inv.clr_id', $clrId);
                     }, function ($q) {

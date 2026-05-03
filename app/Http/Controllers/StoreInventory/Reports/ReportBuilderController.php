@@ -4,6 +4,7 @@ namespace App\Http\Controllers\StoreInventory\Reports;
 
 use App\Exceptions\UserDisplayableException;
 use App\Exports\BillReceive\ReportBuilderExport;
+use App\Exports\StoreInventory\DailyFabricDeliveryToCuttingExport;
 use App\Exports\StoreInventory\FabricInventoryNInspectionStatusExport;
 use App\Exports\StoreInventory\InternalTransferReportExport;
 use App\Http\Controllers\Controller;
@@ -343,16 +344,23 @@ class ReportBuilderController extends Controller
                 }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'daily_fabric_delivery_to_cutting') {
-                
+                $unit = unit_by_id()[$request->unit[0]];
                 $data = $this->_dailyFabricDeliveryToCutting($request);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
-                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                $result['url_data'] = url("/store_inventory/reports/builder/data?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
-                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                    $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    return Excel::download(
+                        new DailyFabricDeliveryToCuttingExport($data,
+                            [
+                                'unit_name' => $unit['hr_unit_name'],
+                                'from_date' => $request->from_date,
+                                'to_date' => $request->to_date,
+                            ]
+                        ),
+                        'daily_fabric_delivery_to_cutting.xlsx'
+                    );
                 }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'headcut_report') {

@@ -61,6 +61,7 @@
                                                 || fields.report_type === 'export_elc_monitoring'
                                                 || fields.report_type === 'import_payment_monitoring'
                                                 || fields.report_type === 'import_export_performance'
+                                                || fields.report_type === 'ud_accessories_import_summary'
                                                 || fields.report_type === 'import_bank_charge_monitoring'
                                                 || fields.report_type === 'import_history'
                                                 || fields.report_type === 'import_delivery_not_done'
@@ -217,6 +218,7 @@
                                     // && fields.report_type !== 'cash_incentive_monitoring'
                                     && fields.report_type !== 'sales_contract_monitoring'
                                     && fields.report_type !== 'import_export_performance'
+                                    && fields.report_type !== 'ud_accessories_import_summary'
                                     && fields.report_type !== 'export_apparel_payment_monitoring'
                                     && fields.report_type !== 'import_vat_report'
                                     && fields.report_type !== 'export_vat_report'
@@ -883,6 +885,7 @@
                                  && fields.report_type !== 'export_elc_monitoring'
                                  && fields.report_type !== 'import_payment_monitoring'
                                  && fields.report_type !== 'import_export_performance'
+                                 && fields.report_type !== 'ud_accessories_import_summary'
                                  && fields.report_type !== 'export_apparel_history'
                                  && fields.report_type !== 'import_acceptance_monitoring'
                                  && fields.report_type !== 'import_outstanding'
@@ -1667,7 +1670,8 @@ export default {
                 { key: "PO Wise Ex-Fty", value: "po_wise_ex_fty" },
                 { key: "PO Wise Vessel Sail (Ex-BD)", value: "po_wise_ex_bd" },
                 { key: "Cash Incentive Monitoring", value: "cash_incentive_monitoring" },
-                { key: "Import & Export Performance ", value: "import_export_performance" },
+                { key: "Import & Export Performance", value: "import_export_performance" },
+                { key: "UD Accessories Import Summary", value: "ud_accessories_import_summary" },
                 { key: "Export Apparel Payment Monitoring ", value: "export_apparel_payment_monitoring" },
                 // { key: "Export Bill Receive Summary", value: "export_bill_receive_summary" },
                 { key: "Bank Advise Monitoring", value: "bank_advise_monitoring" },
@@ -2147,6 +2151,8 @@ export default {
                 this.columnSection = false;
                 this.supplierSection = true;
             } else if (this.fields.report_type === "import_export_performance") {
+                this.columnSection = false;
+            } else if (this.fields.report_type === "ud_accessories_import_summary") {
                 this.columnSection = false;
             } else if (
                 this.fields.report_type === "export_bill_receive_summary"

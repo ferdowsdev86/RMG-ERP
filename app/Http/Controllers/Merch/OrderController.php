@@ -3687,9 +3687,14 @@ class OrderController extends Controller
 
                 $postVal = $otherCosting->$postKey ?? null;
                 $preVal  = $summary['extra']['pre_cost'][$preKey] ?? 0;
+                if($preVal > 0) {
+                    $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
+                } else {
+                    $finalVal = 0;
+                }
 
                 // Use pre_cost only if post_cost is null, 0, or empty string
-                $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
+                // $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
 
                 $summary['extra']['post_cost'][$postKey] = number_format((float)$finalVal, 4, '.', '');
             }

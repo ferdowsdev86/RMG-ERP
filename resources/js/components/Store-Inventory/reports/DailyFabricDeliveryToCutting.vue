@@ -23,7 +23,7 @@
                                         <i class="las la-print"></i>
                                     </button>
                                     <a
-                                        @click="excelDownload"
+                                        @click="downloadDailyFabricDeliveryExcel"
                                         class="btn btn-sm btn-info hidden-print"
                                         id="excel"
                                         data-toggle="tooltip"
@@ -70,6 +70,7 @@
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Fabric Delivery</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Pocketing Delivery</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Lining Delivery</th>
+                                        <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Contrast Delivery</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Total Qty</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Day Garments Qty</th>
                                         <th style="text-align: center; vertical-align: middle; background-color: #0aa9ba; color: white;" rowspan="2">Remarks</th>
@@ -219,7 +220,7 @@ export default {
             isOpen: false,
         };
     },
-    props: ["item", "fields"],
+    props: ["item", "fields", "download"],
 
     created() {},
     mounted() {
@@ -239,6 +240,28 @@ export default {
             if (!this.$el.contains(e.target)) {
                 this.isOpen = false
             }
+        },
+
+        downloadDailyFabricDeliveryExcel() {
+            axios.get(this.download, this.fields, {
+                    responseType: 'blob'
+                })
+                .then(response => {
+                    const url = window.URL.createObjectURL(new Blob([response.data]));
+                    const link = document.createElement('a');
+
+                    link.href = url;
+                    link.setAttribute('download', 'daily_fabric_delivery_to_cutting.xlsx');
+                    document.body.appendChild(link);
+                    link.click();
+
+                    link.remove();
+                    window.URL.revokeObjectURL(url);
+                })
+                .catch(error => {
+                    console.log(error);
+                    this.errors = true;
+                });
         },
 
         excelDownload() {

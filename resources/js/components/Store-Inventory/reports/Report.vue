@@ -533,6 +533,7 @@
                 <DailyFabricDeliveryToCutting
                     :item="getData.data"
                     :fields="fields"
+                    :download="getData.url_data"
                 ></DailyFabricDeliveryToCutting>
             </div>
             <!-- End :: Daily Fabric Delivery to Cutting -->

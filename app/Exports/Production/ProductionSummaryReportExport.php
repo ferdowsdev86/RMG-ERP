@@ -53,6 +53,9 @@ class ProductionSummaryReportExport implements FromArray, WithEvents
             'Finish In MTD',
             'Finish Out Today',
             'Finish Out MTD',
+
+            'Shipment Today',
+            'Shipment MTD',
         ];
 
         foreach ($this->data['details'] ?? [] as $row) {
@@ -86,6 +89,9 @@ class ProductionSummaryReportExport implements FromArray, WithEvents
                 $row->finish_in_mtd ?? 0,
                 $row->finish_out_today ?? 0,
                 $row->finish_out_mtd ?? 0,
+
+                $row->shipment_today ?? 0,
+                $row->shipment_mtd ?? 0,
             ];
         }
 
@@ -119,6 +125,9 @@ class ProductionSummaryReportExport implements FromArray, WithEvents
             $summary['total_finish_in_mtd'] ?? 0,
             $summary['total_finish_out_today'] ?? 0,
             $summary['total_finish_out_mtd'] ?? 0,
+
+            $summary['total_shipment_today'] ?? 0,
+            $summary['total_shipment_mtd'] ?? 0,
         ];
 
         return $rows;
@@ -133,32 +142,32 @@ class ProductionSummaryReportExport implements FromArray, WithEvents
                 $lastRow = $sheet->getHighestRow();
                 $headerRow = 3;
 
-                $sheet->mergeCells('A1:W1');
+                $sheet->mergeCells('A1:Y1');
 
                 $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(14);
                 $sheet->getStyle('A1')->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_CENTER);
 
-                $sheet->getStyle("A{$headerRow}:W{$headerRow}")->getFont()->setBold(true);
-                $sheet->getStyle("A{$headerRow}:W{$headerRow}")->getAlignment()
+                $sheet->getStyle("A{$headerRow}:Y{$headerRow}")->getFont()->setBold(true);
+                $sheet->getStyle("A{$headerRow}:Y{$headerRow}")->getAlignment()
                     ->setHorizontal(Alignment::HORIZONTAL_CENTER)
                     ->setVertical(Alignment::VERTICAL_CENTER)
                     ->setWrapText(true);
 
-                $sheet->getStyle("A{$headerRow}:W{$lastRow}")
+                $sheet->getStyle("A{$headerRow}:Y{$lastRow}")
                     ->getBorders()
                     ->getAllBorders()
                     ->setBorderStyle(Border::BORDER_THIN);
 
-                $sheet->getStyle("A{$lastRow}:W{$lastRow}")->getFont()->setBold(true);
+                $sheet->getStyle("A{$lastRow}:Y{$lastRow}")->getFont()->setBold(true);
 
                 if ($lastRow >= $headerRow) {
-                    $sheet->setAutoFilter("A{$headerRow}:W{$lastRow}");
+                    $sheet->setAutoFilter("A{$headerRow}:Y{$lastRow}");
                 }
 
                 $sheet->freezePane('A4');
 
-                foreach (range('A', 'W') as $column) {
+                foreach (range('A', 'Y') as $column) {
                     $sheet->getColumnDimension($column)->setWidth(15);
                 }
 
@@ -170,11 +179,13 @@ class ProductionSummaryReportExport implements FromArray, WithEvents
                 $sheet->getColumnDimension('G')->setWidth(25); // Color
                 $sheet->getColumnDimension('I')->setWidth(16); // PO Ex Fty
 
+                // PO Qty
                 $sheet->getStyle("H4:H{$lastRow}")
                     ->getNumberFormat()
                     ->setFormatCode('#,##0.00');
 
-                $sheet->getStyle("J4:W{$lastRow}")
+                // Production + Shipment numeric columns
+                $sheet->getStyle("J4:Y{$lastRow}")
                     ->getNumberFormat()
                     ->setFormatCode('#,##0.00');
             },

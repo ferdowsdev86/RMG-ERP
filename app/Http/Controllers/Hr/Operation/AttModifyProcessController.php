@@ -317,8 +317,8 @@ class AttModifyProcessController extends Controller
                     ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                 ],
                 '15:00:00' => [
-                    ['out_time_start' => '04:00:00', 'out_time_end' => '05:59:59', 'amount' => 30, 'day_offset' => 0],
-                    ['out_time_start' => '06:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                    ['out_time_start' => '04:00:00', 'out_time_end' => '05:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '06:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                 ],
             ];
             $ramadanShiftTimeProcessMap = [

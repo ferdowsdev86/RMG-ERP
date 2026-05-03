@@ -559,6 +559,7 @@ class CostOfMaterialReportController extends Controller
             $purchaseOrders = DB::table('mr_order_entry as o')
                                 ->leftJoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
                                 ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+                                ->leftjoin('mr_garment_type as gmt', 'st.gmt_id', '=', 'gmt.gmt_id')
                                 ->leftJoin('mr_order_bom_other_costing as ct', 'ct.mr_order_entry_order_id', 'o.order_id')
                                 ->leftJoin('cm_sales_contract as sc', 'sc.id', 'o.sales_contract_id')
                                 ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
@@ -615,7 +616,7 @@ class CostOfMaterialReportController extends Controller
                                 ->selectRaw("
                                     ship.po_id,
                                     ship.po_no,
-                                    COALESCE(ship.product_category_from_export, st.stl_description) as product_category,
+                                    gmt.gmt_name as product_category,
                                     st.stl_no as style,
                                     o.order_id,
                                     o.order_qty,
@@ -680,8 +681,9 @@ class CostOfMaterialReportController extends Controller
                 ->leftJoin('cm_file as fl', 'fl.id', 'sc.file_no_id')
                 ->leftjoin('mr_brand as br', 'br.br_id', '=', 'o.mr_brand_br_id')
                 ->leftjoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+                ->leftjoin('mr_garment_type as gmt', 'st.gmt_id', '=', 'gmt.gmt_id')
                 ->join('mbmcomm.export_master as e', 'a.export_master_id', '=', 'e.id')
-                ->selectRaw("COALESCE(e.item, st.stl_description) as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
+                ->selectRaw("gmt.gmt_name as product_category,st.stl_no as style,o.order_id,o.order_qty,o.mr_buyer_b_id as buyer_id,o.unit_id,
                     o.prod_unit, o.order_status, o.os_status, 
                     DATE_FORMAT(STR_TO_DATE(CONCAT(o.order_year, '-', LPAD(o.order_month, 2, '0'), '-01'), '%Y-%m-%d'), '%M') AS month,
                     o.order_id, o.order_code as mbm_order, o.order_qty, ct.agent_fob, sc.lc_contract_no, fl.file_no, br.br_name, st.unit_wise_stl_smv, st.unit_wise_production_smv,

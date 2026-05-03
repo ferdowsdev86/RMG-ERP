@@ -3555,7 +3555,7 @@ class GateIn2InventoryController extends Controller
                 $q->where('g.bin_status', 2)
                   ->orWhere('g.packing_status', 1);
             })
-            ->where('d.unit_id', request()->unit)
+            ->whereIn('d.unit_id', request()->units)
             ->when(!is_null($buyerId), function ($q) use ($buyerId) {
                 $q->where('b.b_id', $buyerId);
             });
@@ -6058,6 +6058,7 @@ class GateIn2InventoryController extends Controller
         $grpKey = [];
 
         $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc', 'has_relaxation'];
+        // dd(request()->units);
 
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inprocess
@@ -6266,7 +6267,7 @@ class GateIn2InventoryController extends Controller
                         // ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.roll')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), (int) $searchableBuyer);
                         })
@@ -6771,8 +6772,8 @@ class GateIn2InventoryController extends Controller
                         ->whereIn('f.roll_type', [1, 2, 3]) // [regular, claim, replace]
                         
                         // ->where("inv.unit_id", request()->unit)
-                        ->where("f.unit_id", request()->unit)
-                        ->where("inv.unit_id", request()->unit)
+                        ->whereIn("f.unit_id", request()->units)
+                        ->whereIn("inv.unit_id", request()->units)
                         ->whereNotNull("inv.roll")
                         ->when($remainingGreaterThenZeroChcek, function ($q) {
                             // Case TRUE: Must have remaining > 0, only stages 1,2,3

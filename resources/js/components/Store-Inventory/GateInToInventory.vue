@@ -73,7 +73,7 @@
                                             <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
-                                                        v-model="fields.unit"
+                                                        v-model="fields.units"
                                                         label="label"
                                                         :reduce="unit => unit.value"
                                                         :filterable="false"
@@ -81,6 +81,7 @@
                                                         id="unit"
                                                         @input="unitChange"
                                                         placeholder="Unit"
+                                                        multiple
                                                     >
                                                     </v-select>
                                                     <label for="unit">Unit</label>
@@ -2840,6 +2841,7 @@
                     qc: true,
                     nonQc: true,
                     item_ids: null,
+                    units: [],
                 },
                 w_fields: {
                     warehouse_id: null,
@@ -3961,7 +3963,7 @@
                 }else{
                     this.stockReportCategory = false;
                 }
-                if (this.fields.unit == null || this.fields.category == null) {
+                if (this.fields.units.length == 0 || this.fields.category == null) {
                     $.notify("Please select both company and category.")
                 } else {
                     if (page) {
@@ -3969,8 +3971,8 @@
                     }
                     //console.log(this.fields.unit+', '+this.fields.category+', '+this.fields.report_type+', '+this.fields.buyer);
                     let data = action != 'web' ?
-                                            {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
-                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                                            {action: action, units: this.fields.units, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
+                                            {units: this.fields.units, unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
                     //console.log(data);
                     data.page = this.page;
                     data.search = this.search;

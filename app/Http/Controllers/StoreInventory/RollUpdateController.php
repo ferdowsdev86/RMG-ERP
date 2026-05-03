@@ -539,7 +539,7 @@ class RollUpdateController extends Controller
             $rollInfos = DB::table("mbm_store_inventory.st_inventory as i")
                 ->select(
                     // 'u.hr_unit_short_name as unit', 
-                    'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty',
+                    'i.qty', 'i.remaining_qty', 'i.laysheet_remaining_qty', 'i.issued_qty',
                     'i.unit_id','roll', DB::raw("CASE WHEN roll_stage = 1 THEN 'Inventory' WHEN (roll_stage = 99 AND remaining_qty > 0) THEN 'Partial Issue' WHEN roll_stage = 2 THEN 'Stock' WHEN roll_stage = 3 THEN 'Leftover'WHEN roll_stage = 99 THEN 'Issued' END as roll_stage"))
                 // ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'i.unit_id')
                 ->whereIn("roll", $rollNos)
@@ -580,6 +580,7 @@ class RollUpdateController extends Controller
                             WHEN r.requisition_type = 2 THEN 'Bulk'
                             WHEN r.requisition_type = 3 THEN 'Size Side'
                             WHEN r.requisition_type = 4 THEN 'FTL'
+                            WHEN r.requisition_type = 5 THEN 'Sample'
                             ELSE 'Unknown'
                         END as requisition_type
                     "),
@@ -707,9 +708,11 @@ class RollUpdateController extends Controller
                 $q->issue_by = $issue && isset($issue->issuer_id) ? ($users[$issue->issuer_id]??'-') : '-';
                 $q->lay_infos = !is_null($layInfos) && isset($layInfos[$q->roll_no]) ? $layInfos[$q->roll_no] : [];
                 $q->roll_stage = !is_null($rollInfos) && isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->roll_stage : '';
+                $q->issued_qty = !is_null($rollInfos) && isset($rollInfos[$q->roll_no]) ? $rollInfos[$q->roll_no]->issued_qty : '';
                 return $q;
             });
 
+            // dd($rolls);
             unset($layInfos);
             $warehouses = [];
 

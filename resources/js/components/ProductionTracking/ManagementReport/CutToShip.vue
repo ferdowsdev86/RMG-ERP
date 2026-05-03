@@ -96,7 +96,7 @@
 
                                         <!-- <template v-for="(master_data) in displayedRecords"> -->
                                             <template v-for="(order, i) in displayedRecords">
-                                                <tr v-for="(po, j) in order.po_list" :key="i + '_' + j">
+                                                <tr v-for="(po, j) in order.po_list" :key="i + '_' + j" :class="{ 'bg-warning': po.category === 'gsl' }">
                                                     <td nowrap v-if="j === 0" :rowspan="parseInt(order.rows)"
                                                         style="vertical-align:top;text-align:center;">{{ order.unit }}
                                                     </td>
@@ -136,12 +136,13 @@
                                                     <td v-if="j === 0" :rowspan="parseInt(order.rows)"
                                                         style="vertical-align:top;text-align:center;">{{ (order.issue_qty).toFixed(2)
                                                         }}</td>
+
                                                     <td v-if="po.ref_pos" data-toggle="tooltip" data-placement="right"
                                                         :title="`Ref Po: ${po.ref_pos}`"
                                                         style="text-align:center; cursor: pointer;" class="text-yellow"
                                                         :style="po.bg_color">{{ po.po_no }}</td>
                                                     <td v-else style="text-align:center;" :style="po.bg_color">{{
-                                                        po.po_no }}</td>
+                                                        po.po_no }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">{{ po.clr_name
                                                         }}</td>
                                                     <td style="text-align:center;" :style="po.bg_color">
@@ -185,7 +186,12 @@
                                                     </td>
                                                     <td style="text-align:center;"
                                                         :style="po.po_opr_color == '9' ? 'background:#f7f7d9;' : ''">
-                                                        <a v-if="Math.abs(po.po_wash) > 0 || viewType == 'edit'"
+                                                        <a v-if="po.category == 'gsl' && Math.abs(po.po_wash) > 0"
+                                                            class="cursor-pointer"
+                                                            @click="onClickProductionHistory(po, '9')">
+                                                            {{ Math.abs(po.po_wash) > 0 ? po.po_wash : 0 }}
+                                                        </a>
+                                                        <a v-else-if="po.category != 'gsl' && Math.abs(po.po_wash) > 0"
                                                             class="cursor-pointer" @click="onClickWashHistory(po, '9')"
                                                             style="text-align:center;"
                                                             :class="parseInt(po.po_cutting) > 0 && parseInt(po.po_wash) > parseInt(po.po_sewing) ? 'text-red fwb' : ''">
@@ -194,7 +200,12 @@
                                                         <a v-else>0</a>
                                                     </td>
                                                     <td style="text-align:center;" :style="po.bg_color">
-                                                        <a v-if="Math.abs(po.wash_wip) > 0 || viewType == 'edit'"
+                                                        <a v-if="po.category == 'gsl' && Math.abs(po.wash_wip) > 0"
+                                                            class="cursor-pointer"
+                                                            @click="onClickProductionHistory(po, '9')">
+                                                            {{ Math.abs(po.wash_wip) > 0 ? po.wash_wip : 0 }}
+                                                        </a>
+                                                        <a v-else-if="(po.category != 'gsl' && Math.abs(po.wash_wip) > 0) || viewType == 'edit'"
                                                             class="cursor-pointer" @click="onClickWashHistory(po, '9')">
                                                             {{ Math.abs(po.wash_wip) > 0 ? po.wash_wip : 0 }}
                                                         </a>
@@ -202,7 +213,7 @@
                                                     </td>
                                                     <td style="text-align:center;"
                                                         :style="po.po_opr_color == '3' ? 'background:#f7f7d9;' : ''">
-                                                        <a v-if="Math.abs(po.po_finishing) > 0 || viewType == 'edit'"
+                                                        <a v-if="Math.abs(po.po_finishing) > 0"
                                                             class="cursor-pointer"
                                                             @click="onClickProductionHistory(po, '3')"
                                                             :class="parseInt(po.po_wash) > 0 && parseInt(po.po_finishing) > parseInt(po.po_wash) ? 'text-red fwb' : ''">
@@ -925,6 +936,7 @@ export default {
             this.viewType = this.viewType == 'edit' ? 'view' : 'edit';
         },
         onClickProductionHistory(data, opr) {
+            console.log(data)
             let self = this;
             self.viewInfo.opr = opr;
             self.viewInfo.prod_unit_id = self.fields.unit_id
@@ -935,6 +947,7 @@ export default {
             axios.get("/production/reports/po-wise-production-history", {
                 params: {
                     po_id: data.po_id,
+                    category: data.category,
                     opr_id: opr,
                     view_type: self.viewType,
                     prod_unit_id: self.fields.unit_id
@@ -1354,5 +1367,9 @@ export default {
     position: sticky;
     bottom: -10px;
     z-index: 99;
+}
+.badge-warning, .bg-warning {
+    color: #595959;
+
 }
 </style>

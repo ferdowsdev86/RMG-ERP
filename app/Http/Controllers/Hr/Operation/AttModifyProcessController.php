@@ -304,6 +304,10 @@ class AttModifyProcessController extends Controller
                     ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
                     ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
                 ],
+                '09:00:00' => [
+                    ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '24:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
                 '11:00:00' => [
                     ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
                     ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
@@ -311,6 +315,10 @@ class AttModifyProcessController extends Controller
                 '14:00:00' => [
                     ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
                     ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+                '15:00:00' => [
+                    ['out_time_start' => '04:00:00', 'out_time_end' => '05:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '06:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
                 ],
             ];
             $ramadanShiftTimeProcessMap = [

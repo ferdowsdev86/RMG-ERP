@@ -1109,6 +1109,7 @@ class BillingMasterController extends BaseController
                     ];
                     $entry_data = [];
                     $ait_entry_data = [];
+                    $entry_amount = 0;
                     if($bill->purchase_order->type == 1)
                     {
                         $entry_data[] = [
@@ -1164,6 +1165,8 @@ class BillingMasterController extends BaseController
                                     'type' => 'po-bill',
                                     'source' => $bill->id
                                 ];
+
+                                $entry_amount += $po_append ? $po_append->amount : $product->total_price;
                             }
                         // }
                     }
@@ -1230,12 +1233,12 @@ class BillingMasterController extends BaseController
                             'source' => $bill->id
                         ];
                     }
-
+                    
                     $entry_data[] = [
                         'cost_centre_id' => $po->cost_centre_id,
                         'chart_of_account_id' => $payable_account_id,
                         'debit' => 0,
-                        'credit' => $bill->bill_amount,
+                        'credit' => $entry_amount > 0 ? $entry_amount : $bill->bill_amount,
                         'narration' => 'Bill Approval :: Supplier Payable Credit',
                         'type' => 'po-bill',
                         'source' => $bill->id

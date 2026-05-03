@@ -4263,7 +4263,6 @@
 
             },
             async getRollInfo(data, type, category){
-                // console.log(data)
                 this.selectedData = data;
                 this.selectedType = type;
                 this.selectedCategory = category;
@@ -4275,6 +4274,7 @@
                 this.tab_active = category;
                 data.roll_stage = type;
                 data.unit_id = this.fields.unit;
+                data.units = this.fields.units;
                 this.setEmptyRoll(data);
                 // await http.get("/store_inventory/order-wise-roll-info", { params: data })
                 await http.post("/store_inventory/order-wise-roll-info", data )

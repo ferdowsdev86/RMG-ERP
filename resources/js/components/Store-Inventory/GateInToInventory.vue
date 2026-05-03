@@ -3885,7 +3885,7 @@
             },
             async getFabricSummaryDetails(type, currentTotal) {
                 if (currentTotal != 0) {
-                    let data = {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                    let data = {units: this.fields.units, unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
                         
                     data.type = type
                     data.page = this.page;

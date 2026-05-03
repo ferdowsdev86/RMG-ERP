@@ -467,6 +467,13 @@ $segment5 = request()->segment(5);
                     </a>
                 </li>
                 @endif
+                @if (auth()->user()->canany(['Production MTD Report']))
+                <li class="{{ $segment3 == 'production-mtd-report' ? 'active' : '' }}">
+                    <a href="{{ url('/production/production-mtd-report')}}" class="iq-waves-effect">
+                        <i class="las la-calendar-day"></i><span>Production MTD Report</span>
+                    </a>
+                </li>
+                @endif
 
             </ul>
         </li>

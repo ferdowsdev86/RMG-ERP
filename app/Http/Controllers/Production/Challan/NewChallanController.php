@@ -85,7 +85,7 @@ class NewChallanController extends Controller
             $q->whereIn('o.prod_unit', auth()->user()->unit_permissions());
         })
         // ->where('o.prod_unit',2)
-        ->where('po.export_status','<>',1)
+        // ->where('po.export_status','<>',1)
         ->orderBy('b.b_id','asc')
         ->orderBy('s.stl_id','asc')
         ->orderBy('o.order_id','asc')

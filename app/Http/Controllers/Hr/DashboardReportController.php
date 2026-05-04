@@ -409,13 +409,13 @@ class DashboardReportController extends Controller
                     ->values();
 
                 $total = $u->count();
-
+                $maternityEmp = $empMaternity[$uk]??0;
                 return [
                     'employees'       => $total,
                     'operator'        => $totalOperator,
                     'present_operator'=> $totalPresentOperator,
                     'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets['unit'][$uk]['total_emp']??0):0,
-                    'maternity'       => $empMaternity[$uk]??0,
+                    'maternity'       => $maternityEmp,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -430,6 +430,7 @@ class DashboardReportController extends Controller
                     'present_mmr'     => $totalPresentOperator > 0 & $totalOperator > 0?round($totalPresentOperator/$totalOperator, 2):0,
                     'total_mmr_present' => $totalMmrPresent,
                     'total_mmr_onroll' => $totalMmrOnRoll,
+                    'total_mmr_emp'    => ($totalMmrOnRoll + $maternityEmp),
                     'operator_absent_percent'  => $operatorAbsent > 0 & $total > 0?round(($operatorAbsent / $total) * 100, 2):0,
                     'absent_list'    => $absentList
                 ];

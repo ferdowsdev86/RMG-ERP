@@ -1455,7 +1455,7 @@ class NewChallanController extends Controller
                                 }
                             }else{
                                 $dirty = false;
-                                if($request->unit != 1 && $request->wash_type ==  1 &&  (($po->wash_receive_qty ?? 0) + $order['transfer_qty']) > $order['balance_qty'])
+                                if($request->unit != 1 && $request->wash_type ==  1 &&  $order['transfer_qty'] > $order['balance_qty'])
                                 {
                                     DB::rollBack();
                                     $data['message'] = "PO No ".$order['po_no'].": wash send quantity must be less than balance qty.";
@@ -3229,7 +3229,7 @@ class NewChallanController extends Controller
                             }
                         }else{
                             $dirty = false;
-                            if($challanMaster->unit_id != 1 && $request->wash_type ==  1 &&  (($po->wash_receive_qty ?? 0) + $order['transfer_qty']) > $order['balance_qty'])
+                            if($challanMaster->unit_id != 1 && $request->wash_type ==  1 &&  $order['transfer_qty'] > $order['balance_qty'])
                             {
                                 DB::rollBack();
                                 $data['message'] = "PO No ".$order['po_no'].": wash send quantity must be less than balance qty.";

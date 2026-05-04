@@ -1,100 +1,63 @@
 <template>
     <div>
-        <div class="panel m-0 border-bottom" v-if="searchSection">
+        <div class="panel m-0 border-bottom">
             <div class="row px-3 pb-4" style="display: grid; grid-template-columns: repeat(6, 1fr);">
 
                 <div class="col pb-0">
-                    <div class="form-group mb-0 has-float-label has-required select-search-group">
-                        <v-select
-                            v-model="fields.type"
-                            label="key"
-                            :reduce="t => t.value"
-                            :options="types"
-                            id="unit"
-                            placeholder="Select Please"
-                        >
-                        </v-select>
-                        <label for="unit"> Type</label>
-                    </div>
-                </div>
-                <div class="col pb-0">
-                    <div v-if="productionDateSection" class="form-group mb-0 has-float-label has-required">
+                    <div class="form-group mb-0 has-float-label has-required">
                         <input type="date" v-model="fields.production_date" class="form-control" id="incentive-date" required />
-                        <label for="incentive-date">Production Date</label>
+                        <label for="incentive-date">Date</label>
                     </div>
                 </div>
 
                 <div class="col pb-0">
                     <div class="form-group mb-0 has-float-label has-required select-search-group">
-                        <v-select
-                            v-model="fields.unit_id"
-                            label="hr_unit_short_name"
-                            :reduce="unit => unit.hr_unit_id"
-                            :filterable="false"
-                            :options="attributes.units"
-                            id="unit"
-                            placeholder="Type to search unit ..."
-                        >
+                        <v-select v-model="fields.unit_id" label="hr_unit_short_name" :options="Object.values(attributes.units)" :reduce="u=>u.hr_unit_id" id="from_unit"
+                            placeholder="Type to search unit ...">
                         </v-select>
-                        <label for="unit"> From Unit</label>
+                        <label for="from_unit">Unit</label>
                     </div>
                 </div>
-                <div class="col pb-0" v-if="fields.type === 1">
-                    <div class="form-group mb-0 has-float-label has-required select-search-group">
-                        <v-select
-                            v-model="fields.factory_id"
-                            label="hr_unit_short_name"
-                            :reduce="unit => unit.hr_unit_id"
-                            :filterable="false"
-                            :options="attributes.units"
-                            id="factory"
-                            placeholder="Type to search factory ..."
-                        >
-                        </v-select>
-                        <label for="factory"> To Unit</label>
-                    </div>
-                </div>
-
-                <div class="col pb-0"  v-if="fields.type === 1">
+                <div class="col pb-0">
                     <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                        <v-select  v-model="fields.buyer_id" :options="attributes.buyers" label="b_shortname" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
+                        <v-select  v-model="fields.buyer_id" :options="attributes.buyers" label="b_name" :reduce="b=>b.b_id" id="b_id" placeholder="Type to search buyer ...">
                         </v-select>
                         <label for="b_id">Buyer</label>
                     </div>
                 </div>
 
-                <div class="col pb-0"  v-if="fields.type === 1">
-                    <div class="form-group mb-0 m-0 has-float-label select-search-group">
-                        <v-select v-model="fields.stl_id" @search="onStyleSearch" :filterable="true" :options="styleList" label="stl_no" :reduce="style=>style.stl_id" id="ind_style_id" placeholder="Type to search style ...">
-                            <template slot="no-options">
-                                Type to search style ...
-                            </template>
-                        </v-select>
-                        <label for="ind_style_id">Style</label>
+                <div class="col pb-0">
+                    <div class="form-group mb-0 has-float-label select-search-group">
+                        <v-select v-model="style_items" multiple :options="Object.values(style_list)"
+                            label="stl_no" @search="onStyleSearch" :filterable="true" @close="style_list = style_items"
+                            placeholder="Choose Style..." :close-on-select="true" clear-search-on-select></v-select>
+                        <label for="style">Style</label>
                     </div>
                 </div>
-                <div class="col pb-0"  v-if="fields.type === 1">
-                    <div class="form-group mb-0 has-float-label">
-                        <v-select v-model="fields.order_id" :filterable="true" :options="order_list" label="order_code"
-                         :reduce="(order) =>order.order_id" id="order_id" @search="onOrderSearch" placeholder="Search order No. ...">
-                            <template slot="no-options">
-                                Type to search Order No. ...
-                            </template>
-                        </v-select>
-                        <label for="order_id">Order No.</label>
-                        <small v-if="errors.order_id" class="text-danger">{{errors.order_id[0]}}</small>
+                <div class="col pb-0">
+                    <div class="form-group mb-0 has-float-label select-search-group">
+                        <v-select v-model="order_items" multiple :options="Object.values(order_list)" :filterable="true"
+                            label="order_code" @search="onOrderSearch"  @close="order_list = order_items"
+                            placeholder="Choose Order..." :close-on-select="true" clear-search-on-select></v-select>
+                        <label for="order">Order</label>
                     </div>
                 </div>
-
-                <div class="col pb-0"  v-if="fields.type === 1">
-                    <div class="form-group mb-0 has-float-label">
-                        <input type="text" v-model="fields.po_no" class="form-control" id="input_po_id" placeholder="Search PO" autocomplete="off" />
-                        <label for="input_po_id">PO</label>
+                <div class="col pb-0">
+                    <div class="form-group mb-0 has-float-label select-search-group">
+                        <v-select v-model="po_items" multiple :options="Object.values(po_list)" :filterable="true"
+                            label="po_text"  @search="onPOSearch" @close="po_list = po_items"
+                            placeholder="Choose PO..." :close-on-select="true" clear-search-on-select></v-select>
+                        <label for="po_id">PO No.</label>
+                    </div>
+                </div>
+                <div class="col pb-0">
+                    <div class="form-group mb-0 has-float-label select-search-group">
+                        <input type="checkbox" v-model="fields.with_wip_zero" /> With WIP Zero
                     </div>
                 </div>
 
                 <div class="col pb-0" style="grid-column: 6/6;">
-                    <div class="form-group mb-0 text-center pull-right">
+                    <div class="form-group mb-0 pull-right">
                         <button type="button" class="btn btn-primary" @click="filter()">
                             <i class="fa fa-search"></i> Generate
                         </button>
@@ -105,241 +68,148 @@
 
         <div class="report-section bg-white">
             <div class="section border-top mt-1 pt-3">
-                    <div v-if="loading" class="animationLoading w-100" id="report">
-                        <div id="container-loader">
-                            <div id="one"></div>
-                            <div id="two"></div>
-                            <div id="three"></div>
-                        </div>
-                        <div id="four"></div>
-                        <div id="five"></div>
-                        <div id="six"></div>
-                        <div id="seven"></div>
+                <div v-if="loading" class="animationLoading w-100" id="report">
+                    <div id="container-loader">
+                        <div id="one"></div>
+                        <div id="two"></div>
+                        <div id="three"></div>
                     </div>
-                    <div v-else >
-                        <div class="report-section" id="report-section-container">
-                            <div class="row">
-                                <div class="col-sm-12 pt-0" id="printarea">
-                                    <div class="panel">
-                                        <div class="panel-body" id="report-section">
+                    <div id="four"></div>
+                    <div id="five"></div>
+                    <div id="six"></div>
+                    <div id="seven"></div>
+                </div>
+                <div v-else >
+                    <div class="report-section" id="report-section-container">
+                        <div class="row">
+                            <div class="col-sm-12 pt-0" id="printarea">
+                                <div class="panel">
+                                    <div class="panel-body" id="report-section" v-if="Object.keys(report_data).length > 0">
+                                        <div class="col-md-12 py-0" >
+                                            <table class="table table-sm table-borderless" style="width:100%;">
+                                                <tbody>
+                                                    <tr>
+                                                        <td style="width:25%;text-align: left;;">
+                                                            <!-- <button type="button" class="btn btn-sm btn-primary hidden-print mr-2" @click="editReport = !editReport"><i class="fa" :class="!editReport ? 'fa-edit' : 'fa-times'" aria-hidden="true"></i></button> -->
+                                                            <button type="button" class="btn btn-sm btn-warning hidden-print mr-2" @click="printReport()"><i class="fa fa-print"></i></button>
+                                                            <button type="button" class="btn btn-sm btn-success hidden-print mr-2" @click="downloadExcel()"><i class="fa fa-file-excel-o"></i></button>
+                                                        </td>
+                                                        <td style="width:50%;text-align: center;">
+                                                            <b>{{ attributes.units[report_data.unit_id]?.hr_unit_name }}</b><br>
+                                                            <b>Daily Wash Send & Receive Report</b><br>
+                                                            <b>Date: {{report_data.report_date}}</b>
+                                                        </td>
+                                                        <td style="width:25%;text-align: right;"></td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                        <div class="col-md-12 pt-0 table-responsive report-section-fixed"  v-if="Object.values(report_data.po_list).length > 0">
+                                            <table class="table table-bordered table-sm w-100 datatable custom-table" >
+                                                <thead>
+                                                    <tr class="text-center sticky-head1">
+                                                        <th class="bg-primary text-white" rowspan="2">Sl</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Unit</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Buyer Name</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Style</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Order No</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Color</th>
+                                                        <th class="bg-primary text-white" rowspan="2">PO No</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Country</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Delivery Date</th>
+                                                        <th class="bg-primary text-white" rowspan="2">PO Qty</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Cutting Qty</th>
+                                                        <th class="bg-primary text-white" rowspan="2">Sewing Qty</th>
+                                                        <th class="bg-primary text-white" colspan="7">Wash</th>
+                                                        <th class="bg-primary text-white" colspan="7" v-if="report_data.reinstone_exist">Rhinestone</th>
+                                                    </tr>
+                                                    <tr class="text-center sticky-head2">
+                                                        <th class="bg-primary text-white">Prev. Send</th>
+                                                        <th class="bg-primary text-white">{{ report_data.report_date }} Send</th>
+                                                        <th class="bg-primary text-white">Total Send</th>
+                                                        <th class="bg-primary text-white">Prev. Receive</th>
+                                                        <th class="bg-primary text-white">{{ report_data.report_date }} Receive</th>
+                                                        <th class="bg-primary text-white">Total Receive</th>
+                                                        <th class="bg-primary text-white">Balance</th>
 
-                                            <div class="col-md-12 py-0" style="font-family: Poppins, sans-serif;" v-if="Object.values(tableData).length > 0">
-                                                <table class="table table-sm table-borderless" style="width:100%;">
-                                                    <tbody>
-                                                        <tr>
-                                                            <td style="width:25%;text-align: left;;">
-                                                                <button type="button" class="btn btn-sm btn-primary mr-2" @click="searchSection = !searchSection"><i class="fa" :class="!searchSection ? 'fa-filter' : 'fa-times'" aria-hidden="true"></i></button>
-                                                                <button type="button"   class="btn btn-sm btn-warning hidden-print mr-2" @click="printReport()"><i class="fa fa-print"></i></button>
-                                                                <a :href="urldata" target="_blank" class="btn btn-sm btn-success hidden-print"><i class="fa fa-file-excel-o"></i></a>
-                                                            </td>
-                                                            <td style="width:50%;text-align: center;">
-                                                                <b>{{ attributes.units.find(unit => unit.hr_unit_id === fields.unit_id)?.hr_unit_name }}</b><br>
-                                                                <b>{{ fields.type === 1 ? 'Daily In House Received & Delivery Report' : 'Daily Sub Con Received & Delivery Report' }} Month Of {{ monthFormat(fields.production_date) }}</b><br>
-                                                                <b>Date: {{dateFormat(fields.production_date)}}</b>
-                                                            </td>
-                                                            <td style="width:25%;text-align: right;">
-                                                                <!-- <template v-if="fields.type === 1" >
-                                                                    <template v-if="!editReport">
-                                                                        <button type="button" class="btn btn-sm btn-info mr-2" @click="editReport = !editReport"><i class="fa fa-edit" aria-hidden="true"></i> Edit</button>
-                                                                    </template>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">Prev. Send</th>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">{{ report_data.report_date }} Send</th>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">Total Send</th>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">Prev. Receive</th>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">{{ report_data.report_date }} Receive</th>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">Total Receive</th>
+                                                        <th class="bg-primary text-white"  v-if="report_data.reinstone_exist">Balance</th>
+                                                    </tr>
+                                                    <tr style="text-align: center;" class="sticky-head3 table-success">
+                                                        <td colspan="9"  style="text-align: left;"><b>Grand Total</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{po_qty}) => Number(total) + Number(po_qty||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{cutting_qty}) => Number(total) + Number(cutting_qty||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{sewing_qty}) => Number(total) + Number(sewing_qty||0),0)  }}</b></td>
+                                                        
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{prev_send}) => Number(total) + Number(prev_send||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{today_send}) => Number(total) + Number(today_send||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{wash_send_qty}) => Number(total) + Number(wash_send_qty||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{prev_rcv}) => Number(total) + Number(prev_rcv||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{today_rcv}) => Number(total) + Number(today_rcv||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{wash_receive_qty}) => Number(total) + Number(wash_receive_qty||0),0)  }}</b></td>
+                                                        <td><b>{{ Object.values(report_data.po_list).reduce((total,{wash_wip}) => Number(total) + Number(wash_wip||0),0)  }}</b></td>
+                                                        
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{prev_stone_send}) => Number(total) + Number(prev_stone_send||0),0)  }}</b></td>
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{today_stone_send}) => Number(total) + Number(today_stone_send||0),0)  }}</b></td>
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{reinstone_send_qty}) => Number(total) + Number(reinstone_send_qty||0),0)  }}</b></td>
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{prev_stone_rcv}) => Number(total) + Number(prev_stone_rcv||0),0)  }}</b></td>
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{today_stone_rcv}) => Number(total) + Number(today_stone_rcv||0),0)  }}</b></td>
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{reinstone_receive_qty}) => Number(total) + Number(reinstone_receive_qty||0),0)  }}</b></td>
+                                                        <td v-if="report_data.reinstone_exist"><b>{{ Object.values(report_data.po_list).reduce((total,{stone_wip}) => Number(total) + Number(stone_wip||0),0)  }}</b></td>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr v-for="(po,m) in report_data.po_list" :key="`${m}`" class="text-center">
+                                                        <td>{{ m+1  }}</td>
+                                                        <td>{{ attributes.units[report_data.unit_id]?.hr_unit_short_name  }}</td>
+                                                        <td>{{ po.buyer  }}</td>
+                                                        <td>{{ po.stl_no  }}</td>
+                                                        <td>{{ po.order_code  }}</td>
+                                                        <td>{{ po.clr_name  }}</td>
 
-                                                                    <template v-else>
-                                                                        <button type="button" v-if="closed_po.length > 0" class="btn btn-sm btn-success mr-2" @click="closeSelectedPO"><i v-if="btnCheckLoader" class="fa fa-spinner fa-spin"></i> <i v-else
-                                                                            class="fa fa-check-circle"></i> Close {{ closed_po.length }} PO</button>
-                                                                        <button type="button" class="btn btn-sm btn-info mr-2" :disabled="btnDisable" @click="updateData"><i v-if="btnLoader" class="fa fa-spinner fa-spin"></i> <i v-else
-                                                                            class="fa fa-save"></i> Save</button>
-                                                                        <button type="button" class="btn btn-sm btn-danger mr-2" @click="editReport = !editReport"><i class="fa fa-window-close-o" aria-hidden="true"></i> Cancel</button>
+                                                        <td>{{ po.po_no  }}</td>
+                                                        <td>{{ po.cnt_name  }}</td>
+                                                        <td>{{ po.po_ex_fty  }}</td>
+                                                        <td>{{ po.po_qty  }}</td>
+                                                        <td>{{ po.cutting_qty  }}</td>
+                                                        <td>{{ po.sewing_qty  }}</td>
+                                                        
+                                                        <td>{{ po.prev_send  }}</td>
+                                                        <td>{{ po.today_send  }}</td>
+                                                        <td>{{ po.wash_send_qty  }}</td>
+                                                        <td>{{ po.prev_rcv  }}</td>
+                                                        <td>{{ po.today_rcv  }}</td>
+                                                        <td>{{ po.wash_receive_qty  }}</td>
+                                                        <td>{{ po.wash_wip  }}</td>
 
-                                                                    </template>
-                                                                </template> -->
-
-
-
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                            <div class="col-md-12 pt-0 table-responsive report-section-fixed"  v-if="Object.values(tableData).length > 0">
-                                                <template v-if="parseInt(fields.type) === 1">
-                                                    <table class="table table-sm table-bordered custom-table" style="width:100%;">
-                                                        <thead>
-                                                            <tr class="sticky-header text-center bg-primary text-white">
-                                                                <th style="white-space: nowrap;font-size: 10px;">Factory</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Buyer</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Items</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Style</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">PO No.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Country</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Color</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Order Qty</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Prev. Send' : 'Prev. Rcv.' }}</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Act. Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Adj. Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Day Send' : 'Day Rcv.' }}</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Total {{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Send' : 'Rcv.' }}</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Prev. Rcv.' : 'Prev. Delv.' }}</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Act. Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">Adj. Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">{{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Day Rcv.' : 'Day Delv.' }}</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Total {{ ([1,2,3]).includes(parseInt(fields.unit_id)) ? 'Rcv.' : 'Delv.' }}</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Balance</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Shipment Date</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;" v-if="editReport">
-                                                                    <input type="checkbox" v-model="checkAll" @change="selectAll">
-                                                                </th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <template v-for="(buyer,b) in tableData.value">
-                                                                <tr v-for="(po,p) in buyer" :key="b+'_'+p" style="text-align: center;">
-                                                                    <!-- <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].factory }}</td>
-                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ b }}</td>
-                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].item }}</td> -->
-                                                                    <td style="font-size: 10px;">{{ buyer[0].factory }}</td>
-                                                                    <td style="font-size: 10px;white-space: nowrap;">{{ b }}</td>
-                                                                    <td style="font-size: 10px;white-space: nowrap;">{{ buyer[0].item }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;overflow: hidden;text-overflow: ellipsis;max-width: 120px;" :title="po.stl_no">{{ po.stl_no }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;" :title="po.po_no">{{ po.po_no }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.cnt_name }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.clr_name }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.po_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.wash_type }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_rcvd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
-                                                                        <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_rcvd_qty_${b}_${p}`" v-model="po.act_rcvd_qty" @input="setRcvQty(po)">
-                                                                    </td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
-                                                                        <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_rcvd_qty_${b}_${p}`" v-model="po.rcvd_qty" @input="po.update_status = true">
-                                                                    </td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_rcvd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_rcvd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_dlvrd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
-                                                                        <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_dlvrd_qty_${b}_${p}`" v-model="po.act_send_qty" @input="setDlvrQty(po)">
-                                                                    </td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
-                                                                        <input type="text" class="form-control bg-primary text-white text-center" style="height: 24px;border-radius: 0;margin: 0;border: 1px solid white;" placeholder="0" :id="`adjusted_dlvrd_qty_${b}_${p}`" v-model="po.send_qty" @input="po.update_status = true">
-                                                                    </td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_dlvrd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_dlvrd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.balance_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ dateFormat(po.shipment_date) }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;padding: 0 !important;" v-if="editReport">
-                                                                        <input type="checkbox" :id="`po_id_${b}_${p}`" v-model="closed_po" :value="po.po_id">
-                                                                    </td>
-                                                                </tr>
-                                                                <tr :key="b" style="background:#e7ffdd;text-align: center;">
-                                                                    <td style="white-space: nowrap;text-align: left !important;" colspan="7"><b style="font-size: 10px;">{{ b }} Total</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{po_qty}) => parseInt(total) + parseInt(po_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_rcvd_qty}) => parseInt(total) + parseInt(prev_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_rcvd_qty}) => parseInt(total) + parseInt(prod_date_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_rcvd_qty}) => parseInt(total) + parseInt(total_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_dlvrd_qty}) => parseInt(total) + parseInt(prev_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_dlvrd_qty}) => parseInt(total) + parseInt(prod_date_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_dlvrd_qty}) => parseInt(total) + parseInt(total_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{balance_qty}) => parseInt(total) + parseInt(balance_qty||0),0) }}</b></td>
-                                                                    <td></td>
-                                                                    <td style="white-space: nowrap;" v-if="editReport"></td>
-                                                                </tr>
-                                                            </template>
-                                                            <tr style="background:#e7ffdd;text-align: center;">
-                                                                <td style="white-space: nowrap;text-align: left !important;" colspan="7"><b style="font-size: 10px;">Grand Total</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.po_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;" colspan="2" v-if="editReport"></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.balance_qty }}</b></td>
-                                                                <td></td>
-                                                                <td style="white-space: nowrap;" v-if="editReport"></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </template>
-                                                <template v-else>
-                                                    <table class="table table-sm table-bordered custom-table" style="width:100%;">
-                                                        <thead>
-                                                            <tr class="sticky-header text-center bg-primary text-white">
-                                                                <th style="white-space: nowrap;font-size: 10px;">Factory</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Buyer</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Items</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Style</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Color</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Wash Type</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Day Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Total Rcv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Prev. Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Day Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Total Delv.</th>
-                                                                <th style="white-space: nowrap;font-size: 10px;">Balance</th>
-                                                            </tr>
-                                                        </thead>
-                                                        <tbody>
-                                                            <template v-for="(buyer,b) in tableData.value">
-                                                                <tr v-for="(po,p) in buyer" :key="b+'_'+p" style="text-align: center;">
-                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ buyer[0].factory }}</td>
-                                                                    <td v-if="p === 0" :rowspan="buyer.length" style="vertical-align: top;font-size: 10px;">{{ b }}</td>
-                                                                    <td style="vertical-align: top;font-size: 10px;">{{ po.item }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.style }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.color }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.wash_category }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_rcvd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_rcvd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_rcvd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prev_dlvrd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.prod_date_dlvrd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.total_dlvrd_qty }}</td>
-                                                                    <td style="white-space: nowrap;font-size: 10px;">{{ po.balance_qty }}</td>
-                                                                </tr>
-                                                                <tr :key="b" style="background:#e7ffdd;text-align: center;">
-                                                                    <td style="white-space: nowrap;text-align: left !important;" colspan="6"><b style="font-size: 10px;">{{ b }} Total</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_rcvd_qty}) => parseInt(total) + parseInt(prev_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_rcvd_qty}) => parseInt(total) + parseInt(prod_date_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_rcvd_qty}) => parseInt(total) + parseInt(total_rcvd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prev_dlvrd_qty}) => parseInt(total) + parseInt(prev_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{prod_date_dlvrd_qty}) => parseInt(total) + parseInt(prod_date_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{total_dlvrd_qty}) => parseInt(total) + parseInt(total_dlvrd_qty||0),0) }}</b></td>
-                                                                    <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ buyer.reduce((total,{balance_qty}) => parseInt(total) + parseInt(balance_qty||0),0) }}</b></td>
-                                                                </tr>
-                                                            </template>
-                                                            <tr style="background:#e7ffdd;text-align: center;">
-                                                                <td style="white-space: nowrap;text-align: left !important;" colspan="6"><b style="font-size: 10px;">Grand Total</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_rcvd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prev_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.prod_date_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.total_dlvrd_qty }}</b></td>
-                                                                <td style="white-space: nowrap;"><b style="font-size: 10px;">{{ tableData.balance_qty }}</b></td>
-                                                            </tr>
-                                                        </tbody>
-                                                    </table>
-                                                </template>
-                                            </div>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.prev_stone_send  }}</td>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.today_stone_send  }}</td>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.reinstone_send_qty  }}</td>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.prev_stone_rcv  }}</td>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.today_stone_rcv  }}</td>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.reinstone_receive_qty  }}</td>
+                                                        <td v-if="report_data.reinstone_exist">{{ po.stone_wip  }}</td>
+                                                    </tr>
+                                                </tbody>
+                                            </table>
                                         </div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-
-
+                </div>
             </div>
         </div>
     </div>
 </template>
 <script>
+import * as XLSX from "xlsx-js-style";
 export default {
     name: "DailyWashSendReceiveReport",
     data() {
@@ -350,155 +220,71 @@ export default {
             loading:false,
             searchSection:true,
             editReport:false,
-            btnDisable:false,
             btnLoader:false,
             btnCheckLoader:false,
-            types:[{key:'In House Wash',value:1},{key:'Sub Contract Wash',value:2}],
-            fields: {
-                type:1,
-                unit_id: null,
-                factory_id: null,
-                production_date: null,
-                stl_id:null,
-                order_id:null,
-                buyer_id:null,
-                po_no:null
-            },
-            floors: [],
-            styleList:[],
-            poList:[],
-            order_list:[],
-            tableData: [],
+            report_data:{},
             closed_po:[],
-            floorSection:true,
-            styleSection:false,
-            indStyleSection:false,
-            orderSection:false,
-            poInputSection:false,
-            poSection:false,
-            dateSection:false,
-            productionDateSection:true,
-            ship_flag:false,
-            filterSection:false,
-            urldata:null,
-            checkALl:false,
-            search_params:{
-                buyer:null,
-                stl_no:null,
-                po_no:null,
-                clr_name:null,
-                cnt_name:null,
-                po_qty:null
-            }
+            fields: {
+                unit_id: null,
+                production_date: null,
+                with_wip_zero:false,
+                stl_ids:[],
+                order_ids:[],
+                buyer_ids:[],
+                po_ids:[]
+            },
+            style_items:[],
+            order_items:[],
+            po_items:[],
+            delayTimeout:null,
+            style_list:[],
+            order_list:[],
+            po_list: [],
         };
     },
     props: ["attributes"],
     computed: {
-        // poDataList()
-        // {
-        //     if (this.tableData.value.length > 0) {
 
-        //         let products = this.tableData.value.filter((item) => {
-        //             const anyConditionNonEmpty = Object.values(this.search_params).some(value => {
-        //                 if (value) {
-        //                     return value.trim() !== ''
-        //                 }
-        //                 return false;
-        //             });
-        //             if (!anyConditionNonEmpty) {
-        //                 // If all conditions are empty, return true for all items
-        //                 return true;
-        //             }
-        //             return Object.entries(this.search_params).every(([key, conditionValue]) => {
-        //                 const itemValue = (item[key] || '').toString().toLowerCase(); // Ensure item[key] is a string
-        //                 // Check if condition is non-empty before filtering
-        //                 if (conditionValue && conditionValue.trim() === '') {
-        //                     return true;
-        //                 }
-        //                 return conditionValue ? itemValue.includes(conditionValue.toLowerCase().trim()) : true;
-        //             });
-        //         });
-
-        //         return products;
-        //     }
-        //     return [];
-        // }
 
     },
     created() {
         this.fields.production_date = this.attributes.current_date;
     },
     methods: {
-        dateFormat(date)
-        {
-            return date ? moment(date).format('DD-MMM-YYYY') : null;
-        },
-        headerDateFormat(date)
-        {
-            return date ? moment(date).format('DD MMMM') : null;
-        },
-        currentDateFormat(date)
-        {
-            return date ? moment(date).add(1, 'days').format('DD MMMM') : null;
-        },
-        monthFormat(date)
-        {
-            return date ? moment(date).format('MMMM YYYY') : null;
-        },
+      
 
         async filter() {
-            let flag = false;
-            if(!this.fields.type)
+            if(this.btnLoader) return;
+            if(!this.fields.unit_id)
+            {
+                $.notify('Please select from unit','error');
+            }
+
+            if(!this.fields.production_date)
             {
                 flag = true;
-                $.notify('Please select type','error');
+                $.notify('Please select date','error');
             }
-            if(this.fields.type === 1)
-            {
-                if(!this.fields.unit_id)
-                {
-                    flag = true;
-                    $.notify('Please select wash unit','error');
-                }
-                if(!this.fields.factory_id)
-                {
-                    flag = true;
-                    $.notify('Please select factory','error');
-                }
-                if(!this.fields.production_date)
-                {
-                    flag = true;
-                    $.notify('Please select date','error');
-                }
-            }
-            if(!flag)
-            {
-                var query = $.param(this.fields);
-                const url = "/production-tracking/daily-wash-send-receive-report-data";
-                this.tableData = [];
-                this.closed_po = [];
-                this.loading = true;
-                await axios.get(url, {params:this.fields})
-                    .then((response) => {
-                            this.editReport = false;
-                            this.loading = false;
-                            this.searchSection = false;
-                            this.btnDisable=false;
-                            this.btnLoader=false;
-                            this.btnCheckLoader=false;
-                            this.checkALl = false;
-                            this.tableData = response.data;
-                            this.urldata = url + '?excel=download&'+query;
-
-
-                    }).catch((error) => {
-                        console.log(error);
-                        this.errors = true;
-                    });
-
-            }
-
-
+            
+            this.loading            = true;
+            const url               = "/production-tracking/daily-wash-send-receive-report-data";
+            this.report_data        = {};
+            this.closed_po          = [];
+            this.editReport         = false;
+            this.btnCheckLoader     = false;
+            this.checkALl           = false;
+            this.fields.stl_ids     = this.style_items.length ? Object.values(this.style_items).map(st => st.stl_id) : [];
+            this.fields.order_ids   = this.order_items.length ? Object.values(this.order_items).map(ord => ord.order_id) : [];
+            this.fields.po_ids      = this.po_items.length ? Object.values(this.po_items).map(po => po.po_id) : [];
+            await axios.get(url, {params:this.fields})
+                .then((response) => {
+                    this.loading=false;
+                    this.report_data = response.data;
+                }).catch((error) => {
+                    console.log(error);
+                    this.loading = false;
+                    this.errors = true;
+                });
         },
 
 
@@ -544,15 +330,212 @@ export default {
             }
         },
 
-        excelDownload(type) {
-            var myBlob =  new Blob( [$("#excelArea").html()] , {type:'application/vnd.ms-excel'});
-            var url = window.URL.createObjectURL(myBlob);
-            var a = document.createElement("a");
-            document.body.appendChild(a);
-            a.href = url;
-            a.download = this.fields.report_type+"-report.xls";
-            a.click();
-            setTimeout(function() {window.URL.revokeObjectURL(url);},0);
+         onPOSearch(search, loading) {
+            if (search.length) {
+                clearTimeout(this.delayTimeout);
+                this.delayTimeout = setTimeout(() => {
+                    loading(true);
+                    axios.get(`/production/newchallan/buyer-po-list?po_no=${search}&b_id=`)
+                        .then((response) => {
+
+                            const selected = Array.isArray(this.po_items)
+                                ? this.po_items
+                                : [];
+
+                            const results = Array.isArray(response.data)
+                                ? response.data
+                                : Object.values(response.data);
+
+                            const map = new Map();
+
+                            selected.forEach(item => map.set(item.po_id, item));
+                            results.forEach(item => map.set(item.po_id, item));
+
+                            this.po_list = Array.from(map.values());
+                        })
+                        .catch((error) => {
+                            console.log(error);
+                            this.errors = true;
+                        })
+                        .finally(() => {
+                            loading(false);
+                        });
+                }, 1000);
+            }
+        },
+
+        downloadExcel(){
+
+            const wb = XLSX.utils.book_new();
+            const wsData = [];
+            const merges = [];
+
+            const rows = Object.values(this.report_data.po_list);
+
+            const sum = (field)=>rows.reduce((t,r)=>t+Number(r[field]||0),0);
+
+            /* HEADER ROW 1 */
+            const hasStone = this.report_data.reinstone_exist === true;
+            wsData.push([
+                "Sl","Unit","Buyer Name","Style","Order No","Color","PO No","Country",
+                "Delivery Date","PO Qty","Cutting Qty","Sewing Qty",
+                "Wash","","","","","","",
+                 ...(hasStone ? ["Rhinestone","","","","","",""] : [])
+            ]);
+
+            merges.push(
+                {s:{r:0,c:0},e:{r:1,c:0}},
+                {s:{r:0,c:1},e:{r:1,c:1}},
+                {s:{r:0,c:2},e:{r:1,c:2}},
+                {s:{r:0,c:3},e:{r:1,c:3}},
+                {s:{r:0,c:4},e:{r:1,c:4}},
+                {s:{r:0,c:5},e:{r:1,c:5}},
+                {s:{r:0,c:6},e:{r:1,c:6}},
+                {s:{r:0,c:7},e:{r:1,c:7}},
+                {s:{r:0,c:8},e:{r:1,c:8}},
+                {s:{r:0,c:9},e:{r:1,c:9}},
+                {s:{r:0,c:10},e:{r:1,c:10}},
+                {s:{r:0,c:11},e:{r:1,c:11}},
+                {s:{r:0,c:12},e:{r:0,c:18}}
+            );
+
+            if(hasStone){
+                merges.push({s:{r:0,c:19},e:{r:0,c:25}});
+            }
+
+            /* HEADER ROW 2 */
+
+            wsData.push([
+                "","","","","","","","","","","","",
+                "Prev Send","Today Send","Total Send","Prev Receive","Today Receive","Total Receive","Balance",
+                ...(hasStone ? [
+                    "Prev Send","Today Send","Total Send","Prev Receive","Today Receive","Total Receive","Balance"
+                ] : [])
+            ]);
+
+            /* GRAND TOTAL */
+
+            wsData.push([
+                "Grand Total","","","","","","","","",
+                sum('po_qty'),
+                sum('cutting_qty'),
+                sum('sewing_qty'),
+
+                sum('prev_send'),
+                sum('today_send'),
+                sum('wash_send_qty'),
+                sum('prev_rcv'),
+                sum('today_rcv'),
+                sum('wash_receive_qty'),
+                sum('wash_wip'),
+
+                ...(hasStone ? [
+                    sum('prev_stone_send'),
+                    sum('today_stone_send'),
+                    sum('reinstone_send_qty'),
+                    sum('prev_stone_rcv'),
+                    sum('today_stone_rcv'),
+                    sum('reinstone_receive_qty'),
+                    sum('stone_wip')
+                ] : [])
+            ]);
+
+            merges.push({s:{r:2,c:0},e:{r:2,c:8}});
+
+            /* BODY */
+            const unit_name = this.attributes.units[this.report_data.unit_id]?.hr_unit_short_name;
+            rows.forEach((po,i)=>{
+
+                wsData.push([
+                    i+1,
+                    unit_name ,
+                    po.buyer,
+                    po.stl_no,
+                    po.order_code,
+                    po.clr_name,
+                    po.po_no,
+                    po.cnt_name,
+                    po.po_ex_fty,
+                    po.po_qty,
+                    po.cutting_qty,
+                    po.sewing_qty,
+
+                    po.prev_send,
+                    po.today_send,
+                    po.wash_send_qty,
+                    po.prev_rcv,
+                    po.today_rcv,
+                    po.wash_receive_qty,
+                    po.wash_wip,
+
+                    ...(hasStone ? [
+                        po.prev_stone_send,
+                        po.today_stone_send,
+                        po.reinstone_send_qty,
+                        po.prev_stone_rcv,
+                        po.today_stone_rcv,
+                        po.reinstone_receive_qty,
+                        po.stone_wip
+                    ] : [])
+
+                ]);
+
+            });
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+            ws["!merges"] = merges;
+
+            /* STYLES */
+
+            const border = {
+                top:{style:"thin",color:{rgb:"000000"}},
+                bottom:{style:"thin",color:{rgb:"000000"}},
+                left:{style:"thin",color:{rgb:"000000"}},
+                right:{style:"thin",color:{rgb:"000000"}}
+            };
+
+            const range = XLSX.utils.decode_range(ws["!ref"]);
+
+            for(let r=0;r<=range.e.r;r++){
+                for(let c=0;c<=range.e.c;c++){
+
+                    const ref = XLSX.utils.encode_cell({r,c});
+                    let cell = ws[ref];
+
+                    if(!cell){
+                        ws[ref]={t:"s",v:""};
+                        cell=ws[ref];
+                    }
+
+                    let style = {
+                        alignment:{horizontal:"center",vertical:"center"},
+                        border
+                    };
+
+                    /* HEADER + SUBHEADER */
+
+                    if(r===0 || r===1){
+                        style.font={bold:true};
+                    }
+
+                    /* GRAND TOTAL */
+
+                    if(r===2){
+                        style.font={bold:true};
+
+                        if(c===0){
+                            style.alignment={horizontal:"right",vertical:"center"};
+                        }
+                    }
+
+                    cell.s = style;
+                }
+            }
+
+            ws["!cols"] = Array(hasStone ? 26 : 19).fill({wch:14});
+
+            XLSX.utils.book_append_sheet(wb,ws,"Wash Report");
+            XLSX.writeFile(wb,`Daily_Wash_Send_Receive_Report_${unit_name}_${this.report_data.report_date}.xlsx`);
         },
 
         printReport()
@@ -567,39 +550,6 @@ export default {
             print.render(document.getElementById("printarea"));
         },
 
-        async updateData()
-        {
-            if(this.btnDisable)
-            {
-                return;
-            }
-            let formData = {
-                wash_unit_id: this.fields.unit_id,
-                factory_unit_id: this.fields.factory_id,
-                date: moment(this.fields.production_date).subtract(1,'days').format('YYYY-MM-DD'),
-                po_list: Object.values(this.tableData.value).flatMap(item => item).filter((item) => item.update_status === true)
-            };
-            if(formData.po_list.length > 0)
-            {
-                this.btnLoader = this.btnDisable = true;
-                await axios.post('/production/wash-balance',formData)
-                    .then(res => {
-                        this.btnLoader = this.btnDisable = false;
-                        $.notify(res.data.message,res.data.status);
-                        if(res.data.status === 'success')
-                        {
-                            this.filter();
-                            this.editReport = false;
-                        }
-                    })
-                    .catch(err=>{
-                        console.log(err);
-                    });
-            }else{
-                $.notify('Please modify any data','error');
-            }
-
-        },
 
         selectAll()
         {
@@ -607,14 +557,6 @@ export default {
             this.closed_po = this.checkALl ? Object.values(this.tableData.value).flatMap(item => item).map(item => item.po_id) : [];
         },
 
-        setRcvQty(po){
-            po.rcvd_qty = parseInt(po.prev_rcvd_qty) > 0 ? (parseInt(po.act_rcvd_qty||0) - parseInt(po.prev_rcvd_qty||0)) : parseInt(po.act_rcvd_qty||0);
-            po.update_status = true;
-        },
-        setDlvrQty(po){
-            po.send_qty = parseInt(po.prev_dlvrd_qty) > 0 ? (parseInt(po.act_send_qty||0) - parseInt(po.prev_dlvrd_qty||0)) : parseInt(po.act_send_qty||0);
-            po.update_status = true;
-        },
         closeSelectedPO()
         {
             if(this.closed_po.length > 0)
@@ -746,5 +688,26 @@ body {
     padding-bottom: 10px;
     overflow: auto;
     top: 0;
+}
+.datatable th,
+.datatable td,
+.datatable td b{font-size: 11px !important;white-space: nowrap;}
+.sticky-head1{
+    position: sticky;
+    top: 0;
+    z-index: 999;
+    
+}
+.sticky-head2{
+    position: sticky;
+    top: 30px;
+    z-index: 999;
+
+}
+.sticky-head3{
+    position: sticky;
+    top: 60px;
+    z-index: 999;
+
 }
 </style>

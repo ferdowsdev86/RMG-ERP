@@ -39,6 +39,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
     Route::get('transfer-inventory-attributes', 'TransferInventoryController@attributes');
     Route::get('transfer-inventory-data', 'TransferInventoryController@dataTable');
     Route::post('challan-list', 'TransferInventoryController@challan_list');
+    Route::get('roll-list/get_rolls', 'TransferInventoryController@getRolls');
     Route::get('roll-list/{gi_id}', 'TransferInventoryController@roll_list');
     Route::get('raw-material-transfer-list', 'TransferInventoryController@rawMaterialTransferList');
     Route::get('gsl-fabric-return-challan-data/{id}', 'TransferInventoryController@gslFabricReturnData');
@@ -179,6 +180,9 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/print', 'InitialInventoryController@printInitialInventory');
         Route::get('/list', 'InitialInventoryController@list'); // Accessories route
         Route::get('/get_pi_info/{gate_id}', 'InitialInventoryController@get_pi_info');
+        Route::get('/get_pi_item_data', 'InitialInventoryController@get_pi_item_data');
+        Route::delete('/delete-acc-item', 'InitialInventoryController@deleteAccItem');
+        Route::delete('/delete-size-row', 'InitialInventoryController@deleteAccsSizeItem');
         Route::get('/get_roll_info/{gate_id}', 'InitialInventoryController@get_roll_info');
         Route::get('/get_acc_info/{gate_id}', 'InitialInventoryController@get_acc_info');
         Route::post('/package_store', 'InitialInventoryController@package_store');
@@ -308,6 +312,7 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         Route::get('/records', 'BinCardInventoryController@records');
         Route::get('/get_bin_card', 'BinCardInventoryController@getBinCard');
         Route::get('/get_bin_card_excel', 'BinCardInventoryController@downloadBinCard');
+        Route::post('/set_warehouse_n_bin', 'BinCardInventoryController@setWarehouseNBin');
     });
 
     Route::group(['prefix' => 'final_inventory'], function () {
@@ -368,6 +373,8 @@ Route::group(['prefix' => 'store_inventory', 'namespace' => 'StoreInventory'], f
         // sub store requisition
         Route::post('/sub-store/get-available-lines', 'SubStoreRequisitionController@getAvailableLines');
         Route::post('/sub-store/get-requisitionables', 'SubStoreRequisitionController@getRequisitionables');
+        Route::post('/sub-store/save-issue', 'SubStoreRequisitionController@saveIssue');
+        Route::post('/sub-store/get-other-order-item-info', 'SubStoreRequisitionController@getOtherInfo');
         Route::apiResource('/sub-store', SubStoreRequisitionController::class, ['except' => ['show', 'update', 'destroy']]);
 
         // sub store requisition history

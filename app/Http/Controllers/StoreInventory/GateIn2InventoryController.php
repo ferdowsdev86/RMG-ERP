@@ -3555,7 +3555,7 @@ class GateIn2InventoryController extends Controller
                 $q->where('g.bin_status', 2)
                   ->orWhere('g.packing_status', 1);
             })
-            ->where('d.unit_id', request()->unit)
+            ->whereIn('d.unit_id', request()->units)
             ->when(!is_null($buyerId), function ($q) use ($buyerId) {
                 $q->where('b.b_id', $buyerId);
             });
@@ -5202,7 +5202,7 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.qty')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where('gi.mr_buyer_b_id', (int) $searchableBuyer);
                         })
@@ -5529,9 +5529,9 @@ class GateIn2InventoryController extends Controller
 
                 ->whereIn('f.roll_type', [1,2,3])
 
-                ->where("f.unit_id", request()->unit)
+                ->whereIn("f.unit_id", request()->units)
 
-                ->where("inv.unit_id", request()->unit)
+                ->whereIn("inv.unit_id", request()->units)
 
                 ->whereNotNull("inv.roll")
                 ->when(!is_null($searchableArticles), function ($q) use ($searchableArticles) {
@@ -5807,8 +5807,8 @@ class GateIn2InventoryController extends Controller
                         ->leftJoin('cm_pi_details as pid', "pid.id", "gid.cm_pi_details_id")
                         ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
-                        ->where("inv.unit_id", (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
+                        ->whereIn("inv.unit_id", request()->units)
                         ->where("f.is_liability", true)
                         ->where('gi.packing_status', 2);
                         // ->where('f.inv_yds', '>', 0);
@@ -6058,6 +6058,7 @@ class GateIn2InventoryController extends Controller
         $grpKey = [];
 
         $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc', 'has_relaxation'];
+        // dd(request()->units);
 
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inprocess
@@ -6266,7 +6267,7 @@ class GateIn2InventoryController extends Controller
                         // ->leftJoin('cm_pi_master as pi', "pi.id", "pid.pi_id")
                         ->whereNull('inv.roll')
                         ->whereIn('f.roll_type', [1, 2, 3]) // discard deleted, 4 => deleted
-                        ->where('f.unit_id', (int) request()->unit)
+                        ->whereIn('f.unit_id', request()->units)
                         ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
                             $q->where(DB::raw("COALESCE(mo.mr_buyer_b_id, gi.mr_buyer_b_id)"), (int) $searchableBuyer);
                         })
@@ -6771,8 +6772,8 @@ class GateIn2InventoryController extends Controller
                         ->whereIn('f.roll_type', [1, 2, 3]) // [regular, claim, replace]
                         
                         // ->where("inv.unit_id", request()->unit)
-                        ->where("f.unit_id", request()->unit)
-                        ->where("inv.unit_id", request()->unit)
+                        ->whereIn("f.unit_id", request()->units)
+                        ->whereIn("inv.unit_id", request()->units)
                         ->whereNotNull("inv.roll")
                         ->when($remainingGreaterThenZeroChcek, function ($q) {
                             // Case TRUE: Must have remaining > 0, only stages 1,2,3
@@ -9378,7 +9379,7 @@ class GateIn2InventoryController extends Controller
                         $q->whereIn("g.id", $request->gi_ids);
                     })
                     ->where(DB::raw("COALESCE(f.order_id, f.gi_order_id)"), (int)$request->order_id)
-                    ->where('f.unit_id', (int)$request->unit_id)
+                    ->whereIn('f.unit_id', $request->units)
                     ->whereIn('f.roll_type', [1, 3])
                     ->when($clrId, function($q) use ($clrId) {
                         $q->where('f.aw_clr_id', $clrId);
@@ -9445,7 +9446,7 @@ class GateIn2InventoryController extends Controller
                         $q->whereIn("g.id", $request->gi_ids);
                     })
                     ->where('inv.order_id', (int)$request->order_id)
-                    ->where('inv.unit_id', (int)$request->unit_id)
+                    ->whereIn('inv.unit_id', $request->units)
                     ->when($clrId, function($q) use ($clrId) {
                         $q->where('inv.clr_id', $clrId);
                     }, function ($q) {
@@ -11552,26 +11553,39 @@ class GateIn2InventoryController extends Controller
         $group_key = explode('-',$request->grp_key);
         $order_id = $group_key[0];
         $item_id  = $group_key[1];
-        $acc_details = DB::table('mbm_store_inventory.st_inventory')
+        $acc_details = DB::table('mbm_store_inventory.st_inventory as inv')
+        ->leftJoin('mr_article as a','inv.art_id','a.id')
+        ->leftJoin('mr_purchase_order as po','inv.po_id','po.po_id')
+        ->leftJoin('mr_country as cnt','inv.cnt_id','cnt.cnt_id')
+        ->leftJoin('mr_material_color as cl','inv.clr_id','cl.clr_id')
+        ->leftJoin('mr_tape_color as t','inv.tape_id','t.id')
+        ->leftJoin('mr_product_size as sz','inv.size_id','sz.id')
+        ->leftJoin('mr_supplier_shades as sd','inv.shade_id','sd.id')
+        ->leftJoin('mr_thread_brand as br','inv.thread_brand','br.id')
+        ->leftJoin('mr_tex_count as tx','inv.tex_id','tx.id')
+        ->leftJoin('uom','inv.uom_id','uom.id')
         ->where([
-            'order_id' => $order_id,
-            'item_id' => $item_id,
-            'inspection_type' => 'Accessories',
+            'inv.order_id' => $order_id,
+            'inv.item_id' => $item_id,
+            'inv.inspection_type' => 'Accessories',
             // 'roll_stage' => 1
         ])
-        ->selectRaw("id,acc_code,remaining_qty,uom_id,roll_stage,bom_id,CONCAT_WS('-',order_id,
-                            IFNULL(item_id,0),
-                            IFNULL(art_id,0),
-                            IFNULL(po_id,0),
-                            IFNULL(cnt_id,0),
-                            IFNULL(clr_id,0),
-                            IFNULL(size_id,0),
-                            IFNULL(tape_id,0),
-                            IFNULL(size_name,0),
-                            IFNULL(size_length,0),
-                            IFNULL(shade_id,0),
-                            IFNULL(tex_id,0),
-                            IFNULL(thread_brand,0)
+        ->selectRaw("inv.id,inv.acc_code,inv.remaining_qty,inv.booking_qty,inv.uom_id,inv.roll_stage,inv.bom_id,uom.measurement_name as uom_name,
+        a.art_name,po.po_no,cnt.cnt_name,(CASE WHEN cl.clr_addt_name IS NOT NULL THEN CONCAT(cl.clr_name,' (',cl.clr_addt_name,')') ELSE cl.clr_name END) as clr_name,
+        t.tape_color,sz.mr_product_pallete_name as size,inv.size_name,inv.size_length,sd.shade_name,br.name as brand_name,CONCAT(tx.tex_name,' (',tx.length,'M)', tex_type) as tex_name,
+        CONCAT_WS('-',inv.order_id,
+                            IFNULL(inv.item_id,0),
+                            IFNULL(inv.art_id,0),
+                            IFNULL(inv.po_id,0),
+                            IFNULL(inv.cnt_id,0),
+                            IFNULL(inv.clr_id,0),
+                            IFNULL(inv.size_id,0),
+                            IFNULL(inv.tape_id,0),
+                            IFNULL(inv.size_name,0),
+                            IFNULL(inv.size_length,0),
+                            IFNULL(inv.shade_id,0),
+                            IFNULL(inv.tex_id,0),
+                            IFNULL(inv.thread_brand,0)
                         ) as grp_key")
 
         ->get()->groupBy('grp_key');

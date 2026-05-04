@@ -68,9 +68,19 @@
                     <div class="sc-card-icon-wrap sc-icon-blue">
                         <i class="las la-user-shield"></i>
                     </div>
-                    <div class="sc-card-body">
+                    <!-- <div class="sc-card-body">
                         <div class="sc-card-value">{{ load_data?.summary?.employees || 0 }}</div>
                         <div class="sc-card-label">On-Roll</div>
+                    </div> -->
+                    <div class="sc-card-split">
+                        <div class="sc-split-item sc-split-border">
+                            <div class="sc-card-value sc-val-orange">{{ load_data?.summary?.maternity || 0 }}</div>
+                            <div class="sc-card-label nowrap">Maternity</div>
+                        </div>
+                        <div class="sc-split-item">
+                            <div class="sc-card-value">{{ load_data?.summary?.employees || 0 }}</div>
+                            <div class="sc-card-label">On-Roll</div>
+                        </div>
                     </div>
                 </div>
 
@@ -174,6 +184,12 @@
                         </div>
                         <div class="lp-mmr-body">
                             <div class="lp-mmr-stat lp-mmr-border"
+                                 @click="onClickOprSummaryModal('mmr')"
+                                 :title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.present_operator"
+                                 data-toggle="tooltip" data-placement="top">
+                                <div class="lp-mmr-value lp-val-teal">{{ load_data?.summary?.mmr || 0 }}</div>
+                            </div>
+                            <!-- <div class="lp-mmr-stat lp-mmr-border"
                                  @click="onClickOprSummaryModal('onroll_mmr')"
                                  :title="'Employees - '+load_data?.summary?.total_mmr_onroll+' , Operator - '+load_data?.summary?.operator"
                                  data-toggle="tooltip" data-placement="top">
@@ -186,7 +202,7 @@
                                  data-toggle="tooltip" data-placement="top">
                                 <div class="lp-mmr-label">Present</div>
                                 <div class="lp-mmr-value lp-val-green">{{ load_data?.summary?.present_mmr || 0 }}</div>
-                            </div>
+                            </div> -->
                         </div>
                     </div>
 
@@ -369,7 +385,7 @@
                 </div>
                 <div class="col-md-2 col-sm-12 pr-0">
                     <div class="panel panel-info">
-                        <div class="panel-heading"><h5>Employee by OT/Non-OT</h5></div>
+                        <div class="panel-heading pl-2 pr-0"><h5>Employee by OT/Non-OT</h5></div>
                         <div class="panel-body">
                             <div class="order-table table-responsive text-center">
                                 <!-- OT -->
@@ -393,7 +409,7 @@
                                 <div class="row align-items-center pb-4">
                                     <div class="col-4 text-center pr-0">
                                       <i class="las la-user gender-icon non-ot"></i>
-                                      <div class="fwb text-primary f-13">Non-OT</div>
+                                      <div class="fwb text-primary f-13 nowrap">Non-OT</div>
                                     </div>
                                     <div class="col-8">
                                       <h3 class="mb-0 text-non-ot">
@@ -772,7 +788,11 @@
                                             <tr>
                                                 <td class="table-active fwb">Unit</td>
                                                 <td><b class="subhead-right-text">{{ selectedUnit?.name }}</b></td>
-                                            </tr> 
+                                            </tr>
+                                            <tr>
+                                                <td class="table-active fwb">Total Employee</td>
+                                                <td><b class="subhead-right-text">{{ load_data?.summary?.total_mmr_onroll || 0 }}</b></td>
+                                            </tr>
                                             <tr>
                                                 <td class="table-active fwb">On-roll Operator</td>
                                                 <td><b class="subhead-right-text">{{ load_data?.summary?.operator || 0 }}</b></td>
@@ -781,7 +801,7 @@
                                                 <td class="table-active fwb">Present Operator</td>
                                                 <td><b class="subhead-right-text">{{ load_data?.summary?.present_operator || 0 }}</b></td>
                                             </tr>
-                                            <tr>
+                                            <!-- <tr>
                                                 <td class="table-active fwb">On-roll MMR</td>
                                                 <td><b class="subhead-right-text">
                                                     <a class="text-primary" @click="onClickOprSummaryModal('onroll_mmr')">{{ load_data?.summary?.onroll_mmr || 0 }}</a>
@@ -791,6 +811,12 @@
                                                 <td class="table-active fwb">Present MMR</td>
                                                 <td><b class="subhead-right-text">
                                                     <a class="text-primary" @click="onClickOprSummaryModal('present_mmr')">{{ load_data?.summary?.present_mmr || 0 }}</a>
+                                                </b></td>
+                                            </tr> --> 
+                                            <tr>
+                                                <td class="table-active fwb">MMR</td>
+                                                <td><b class="subhead-right-text">
+                                                    <a class="text-primary" @click="onClickOprSummaryModal('present_mmr')">{{ load_data?.summary?.mmr || 0 }}</a>
                                                 </b></td>
                                             </tr> 
                                             <tr>
@@ -1952,6 +1978,11 @@
                                                         <td class="center vertical-align">{{ load_data?.summary?.present_operator }}</td>
                                                         <td class="center vertical-align">{{ load_data?.summary?.present_mmr || 0 }}</td>
                                                     </template>
+                                                    <template v-if="operatorSummaryModal.category == 'mmr'">
+                                                        <td class="center vertical-align">{{ load_data?.summary?.total_mmr_onroll }}</td>
+                                                        <td class="center vertical-align">{{ load_data?.summary?.present_operator }}</td>
+                                                        <td class="center vertical-align">{{ load_data?.summary?.mmr || 0 }}</td>
+                                                    </template>
                                                 </tbody>
                                             </table>
                                         </div>
@@ -2631,6 +2662,7 @@ export default {
                     total_mmr_present: 0,
                     total_mmr_onroll: 0,
                     budget: 0,
+                    maternity: 0,
                     total_salary: 0,
                     present_salary: 0,
                     absent_salary: 0,
@@ -2682,6 +2714,7 @@ export default {
                     summary.total_mmr_onroll  += u.total_mmr_onroll || 0;
                     summary.employees        += u.employees || 0;
                     summary.budget           += parseInt(u.budget) || 0;
+                    summary.maternity        += parseInt(u.maternity) || 0;
                     summary.total_salary     += u.total_salary || 0;
                     summary.present_salary   += u.present_salary || 0;
                     summary.absent_salary    += u.absent_salary || 0;
@@ -2733,6 +2766,9 @@ export default {
                     : 0;
 
                 // onroll_mmr
+                summary.mmr = summary.total_mmr_onroll > 0 & summary.present_operator > 0
+                    ? ((summary.total_mmr_onroll / summary.present_operator)).toFixed(2)
+                    : 0;
                 summary.onroll_mmr = summary.total_mmr_onroll > 0 & summary.operator > 0
                     ? ((summary.total_mmr_onroll / summary.operator)).toFixed(2)
                     : 0;
@@ -5546,6 +5582,8 @@ export default {
             this.operatorSummaryModal.title = 'MMR Present summary';
           } else if(category == 'onroll_mmr') {
             this.operatorSummaryModal.title = 'MMR On-Roll summary';
+          } else if(category == 'mmr') {
+            this.operatorSummaryModal.title = 'MMR summary';
           }
 
           this.fields.unit.forEach(unitId => {
@@ -5573,6 +5611,10 @@ export default {
                     }
                 } else if(category == 'onroll_mmr') {
                     if (sub.is_operator == 1) {
+                      newSec.data.push(sub);
+                    }
+                } else if(category == 'mmr') {
+                    if (sub.present > 0 && sub.is_operator == 1) {
                       newSec.data.push(sub);
                     }
                 }
@@ -6992,8 +7034,9 @@ export default {
                                 let value = 0;
 
                                 if (p.seriesName === 'OT Budget') value = Number(raw.ot_budget) || 0;
-                                if (p.seriesName === 'Non-OT Budget') value = Number(raw.non_ot_budget) || 0;
                                 if (p.seriesName === 'OT Actual') value = Number(raw.ot) || 0;
+                                if (p.seriesName === 'Non-OT Budget') value = Number(raw.non_ot_budget) || 0;
+                                
                                 if (p.seriesName === 'Non-OT Actual') value = Number(raw.nonot) || 0;
 
                                 content += `${p.marker} ${p.seriesName}: ${value}<br/>`;
@@ -7013,7 +7056,7 @@ export default {
                     },
 
                     legend: {
-                        data: ['OT Budget', 'Non-OT Budget', 'OT Actual', 'Non-OT Actual']
+                        data: ['OT Budget', 'OT Actual', 'Non-OT Budget', 'Non-OT Actual']
                     },
 
                     grid: {
@@ -7076,19 +7119,20 @@ export default {
                             barMinHeight: 3
                         },
                         {
-                            name: 'Non-OT Budget',
-                            type: 'bar',
-                            stack: 'budget',
-                            data: budgetSeries.map(d => d.nonot),
-                            barMinHeight: 3
-                        },
-                        {
                             name: 'OT Actual',
                             type: 'bar',
                             stack: 'actual',
                             data: actualSeries.map(d => d.ot),
                             barMinHeight: 3
                         },
+                        {
+                            name: 'Non-OT Budget',
+                            type: 'bar',
+                            stack: 'budget',
+                            data: budgetSeries.map(d => d.nonot),
+                            barMinHeight: 3
+                        },
+                        
                         {
                             name: 'Non-OT Actual',
                             type: 'bar',

@@ -353,10 +353,44 @@ class TransferInventoryService
         }
         $serial = 1;
         return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, o2.order_code as gi_order_code, o2.order_id as gi_order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,
-                    CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END as transferable_qty,
+                    ROUND(CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END, 2) as transferable_qty,
+                    ROUND(CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END, 2) as transfering_qty,
                     CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
                     CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,
                      c.pm_clr_id as clr_id,inv.bin_id")
+                    ->orderBy('f.id','asc')
+                    ->get()->map(function($row) use (&$serial) {
+                        $row->serial = $serial;
+                        $row->checked = false;
+                        $serial++;
+                        return $row;
+                    });
+    }
+
+    public function getRolls(Request $request)
+    {
+        $unit_id = isset($request->unit_id) ? $request->unit_id : null;
+
+        $query = DB::table('mbm_store_inventory.fabric_color_rolls as f')
+                    ->join('mbm_store_inventory.fabric_colors as c','f.fc_id','c.id')
+                    ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
+                    ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
+                    ->leftJoin('mr_order_entry as o2','f.gi_order_id','o2.order_id')
+                    ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
+                    ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
+                    ->whereIn('f.gi_id', $request->gi_ids);
+
+        if (!empty($unit_id) && $unit_id != 0) {
+            $query = $query->where('f.unit_id', $unit_id);
+        }
+        $serial = 1;
+        return $query->selectRaw("f.id,f.roll_no,f.sup_roll_no,o.order_code, o.order_id, o2.order_code as gi_order_code, o2.order_id as gi_order_id, s.stl_no, s.stl_id, po.po_no,f.wash_shrinkage_status,f.fp_status,f.inv_yds,
+                    ROUND(CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END, 2) as transferable_qty,
+                    ROUND(CASE WHEN inv.roll IS NOT NULL THEN inv.remaining_qty ELSE f.inv_yds END, 2) as transfering_qty,
+                    CASE WHEN c.pm_clr_addt_name IS NOT NULL THEN CONCAT(c.pm_clr_name, ' (', c.pm_clr_addt_name, ')') ELSE c.pm_clr_name END as clr_name,
+                    CASE WHEN f.aw_clr_addt_name IS NOT NULL THEN CONCAT(f.aw_clr_name, ' (', f.aw_clr_addt_name, ')') ELSE f.aw_clr_name END as after_clr_group_name,
+                     c.pm_clr_id as clr_id,inv.bin_id, g.id as gi_id")
                     ->orderBy('f.id','asc')
                     ->get()->map(function($row) use (&$serial) {
                         $row->serial = $serial;

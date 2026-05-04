@@ -73,7 +73,7 @@
                                             <div class="col-md-2 pb-0 pr-0 pl-1" style="max-width: 9.666667%;">
                                                 <div class="form-group has-float-label has-required select-search-group">
                                                     <v-select
-                                                        v-model="fields.unit"
+                                                        v-model="fields.units"
                                                         label="label"
                                                         :reduce="unit => unit.value"
                                                         :filterable="false"
@@ -81,6 +81,7 @@
                                                         id="unit"
                                                         @input="unitChange"
                                                         placeholder="Unit"
+                                                        multiple
                                                     >
                                                     </v-select>
                                                     <label for="unit">Unit</label>
@@ -2632,16 +2633,27 @@
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Order No. </th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Style </th>
                                             <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Acc Code </th>
-                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Qty</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Article</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">PO No.</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Country</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Color</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Tape Color</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Size</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Length</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Shade</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Brand</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="10%">Tex</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Inv Qty</th>
+                                            <th class="bg-primary text-white text-center" style="vertical-align: middle;" width="5%">Booking Qty</th>
 
                                         </tr>
                                     </thead>
                                     <tbody>
                                         <template v-if="accDetailsLoader">
-                                            <i class="fa fa-spinner fa-spin"></i>
+                                            <tr><td :colspan="acc_edit ? 15 : 14" class="text-center"><i class="fa fa-spinner fa-spin"></i></td></tr>
                                         </template>
                                         <template v-else>
-                                            <tr v-for="(item, k) in acc_details_list" :key="k" class="text-center">
+                                            <tr v-for="(item, k) in acc_details_list" :key="k" class="text-center" style="white-space: nowrap;">
                                                 <td v-show="acc_edit">
                                                     <div class="checkboxes__item">
                                                             <label class="checkbox style-c">
@@ -2661,15 +2673,27 @@
                                                 <td>{{  selected_acc.order_code }}</td>
                                                 <td>{{  selected_acc.stl_no }}</td>
                                                 <td>{{ item.acc_code }}</td>
+                                                <td>{{ item.art_name }}</td>
+                                                <td>{{ item.po_no }}</td>
+                                                <td>{{ item.cnt_name }}</td>
+                                                <td>{{ item.clr_name }}</td>
+                                                <td>{{ item.tape_color }}</td>
+                                                <td>{{ item.size ?? item.size_name }}</td>
+                                                <td>{{ item.size_length }}</td>
+                                                <td>{{ item.shade_name }}</td>
+                                                <td>{{ item.brand_name }}</td>
+                                                <td>{{ item.tex_name }}</td>
                                                 <td>{{ item.remaining_qty }}</td>
+                                                <td>{{ item.booking_qty }}</td>
                                            
                                             </tr>
                                         </template>
                                     </tbody>
                                     <tfoot>
                                         <tr>
-                                            <th :colspan="acc_edit ? 5 :4">Total</th>
+                                            <th :colspan="acc_edit ? 15 : 14">Total</th>
                                             <th class="text-center">{{ acc_details_list.reduce((total,{remaining_qty}) => Number(total)+Number(remaining_qty||0),0) }}</th>
+                                            <th class="text-center">{{ acc_details_list.reduce((total,{booking_qty}) => Number(total)+Number(booking_qty||0),0) }}</th>
                                         </tr>
                                     </tfoot>
                                 </table>
@@ -2817,6 +2841,7 @@
                     qc: true,
                     nonQc: true,
                     item_ids: null,
+                    units: [],
                 },
                 w_fields: {
                     warehouse_id: null,
@@ -3860,7 +3885,7 @@
             },
             async getFabricSummaryDetails(type, currentTotal) {
                 if (currentTotal != 0) {
-                    let data = {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                    let data = {units: this.fields.units, unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
                         
                     data.type = type
                     data.page = this.page;
@@ -3938,7 +3963,7 @@
                 }else{
                     this.stockReportCategory = false;
                 }
-                if (this.fields.unit == null || this.fields.category == null) {
+                if (this.fields.units.length == 0 || this.fields.category == null) {
                     $.notify("Please select both company and category.")
                 } else {
                     if (page) {
@@ -3946,8 +3971,8 @@
                     }
                     //console.log(this.fields.unit+', '+this.fields.category+', '+this.fields.report_type+', '+this.fields.buyer);
                     let data = action != 'web' ?
-                                            {action: action, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
-                                            {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                                            {action: action, units: this.fields.units, unit: this.fields.unit, category: this.fields.category,report_type: this.fields.report_type, buyer:this.fields.buyer} :
+                                            {units: this.fields.units, unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
                     //console.log(data);
                     data.page = this.page;
                     data.search = this.search;
@@ -4238,7 +4263,6 @@
 
             },
             async getRollInfo(data, type, category){
-                // console.log(data)
                 this.selectedData = data;
                 this.selectedType = type;
                 this.selectedCategory = category;
@@ -4250,6 +4274,7 @@
                 this.tab_active = category;
                 data.roll_stage = type;
                 data.unit_id = this.fields.unit;
+                data.units = this.fields.units;
                 this.setEmptyRoll(data);
                 // await http.get("/store_inventory/order-wise-roll-info", { params: data })
                 await http.post("/store_inventory/order-wise-roll-info", data )

@@ -525,9 +525,7 @@ class BillReceiveController extends Controller
         $bm_cq = BillingMaster::where('supplier_id', $input->supplier_id)->where('bill_no', $input->invoice_no);
         $br_cq = BillReceive::where('supplier_id', $input->supplier_id)->where('invoice_no', $input->invoice_no)->where('supplier_type', 'like', '%Supplier%');        
         if($bm_cq->exists() || $br_cq->exists()){  
-            $br_info = $br_cq->first();
-            $sup_info = $br_info ? Supplier::where('sup_id', $br_info->supplier_id)->first() : '';
-            $data["message"] = 'Bill no '.$input->invoice_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+            $data["message"] = 'Bill no '.$input->invoice_no.' already submitted for this Supplier';
             return response()->json($data);
         }
         
@@ -1087,11 +1085,9 @@ class BillReceiveController extends Controller
         $input = json_decode($request->fields);
 
         $bm_cq = BillingMaster::where('supplier_id', $input->supplier_id)->where('bill_no', $input->invoice_no);
-        $br_cq = BillReceive::where('supplier_id', $input->supplier_id)->where('invoice_no', $input->invoice_no)->where('supplier_type', 'like', '%Supplier%')->where('id', '<>', $id);        
-        if($bm_cq->exists() || $br_cq->exists()){  
-            $br_info = $br_cq->first();
-            $sup_info = $br_info ? Supplier::where('sup_id', $br_info->supplier_id)->first() : '';
-            $data["message"] = 'Bill no '.$input->invoice_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+        $br_cq = BillReceive::where('supplier_id', $input->supplier_id)->where('invoice_no', $input->invoice_no)->where('supplier_type', 'like', '%Supplier%')->where('id', '<>', $id);
+        if($bm_cq->exists() || $br_cq->exists()){
+            $data["message"] = 'Bill no '.$input->invoice_no.' already submitted for this Supplier';
             return response()->json($data);
         }
 
@@ -1099,7 +1095,7 @@ class BillReceiveController extends Controller
         if($input->bill_receive_type == 1)
         {
             $validation = [];
-            $validation[ "bill_receive_type"] = 'required';
+            $validation["bill_receive_type"] = 'required';
             $validation["amount"] = 'required';
             $validation["bill_of_date"] = 'required';
             $validation["invoice_no" ]  = 'required';

@@ -20,392 +20,367 @@
         </div>
     </div>
     <div v-else>
-        <div class="row py-0 my-0">
-            <div class="col py-0 my-0">
-                <div class="form-group text-center pull-right">
-                    <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printFunction()"
-                        data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
-                        style="font-size: 14px;">
-                        <i class="las la-print"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-info hidden-print" @click="excelDownload()"
-                        data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"
-                        style="font-size: 14px">
-                        <i class="fa fa-file-excel-o"></i>
-                    </button>
-                    <button type="button" class="btn btn-sm btn-warning hidden-print" v-if="![2,4].includes(parseInt($parent.fields.challan_type))" @click="excelDownloadTwo()"
-                        data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"
-                        style="font-size: 14px">
-                        <i class="fa fa-file-excel-o"></i>
-                    </button>
+        <template v-if="Number(report_fields.challan_type) === 2">
+            <WashChallanReport :item="challan_data" :fields="report_fields" />
+        </template>
+        <template v-else>
+            <div class="row py-0 my-0">
+                <div class="col py-0 my-0">
+                    <div class="form-group text-center pull-right">
+                        <button type="button" class="btn btn-sm btn-primary hidden-print" @click="printFunction()"
+                            data-toggle="tooltip" data-placement="top" title="" data-original-title="Print Report"
+                            style="font-size: 14px;">
+                            <i class="las la-print"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-info hidden-print" @click="excelDownload()"
+                            data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"
+                            style="font-size: 14px">
+                            <i class="fa fa-file-excel-o"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-warning hidden-print" v-if="![2,4].includes(parseInt($parent.fields.challan_type))" @click="excelDownloadTwo()"
+                            data-toggle="tooltip" data-placement="top" title="" data-original-title="Excel Download"
+                            style="font-size: 14px">
+                            <i class="fa fa-file-excel-o"></i>
+                        </button>
+                        <button type="button" class="btn btn-sm btn-danger hidden-print" v-if="[2].includes(parseInt($parent.fields.challan_type))" @click="downloadPdf()"
+                            data-toggle="tooltip" data-placement="top" title="" data-original-title="Pdf Download"
+                            style="font-size: 14px">
+                            <i :class="pdfLoading ? 'fa fa-spinner fa-spin' : 'fa fa-file-pdf-o'"></i>
+                        </button>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="row py-0 my-0" id="printArea">
-            <div style="width:100%;text-align: center;">
-                <h3 style="margin:0;font-weight: bold;">{{ challanTypes[$parent.fields.challan_type] }} Challan {{ $parent.fields.send_receive ? (parseInt($parent.fields.send_receive) == 1 ? 'Send' : 'Receive') : '' }} Report</h3>
-                <h5 style="margin:0 0 5px 0;font-weight: bold;" v-if="$parent.fields.from_date && $parent.fields.to_date">Date: {{ dateFormat($parent.fields.from_date)+' To '+dateFormat($parent.fields.to_date) }}</h5>
-            </div>
-            <div style="width:100%;padding: 0 10px;">
-                <div style="width:30%;float: left;text-align: left;" class="generated_title"><b>Generated At: </b>{{ currentDateTime() }}</div>
-                <div style="width:40%;float: left;text-align: center;" class="generated_title" v-if="parseInt($parent.fields.challan_type) == 0 || parseInt($parent.fields.challan_type) == 1"><b>Total Shipped Qty: </b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</div>
-                <div style="width:40%;float: left;text-align: center;" class="generated_title" v-if="[2,4,5].includes(parseInt($parent.fields.challan_type)) && parseInt($parent.fields.send_receive) == 1"><b>Total Shipped Qty: </b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</div>
-                <div style="width:40%;float: left;text-align: center;" class="generated_title" v-if="[2,4,5].includes(parseInt($parent.fields.challan_type)) && parseInt($parent.fields.send_receive) == 2"><b>Total Received Qty: </b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_received||0),0) }}</div>
-                <div style="width:30%;float: right;text-align: right;" class="generated_title"><b>Generated By: </b>{{ $parent.data.user }}</div>
-            </div>
-            <div class="col " id="excelArea">
-                <div class="table-responsive" v-if="![2,3].includes(parseInt($parent.fields.challan_type))" style="max-height: calc(100vh - 170px);">
-                    <table class="table table-bordered table-hover table-sm custom-table" style="width: 100%;">
-                        <thead>
-                            <tr style="background: aliceblue;" class="sticky-top">
-                                <th class="bg-primary text-white text-center" scope="col">S.L</th>
-                                <th class="bg-primary text-white text-center" scope="col">Challan No.</th>
-                                <th class="bg-primary text-white text-center" scope="col">Challan Date</th>
-                                <th class="bg-primary text-white text-center" scope="col">Transport In Date</th>
-                                <th class="bg-primary text-white text-center" scope="col">Vehicle No.</th>
-                                <th class="bg-primary text-white text-center" scope="col">LOCK No.</th>
-                                <th class="bg-primary text-white text-center" scope="col">Buyer</th>
-                                <th class="bg-primary text-white text-center" scope="col">Buyer Address</th>
-                                <th class="bg-primary text-white text-center" scope="col">Unit</th>
-                                <th class="bg-primary text-white text-center" scope="col">Destination</th>
-                                <th class="bg-primary text-white text-center" scope="col">Mode Of Shipment</th>
-                                <th class="bg-primary text-white text-center" scope="col">Invoice No.</th>
-                                <th class="bg-primary text-white text-center" scope="col">Style</th>
-                                <!-- <th class="bg-primary text-white text-center" scope="col">Description</th> -->
-                                <th class="bg-primary text-white text-center" scope="col">Order</th>
-                                <th class="bg-primary text-white text-center" scope="col">Country</th>
-                                <th class="bg-primary text-white text-center" scope="col">Color</th>
-                                <th class="bg-primary text-white text-center" scope="col">PO No</th>
-                                <th class="bg-primary text-white text-center" scope="col">Order Qty</th>
-                                <th class="bg-primary text-white text-center" scope="col">Cut Qty</th>
-                                <th class="bg-primary text-white text-center" scope="col">Shipped Qty</th>
-                                <th class="bg-primary text-white text-center" scope="col">Short/Excess Qty</th>
-                                <th class="bg-primary text-white text-center" scope="col">CTN Qty</th>
-                                <th class="bg-primary text-white text-center" scope="col">Depot</th>
-                                <th class="bg-primary text-white text-center" scope="col">Unit price</th>
-                                <th class="bg-primary text-white text-center" scope="col">Total Amount</th>
-                                <th class="bg-primary text-white text-center" scope="col">Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-if="Object.values(challan_data).length == 0">
-
-                                <td colspan="24">No Data Found!</td>
-
-                            </tr>
-
-                            <template v-for="(cd, ck) in challan_data">
-                                <template v-if="cd.no_of_data == 0">
-                                    <tr>
-                                        <th>{{ ck + 1 }}</th>
-                                        <td>{{ cd.challan_no }}</td>
-                                        <td style="white-space: nowrap;">{{ cd.challan_date }}</td>
-                                        <td style="white-space: nowrap;">{{ cd.transport_in_date ? cd.transport_in_date : '' }}</td>
-                                        <td style="white-space: nowrap;">{{ cd.vehicle_no }}</td>
-                                        <td style="white-space: nowrap;">{{ cd.lock_no }}</td>
-                                        <td>{{ cd.b_shortname }}</td>
-                                        <td>{{ cd.unit_name }}</td>
-                                        <td>{{ cd.destination }}</td>
-                                        <td style="white-space: nowrap;">{{ cd.shipping_mode_name }}</td>
-                                        <!-- <td></td> -->
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                        <td></td>
-                                    </tr>
-                                </template>
-                                <template v-else>
-                                    <template v-for="(ch_d, ch_k) in cd.child_data">
-
-                                        <tr v-if="ch_k == 0">
-                                            <th :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" :rowspan="cd.no_of_data">{{ ck + 1 }}</th>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" :rowspan="cd.no_of_data"> {{ cd.challan_no }} </td>
-                                            <td :rowspan="cd.no_of_data" style="white-space: nowrap;" :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''">
-                                                {{ cd.challan_date }}
-                                            </td>
-                                            <td :rowspan="cd.no_of_data" style="white-space: nowrap;" :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''">
-                                                {{ cd.transport_in_date }}
-                                            </td>
-
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.vehicle_no }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.lock_no }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.b_shortname ? cd.b_shortname : cd?.child_data[0]?.b_name }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.b_address ? cd.b_address : cd?.child_data[0]?.b_address }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.unit_name }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.destination }} </td>
-                                            <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.shipping_mode_name }} </td>
-
-                                            <td style="white-space: nowrap;"> {{ ch_d.invoice }} </td>
-                                            <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;"> {{ ch_d.stl_no }} </td>
-                                            <!-- <td> {{ ch_d.stl_description }} </td> -->
-                                            <td style="white-space: nowrap;"> {{ ch_d.order_code }} </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.cnt_name }} </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.clr_name }} </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.po_no }} </td>
-                                            <td> {{ ch_d.po_qty }} </td>
-                                            <td></td>
-                                            <td> {{ ch_d.shift_qty }} </td>
-                                            <td> {{ ch_d.shift_qty - ch_d.po_qty }} </td>
-                                            <td> {{ ch_d.carton_qty }} </td>
-                                            <td></td>
-                                            <td> {{ ch_d.country_fob }} </td>
-                                            <td>
-                                                {{ ch_d.country_fob == null ? '' : (ch_d.country_fob *
-                                                    ch_d.shift_qty).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.remarks }} </td>
-                                        </tr>
-                                        <tr v-else>
-                                            <td style="white-space: nowrap;"> {{ ch_d.invoice }} </td>
-                                            <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;"> {{ ch_d.stl_no }} </td>
-                                            <!-- <td> {{ ch_d.stl_description }} </td> -->
-                                            <td style="white-space: nowrap;"> {{ ch_d.order_code }} </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.cnt_name }} </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.clr_name }} </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.po_no }} </td>
-                                            <td> {{ ch_d.po_qty }} </td>
-                                            <td></td>
-                                            <td> {{ ch_d.shift_qty }} </td>
-                                            <td> {{ ch_d.shift_qty - ch_d.po_qty  }}</td>
-                                            <td> {{ ch_d.carton_qty }} </td>
-                                            <td></td>
-                                            <td> {{ ch_d.country_fob }} </td>
-                                            <td>
-                                                {{ ch_d.country_fob == null ? '' : (ch_d.country_fob *
-                                                    ch_d.shift_qty).toFixed(2)
-                                                }}
-                                            </td>
-                                            <td style="white-space: nowrap;"> {{ ch_d.remarks }} </td>
-                                        </tr>
-
-                                    </template>
-                                </template>
-
-                            </template>
-
-                        </tbody>
-                    </table>
+            <div class="row py-0 my-0" id="printArea">
+                <div style="width:100%;text-align: center;">
+                    <h3 style="margin:0;font-weight: bold;">{{ challanTypes[$parent.fields.challan_type] }} Challan {{ $parent.fields.send_receive ? (parseInt($parent.fields.send_receive) == 1 ? 'Send' : 'Receive') : '' }} Report</h3>
+                    <h5 style="margin:0 0 5px 0;font-weight: bold;" v-if="$parent.fields.from_date && $parent.fields.to_date">Date: {{ dateFormat($parent.fields.from_date)+' To '+dateFormat($parent.fields.to_date) }}</h5>
                 </div>
-                <div class="table-responsive" v-else style="max-height: calc(100vh - 170px);">
-                    <table class="table table-bordered table-hover table-sm custom-table" style="width: 100%;">
-                        <thead>
-                            <tr class="sticky-top">
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">SL</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Challan No.</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Challan Date</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Transfer Unit</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col"></th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">PO</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Buyer</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Style</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Order</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Color</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col">Order Qty</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col" v-if="parseInt($parent.fields.send_receive) == 1">Shipped Qty</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col" v-else>Received Qty</th>
-                                <th class="bg-primary text-white" style="text-align: center;" scope="col" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">Reject Qty</th>
-                                <!-- <th class="bg-primary text-white" style="text-align: center;" scope="col">Remarks</th> -->
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <template  v-if="Object.values(challan_data).length > 0">
-                                <template v-if="Object.values(challan_data).filter(item => parseInt(item.challan_type) == 2).length">
-                                    <template v-for="(challan_master,i) in challan_data">
-                                        <template v-for="(child_data,j) in challan_master.child_data">
-                                            <template v-if="child_data.po_data.length > 0">
-                                                <tr v-for="(po_data,k) in child_data.po_data" :key="`${i}_${j}_${k}`">
-                                                    <td style="text-align: center;vertical-align: top;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ i+1 }}</td>
-                                                    <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_no }}</td>
-                                                    <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_date }}</td>
-                                                    <td style="text-align: center;vertical-align: top;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
-                                                    <td style="text-align: center;">{{ po_data.serial }}</td>
-                                                    <td style="text-align: center;">{{ po_data.po_no }}</td>
-                                                    <td style="text-align: center;">{{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }}</td>
-                                                    <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
-                                                    <td style="text-align: center;">{{ child_data.order_code }}</td>
-                                                    <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
-                                                    <td style="text-align: center;">{{ po_data.po_qty }}</td>
-                                                    <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ po_data.po_received_qty  }}</td>
-                                                    <td style="text-align: center;" v-else>{{ po_data.po_received_qty }}</td>
-                                                    <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ po_data.reject_qty }}</td>
-                                                 
-                                                </tr>
-                                            </template>
-                                            <template v-else>
-                                                <tr>
-                                                    <td style="text-align: center;vertical-align: top;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ i+1 }}</td>
-                                                    <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_no }}</td>
-                                                    <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_date }}</td>
-                                                    <td style="text-align: center;vertical-align: top;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
-                                                    <td style="text-align: center;">{{ j+1 }}</td>
-                                                    <td style="text-align: center;">Not Received</td>
-                                                    <td style="text-align: center;">
-                                                        <!-- {{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }} -->
-                                                        {{ $parent?.data?.buyer?.[parseInt(child_data.b_id)]?.b_name || '' }}
-                                                    </td>
-                                                    <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
-                                                    <td style="text-align: center;">{{ child_data.order_code }}</td>
-                                                    <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
-                                                    <td style="text-align: center;">{{ child_data.clr_qty }}</td>
-                                                    <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ child_data.shift_qty  }}</td>
-                                                    <td style="text-align: center;" v-else>{{ child_data.received_qty }}</td>
-                                                    <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ child_data.reject_qty }}</td>
-                                                </tr>
-                                            </template>
-                                        </template>
-                                        <tr :key="i+'_footer'">
-                                            <td colspan="11" style="text-align: right;"><b>Total</b></td>
-                                            <td style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{ challan_master.total_shipped }}</b></td>
-                                            <td style="text-align: center;" v-else><b>{{ challan_master.total_received }}</b></td>
-                                            <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_master.total_reject }}</b></td>
-                                            <!-- <td></td> -->
-                                        </tr>
-                                    </template>
-                                    <tr>
-                                        <td class="sticky-footer bg-primary text-white" colspan="11" style="text-align: right;"><b>Grand Total</b></td>
-                                        <td class="sticky-footer bg-primary text-white" style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{  challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</b></td>
-                                        <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-else><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_received||0),0) }}</b></td>
-                                        <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_reject||0),0) }}</b></td>
-                                        <!-- <td class="sticky-footer bg-primary text-white"></td> -->
-                                    </tr>
-                                </template>
-                                <template v-else>
-                                    <template v-for="(challan_master,i) in challan_data">
-                                        <tr v-for="(child_data,j) in challan_master.child_data" :key="i+'_'+j">
-                                            <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ i+1 }}</td>
-                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_no }}</td>
-                                            <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_date }}</td>
-                                            <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
-                                            <td style="text-align: center;">{{ j+1 }}</td>
-                                            <td style="text-align: center;">{{ child_data.po_no }}</td>
-                                            <td style="text-align: center;">
-                                                <!-- {{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }} -->
-                                                {{ $parent?.data?.buyer?.[parseInt(child_data.b_id)]?.b_name || '' }}
-                                            </td>
-                                            <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
-                                            <td style="text-align: center;">{{ child_data.order_code }}</td>
-                                            <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
-                                            <td style="text-align: center;">{{ child_data.po_qty }}</td>
-                                            <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ parseInt(challan_master.challan_type) === 2 ? child_data.received_qty : child_data.shift_qty }}</td>
-                                            <td style="text-align: center;" v-else>{{ child_data.received_qty }}</td>
-                                            <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ child_data.reject_qty }}</td>
-                                            <!-- <td style="text-align: left;">{{ child_data.remarks }}</td> -->
-                                        </tr>
-                                        <tr :key="i+'_footer'">
-                                            <td colspan="11" style="text-align: right;"><b>Total</b></td>
-                                            <td style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{ challan_master.total_shipped }}</b></td>
-                                            <td style="text-align: center;" v-else><b>{{ challan_master.total_received }}</b></td>
-                                            <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_master.total_reject }}</b></td>
-                                            <!-- <td></td> -->
-                                        </tr>
-                                    </template>
-                                    <tr>
-                                        <td class="sticky-footer bg-primary text-white" colspan="11" style="text-align: right;"><b>Grand Total</b></td>
-                                        <td class="sticky-footer bg-primary text-white" style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{  challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</b></td>
-                                        <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-else><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_received||0),0) }}</b></td>
-                                        <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_reject||0),0) }}</b></td>
-                                        <!-- <td class="sticky-footer bg-primary text-white"></td> -->
-                                    </tr>
-                                </template>
-                            </template>
-                            <template v-else>
-                                <tr><td colspan="12" class="text-center text-danger">No Data Avaliable</td></tr>
-                            </template>
-                        </tbody>
-
-                    </table>
+                <div style="width:100%;padding: 0 10px;">
+                    <div style="width:30%;float: left;text-align: left;" class="generated_title"><b>Generated At: </b>{{ currentDateTime() }}</div>
+                    <div style="width:40%;float: left;text-align: center;" class="generated_title" v-if="parseInt($parent.fields.challan_type) == 0 || parseInt($parent.fields.challan_type) == 1"><b>Total Shipped Qty: </b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</div>
+                    <div style="width:40%;float: left;text-align: center;" class="generated_title" v-if="[2,4,5].includes(parseInt($parent.fields.challan_type)) && parseInt($parent.fields.send_receive) == 1"><b>Total Shipped Qty: </b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</div>
+                    <div style="width:40%;float: left;text-align: center;" class="generated_title" v-if="[2,4,5].includes(parseInt($parent.fields.challan_type)) && parseInt($parent.fields.send_receive) == 2"><b>Total Received Qty: </b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_received||0),0) }}</div>
+                    <div style="width:30%;float: right;text-align: right;" class="generated_title"><b>Generated By: </b>{{ $parent.data.user }}</div>
                 </div>
-            </div>
-
-        </div>
-        <div class="row py-0 my-0" id="printExcelWithoutSpan" style="display: none;">
-            <div class="col ">
-                <div class="table-responsive" style="max-height: calc(100vh - 170px);">
-                    <table class="table table-bordered table-hover table-sm">
-                        <thead>
-                            <tr style="background: aliceblue;" class="sticky-top">
-                                <th scope="col">S.L</th>
-                                <th scope="col">Challan&nbsp;Date</th>
-                                <th scope="col">Transport&nbsp;In&nbsp;Date</th>
-                                <th scope="col">Challan&nbsp;#</th>
-                                <th scope="col">Vehicle&nbsp;#</th>
-                                <th scope="col">LOCK&nbsp;#</th>
-                                <th scope="col">Buyer</th>
-                                <th scope="col">Unit</th>
-                                <th scope="col">Mode Of Shipment</th>
-                                <th scope="col">Invoice&nbsp;#</th>
-                                <th scope="col">Style&nbsp;#</th>
-                                <th scope="col">Description</th>
-                                <th scope="col">Order&nbsp;#</th>
-                                <th scope="col">Country</th>
-                                <th scope="col">Color&nbsp;#</th>
-                                <th scope="col">PO&nbsp;#</th>
-                                <th scope="col">Order Qty</th>
-                                <th scope="col">Cut Qty</th>
-                                <th scope="col">Shipped Qty</th>
-                                <th scope="col">Short/Excess Qty</th>
-                                <th scope="col">CTN Qty</th>
-                                <th scope="col">Depot</th>
-                                <th scope="col">Unit price</th>
-                                <th scope="col">Total Amount</th>
-                                <th scope="col">Remarks</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr v-if="Object.values(challan_data).length == 0">
-
-                                <td colspan="25">No Data Found!</td>
-
-                            </tr>
-
-                            <template v-for="(cdd, ckk) in challan_data">
-                                <tr v-if="Object.values(cdd.child_data).length == 0">
-                                    <th scope="row">{{ ckk + 1 }}
-                                    </th>
-                                    <td style="white-space: nowrap;">
-                                        {{ cdd.challan_date }}
-                                    </td>
-                                    <td style="white-space: nowrap;">
-                                        {{ cdd.transport_in_date }}
-                                    </td>
-                                    <td> {{ cdd.challan_no }} </td>
-                                    <td> {{ cdd.vehicle_no }} </td>
-                                    <td> {{ cdd.lock_no }} </td>
-                                    <td> {{ cdd.b_shortname }} </td>
-                                    <td> {{ cdd.unit_name }} </td>
-                                    <td> {{ cdd.shipping_mode_name }} </td>
-
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
-                                    <td></td>
+                <div class="col " id="excelArea">
+                    <div class="table-responsive" v-if="![2,3].includes(parseInt($parent.fields.challan_type))" style="max-height: calc(100vh - 170px);">
+                        <table class="table table-bordered table-hover table-sm custom-table" style="width: 100%;">
+                            <thead>
+                                <tr style="background: aliceblue;" class="sticky-top">
+                                    <th class="bg-primary text-white text-center" scope="col">S.L</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Challan No.</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Challan Date</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Transport In Date</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Vehicle No.</th>
+                                    <th class="bg-primary text-white text-center" scope="col">LOCK No.</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Buyer</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Buyer Address</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Unit</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Destination</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Mode Of Shipment</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Invoice No.</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Style</th>
+                                    <!-- <th class="bg-primary text-white text-center" scope="col">Description</th> -->
+                                    <th class="bg-primary text-white text-center" scope="col">Order</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Country</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Color</th>
+                                    <th class="bg-primary text-white text-center" scope="col">PO No</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Order Qty</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Cut Qty</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Shipped Qty</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Short/Excess Qty</th>
+                                    <th class="bg-primary text-white text-center" scope="col">CTN Qty</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Depot</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Unit price</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Total Amount</th>
+                                    <th class="bg-primary text-white text-center" scope="col">Remarks</th>
                                 </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="Object.values(challan_data).length == 0">
+
+                                    <td colspan="24">No Data Found!</td>
+
+                                </tr>
+
+                                <template v-for="(cd, ck) in challan_data">
+                                    <template v-if="cd.no_of_data == 0">
+                                        <tr>
+                                            <th>{{ ck + 1 }}</th>
+                                            <td>{{ cd.challan_no }}</td>
+                                            <td style="white-space: nowrap;">{{ cd.challan_date }}</td>
+                                            <td style="white-space: nowrap;">{{ cd.transport_in_date ? cd.transport_in_date : '' }}</td>
+                                            <td style="white-space: nowrap;">{{ cd.vehicle_no }}</td>
+                                            <td style="white-space: nowrap;">{{ cd.lock_no }}</td>
+                                            <td>{{ cd.b_shortname }}</td>
+                                            <td>{{ cd.unit_name }}</td>
+                                            <td>{{ cd.destination }}</td>
+                                            <td style="white-space: nowrap;">{{ cd.shipping_mode_name }}</td>
+                                            <!-- <td></td> -->
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                            <td></td>
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <template v-for="(ch_d, ch_k) in cd.child_data">
+
+                                            <tr v-if="ch_k == 0">
+                                                <th :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" :rowspan="cd.no_of_data">{{ ck + 1 }}</th>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" :rowspan="cd.no_of_data"> {{ cd.challan_no }} </td>
+                                                <td :rowspan="cd.no_of_data" style="white-space: nowrap;" :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''">
+                                                    {{ cd.challan_date }}
+                                                </td>
+                                                <td :rowspan="cd.no_of_data" style="white-space: nowrap;" :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''">
+                                                    {{ cd.transport_in_date }}
+                                                </td>
+
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.vehicle_no }} </td>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.lock_no }} </td>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.b_shortname ? cd.b_shortname : cd?.child_data[0]?.b_name }} </td>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.b_address ? cd.b_address : cd?.child_data[0]?.b_address }} </td>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.unit_name }} </td>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="" :rowspan="cd.no_of_data"> {{ cd.destination }} </td>
+                                                <td :style="cd.no_of_data > 1 ? 'vertical-align: top;' : ''" style="white-space: nowrap;" :rowspan="cd.no_of_data"> {{ cd.shipping_mode_name }} </td>
+
+                                                <td style="white-space: nowrap;"> {{ ch_d.invoice }} </td>
+                                                <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;"> {{ ch_d.stl_no }} </td>
+                                                <!-- <td> {{ ch_d.stl_description }} </td> -->
+                                                <td style="white-space: nowrap;"> {{ ch_d.order_code }} </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.cnt_name }} </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.clr_name }} </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.po_no }} </td>
+                                                <td> {{ ch_d.po_qty }} </td>
+                                                <td></td>
+                                                <td> {{ ch_d.shift_qty }} </td>
+                                                <td> {{ ch_d.shift_qty - ch_d.po_qty }} </td>
+                                                <td> {{ ch_d.carton_qty }} </td>
+                                                <td></td>
+                                                <td> {{ ch_d.country_fob }} </td>
+                                                <td>
+                                                    {{ ch_d.country_fob == null ? '' : (ch_d.country_fob *
+                                                        ch_d.shift_qty).toFixed(2)
+                                                    }}
+                                                </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.remarks }} </td>
+                                            </tr>
+                                            <tr v-else>
+                                                <td style="white-space: nowrap;"> {{ ch_d.invoice }} </td>
+                                                <td style="white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;"> {{ ch_d.stl_no }} </td>
+                                                <!-- <td> {{ ch_d.stl_description }} </td> -->
+                                                <td style="white-space: nowrap;"> {{ ch_d.order_code }} </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.cnt_name }} </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.clr_name }} </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.po_no }} </td>
+                                                <td> {{ ch_d.po_qty }} </td>
+                                                <td></td>
+                                                <td> {{ ch_d.shift_qty }} </td>
+                                                <td> {{ ch_d.shift_qty - ch_d.po_qty  }}</td>
+                                                <td> {{ ch_d.carton_qty }} </td>
+                                                <td></td>
+                                                <td> {{ ch_d.country_fob }} </td>
+                                                <td>
+                                                    {{ ch_d.country_fob == null ? '' : (ch_d.country_fob *
+                                                        ch_d.shift_qty).toFixed(2)
+                                                    }}
+                                                </td>
+                                                <td style="white-space: nowrap;"> {{ ch_d.remarks }} </td>
+                                            </tr>
+
+                                        </template>
+                                    </template>
+
+                                </template>
+
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-responsive" v-else style="max-height: calc(100vh - 170px);">
+                        <table class="table table-bordered table-hover table-sm custom-table" style="width: 100%;">
+                            <thead>
+                                <tr class="sticky-top">
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">SL</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Challan No.</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Challan Date</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Transfer Unit</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col"></th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">PO</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Buyer</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Style</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Order</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Color</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col">Order Qty</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col" v-if="parseInt($parent.fields.send_receive) == 1">Shipped Qty</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col" v-else>Received Qty</th>
+                                    <th class="bg-primary text-white" style="text-align: center;" scope="col" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">Reject Qty</th>
+                                    <!-- <th class="bg-primary text-white" style="text-align: center;" scope="col">Remarks</th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <template  v-if="Object.values(challan_data).length > 0">
+                                    <template v-if="Object.values(challan_data).filter(item => parseInt(item.challan_type) == 2).length">
+                                        <template v-for="(challan_master,i) in challan_data">
+                                            <template v-for="(child_data,j) in challan_master.child_data">
+                                                <template v-if="child_data.po_data.length > 0">
+                                                    <tr v-for="(po_data,k) in child_data.po_data" :key="`${i}_${j}_${k}`">
+                                                        <td style="text-align: center;vertical-align: top;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ i+1 }}</td>
+                                                        <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_no }}</td>
+                                                        <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_date }}</td>
+                                                        <td style="text-align: center;vertical-align: top;" v-if="j===0 && k===0" :rowspan="totalRowspan(challan_master)">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
+                                                        <td style="text-align: center;">{{ po_data.serial }}</td>
+                                                        <td style="text-align: center;">{{ po_data.po_no }}</td>
+                                                        <td style="text-align: center;">{{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }}</td>
+                                                        <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
+                                                        <td style="text-align: center;">{{ child_data.order_code }}</td>
+                                                        <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
+                                                        <td style="text-align: center;">{{ po_data.po_qty }}</td>
+                                                        <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ po_data.po_received_qty  }}</td>
+                                                        <td style="text-align: center;" v-else>{{ po_data.po_received_qty }}</td>
+                                                        <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ po_data.reject_qty }}</td>
+                                                    
+                                                    </tr>
+                                                </template>
+                                                <template v-else>
+                                                    <tr>
+                                                        <td style="text-align: center;vertical-align: top;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ i+1 }}</td>
+                                                        <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_no }}</td>
+                                                        <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ challan_master.challan_date }}</td>
+                                                        <td style="text-align: center;vertical-align: top;" v-if="j===0" :rowspan="totalRowspan(challan_master)">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
+                                                        <td style="text-align: center;">{{ j+1 }}</td>
+                                                        <td style="text-align: center;">Not Received</td>
+                                                        <td style="text-align: center;">
+                                                            <!-- {{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }} -->
+                                                            {{ $parent?.data?.buyer?.[parseInt(child_data.b_id)]?.b_name || '' }}
+                                                        </td>
+                                                        <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
+                                                        <td style="text-align: center;">{{ child_data.order_code }}</td>
+                                                        <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
+                                                        <td style="text-align: center;">{{ child_data.clr_qty }}</td>
+                                                        <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ child_data.shift_qty  }}</td>
+                                                        <td style="text-align: center;" v-else>{{ child_data.received_qty }}</td>
+                                                        <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ child_data.reject_qty }}</td>
+                                                    </tr>
+                                                </template>
+                                            </template>
+                                            <tr :key="i+'_footer'">
+                                                <td colspan="11" style="text-align: right;"><b>Total</b></td>
+                                                <td style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{ challan_master.total_shipped }}</b></td>
+                                                <td style="text-align: center;" v-else><b>{{ challan_master.total_received }}</b></td>
+                                                <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_master.total_reject }}</b></td>
+                                                <!-- <td></td> -->
+                                            </tr>
+                                        </template>
+                                        <tr>
+                                            <td class="sticky-footer bg-primary text-white" colspan="11" style="text-align: right;"><b>Grand Total</b></td>
+                                            <td class="sticky-footer bg-primary text-white" style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{  challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</b></td>
+                                            <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-else><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_received||0),0) }}</b></td>
+                                            <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_reject||0),0) }}</b></td>
+                                            <!-- <td class="sticky-footer bg-primary text-white"></td> -->
+                                        </tr>
+                                    </template>
+                                    <template v-else>
+                                        <template v-for="(challan_master,i) in challan_data">
+                                            <tr v-for="(child_data,j) in challan_master.child_data" :key="i+'_'+j">
+                                                <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ i+1 }}</td>
+                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_no }}</td>
+                                                <td style="text-align: center;vertical-align: top;white-space: nowrap;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ challan_master.challan_date }}</td>
+                                                <td style="text-align: center;vertical-align: top;" v-if="j==0" :rowspan="challan_master.no_of_data">{{ $parent.data.unit[parseInt(challan_master.to_unit_id)]?.hr_unit_short_name || null }}</td>
+                                                <td style="text-align: center;">{{ j+1 }}</td>
+                                                <td style="text-align: center;">{{ child_data.po_no }}</td>
+                                                <td style="text-align: center;">
+                                                    <!-- {{ $parent.data.buyer[parseInt(child_data.b_id)].b_name }} -->
+                                                    {{ $parent?.data?.buyer?.[parseInt(child_data.b_id)]?.b_name || '' }}
+                                                </td>
+                                                <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.stl_no }}</td>
+                                                <td style="text-align: center;">{{ child_data.order_code }}</td>
+                                                <td style="text-align: center;white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px;">{{ child_data.clr_name }}</td>
+                                                <td style="text-align: center;">{{ child_data.po_qty }}</td>
+                                                <td style="text-align: center;" v-if="parseInt($parent.fields.send_receive) == 1">{{ parseInt(challan_master.challan_type) === 2 ? child_data.received_qty : child_data.shift_qty }}</td>
+                                                <td style="text-align: center;" v-else>{{ child_data.received_qty }}</td>
+                                                <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)">{{ child_data.reject_qty }}</td>
+                                                <!-- <td style="text-align: left;">{{ child_data.remarks }}</td> -->
+                                            </tr>
+                                            <tr :key="i+'_footer'">
+                                                <td colspan="11" style="text-align: right;"><b>Total</b></td>
+                                                <td style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{ challan_master.total_shipped }}</b></td>
+                                                <td style="text-align: center;" v-else><b>{{ challan_master.total_received }}</b></td>
+                                                <td style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_master.total_reject }}</b></td>
+                                                <!-- <td></td> -->
+                                            </tr>
+                                        </template>
+                                        <tr>
+                                            <td class="sticky-footer bg-primary text-white" colspan="11" style="text-align: right;"><b>Grand Total</b></td>
+                                            <td class="sticky-footer bg-primary text-white" style="text-align: center;"  v-if="parseInt($parent.fields.send_receive) == 1"><b>{{  challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_shipped||0),0) }}</b></td>
+                                            <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-else><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_received||0),0) }}</b></td>
+                                            <td class="sticky-footer bg-primary text-white" style="text-align: center;" v-if="$parent.fields.unit_id.includes(8) || $parent.fields.unit_id.includes(17)"><b>{{ challan_data.reduce((total,challan) => parseInt(total) + parseInt(challan.total_reject||0),0) }}</b></td>
+                                            <!-- <td class="sticky-footer bg-primary text-white"></td> -->
+                                        </tr>
+                                    </template>
+                                </template>
                                 <template v-else>
-                                    <tr v-for="(ch_dd, ch_kk) in cdd.child_data">
+                                    <tr><td colspan="12" class="text-center text-danger">No Data Avaliable</td></tr>
+                                </template>
+                            </tbody>
+
+                        </table>
+                    </div>
+                </div>
+
+            </div>
+            <div class="row py-0 my-0" id="printExcelWithoutSpan" style="display: none;">
+                <div class="col ">
+                    <div class="table-responsive" style="max-height: calc(100vh - 170px);">
+                        <table class="table table-bordered table-hover table-sm">
+                            <thead>
+                                <tr style="background: aliceblue;" class="sticky-top">
+                                    <th scope="col">S.L</th>
+                                    <th scope="col">Challan&nbsp;Date</th>
+                                    <th scope="col">Transport&nbsp;In&nbsp;Date</th>
+                                    <th scope="col">Challan&nbsp;#</th>
+                                    <th scope="col">Vehicle&nbsp;#</th>
+                                    <th scope="col">LOCK&nbsp;#</th>
+                                    <th scope="col">Buyer</th>
+                                    <th scope="col">Unit</th>
+                                    <th scope="col">Mode Of Shipment</th>
+                                    <th scope="col">Invoice&nbsp;#</th>
+                                    <th scope="col">Style&nbsp;#</th>
+                                    <th scope="col">Description</th>
+                                    <th scope="col">Order&nbsp;#</th>
+                                    <th scope="col">Country</th>
+                                    <th scope="col">Color&nbsp;#</th>
+                                    <th scope="col">PO&nbsp;#</th>
+                                    <th scope="col">Order Qty</th>
+                                    <th scope="col">Cut Qty</th>
+                                    <th scope="col">Shipped Qty</th>
+                                    <th scope="col">Short/Excess Qty</th>
+                                    <th scope="col">CTN Qty</th>
+                                    <th scope="col">Depot</th>
+                                    <th scope="col">Unit price</th>
+                                    <th scope="col">Total Amount</th>
+                                    <th scope="col">Remarks</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-if="Object.values(challan_data).length == 0">
+
+                                    <td colspan="25">No Data Found!</td>
+
+                                </tr>
+
+                                <template v-for="(cdd, ckk) in challan_data">
+                                    <tr v-if="Object.values(cdd.child_data).length == 0">
                                         <th scope="row">{{ ckk + 1 }}
                                         </th>
                                         <td style="white-space: nowrap;">
@@ -420,56 +395,123 @@
                                         <td> {{ cdd.b_shortname }} </td>
                                         <td> {{ cdd.unit_name }} </td>
                                         <td> {{ cdd.shipping_mode_name }} </td>
-                                        <td> {{ ch_dd.invoice }} </td>
-                                        <td> {{ ch_dd.stl_no }} </td>
-                                        <td> {{ ch_dd.stl_description }} </td>
-                                        <td> {{ ch_dd.order_code }} </td>
-                                        <td> {{ ch_dd.cnt_name }} </td>
-                                        <td> {{ ch_dd.clr_name }} </td>
-                                        <td> {{ ch_dd.po_no }} </td>
-                                        <td> {{ ch_dd.po_qty }} </td>
-                                        <td></td>
-                                        <td> {{ ch_dd.shift_qty }} </td>
-                                        <td> {{ ch_dd.po_qty - ch_dd.shift_qty }} </td>
-                                        <td> {{ ch_dd.carton_qty }} </td>
-                                        <td></td>
-                                        <td> {{ ch_dd.country_fob }} </td>
-                                        <td>
-                                            {{ ch_dd.country_fob == null ? '' : (ch_dd.country_fob *
-                                                ch_dd.shift_qty).toFixed(2)
-                                            }}
-                                        </td>
-                                        <td> {{ ch_dd.remarks }} </td>
-                                    </tr>
-                                </template>
-                            </template>
 
-                        </tbody>
-                    </table>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                        <td></td>
+                                    </tr>
+                                    <template v-else>
+                                        <tr v-for="(ch_dd, ch_kk) in cdd.child_data">
+                                            <th scope="row">{{ ckk + 1 }}
+                                            </th>
+                                            <td style="white-space: nowrap;">
+                                                {{ cdd.challan_date }}
+                                            </td>
+                                            <td style="white-space: nowrap;">
+                                                {{ cdd.transport_in_date }}
+                                            </td>
+                                            <td> {{ cdd.challan_no }} </td>
+                                            <td> {{ cdd.vehicle_no }} </td>
+                                            <td> {{ cdd.lock_no }} </td>
+                                            <td> {{ cdd.b_shortname }} </td>
+                                            <td> {{ cdd.unit_name }} </td>
+                                            <td> {{ cdd.shipping_mode_name }} </td>
+                                            <td> {{ ch_dd.invoice }} </td>
+                                            <td> {{ ch_dd.stl_no }} </td>
+                                            <td> {{ ch_dd.stl_description }} </td>
+                                            <td> {{ ch_dd.order_code }} </td>
+                                            <td> {{ ch_dd.cnt_name }} </td>
+                                            <td> {{ ch_dd.clr_name }} </td>
+                                            <td> {{ ch_dd.po_no }} </td>
+                                            <td> {{ ch_dd.po_qty }} </td>
+                                            <td></td>
+                                            <td> {{ ch_dd.shift_qty }} </td>
+                                            <td> {{ ch_dd.po_qty - ch_dd.shift_qty }} </td>
+                                            <td> {{ ch_dd.carton_qty }} </td>
+                                            <td></td>
+                                            <td> {{ ch_dd.country_fob }} </td>
+                                            <td>
+                                                {{ ch_dd.country_fob == null ? '' : (ch_dd.country_fob *
+                                                    ch_dd.shift_qty).toFixed(2)
+                                                }}
+                                            </td>
+                                            <td> {{ ch_dd.remarks }} </td>
+                                        </tr>
+                                    </template>
+                                </template>
+
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
             </div>
-        </div>
+        </template>
     </div>
 </template>
 <script>
-import { template } from 'lodash';
-
-
-
-
-
+// import { template } from 'lodash';
+// import html2pdf from "html2pdf.js";
+import WashChallanReport from "./WashChallanReport";
 export default {
     name: "Report",
+    components:{WashChallanReport},
     data() {
         return {
+            pdfLoading:false,
             challanTypes:['Export','General','Wash','','Rewash','GSL production'],
             base_url: window.location.origin,
         };
     },
-    props: ["challan_data", 'loader'],
+    props: ["challan_data","report_fields", 'loader'],
 
 
     methods: {
+
+        async downloadPdf() {
+            this.$parent.fields.download = 'pdf';
+            this.pdfLoading = true;
+            axios.get('/production/newchallan/report/get_challan_data', {
+                params: {
+                    fields: JSON.stringify(this.$parent.fields)
+                },
+                responseType: 'blob'
+            })
+            .then((response) => {
+                this.pdfLoading = false;
+                const blob = new Blob([response.data], {
+                    type: 'application/pdf'
+                });
+
+                const url = window.URL.createObjectURL(blob);
+                const link = document.createElement('a');
+
+                link.href = url;
+                link.setAttribute('download', 'wash_challan_report.pdf');
+                document.body.appendChild(link);
+                link.click();
+
+                link.remove();
+                window.URL.revokeObjectURL(url);
+            })
+            .catch((error) => {
+                console.log(error);
+                this.pdfLoading = false;
+                $.notify('PDF download failed', 'error');
+            });
+        },
         totalRowspan(data)
         {
             return data.child_data.reduce((total,{rowspan}) => parseInt(total)+parseInt(rowspan),0);

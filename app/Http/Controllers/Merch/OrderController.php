@@ -2868,6 +2868,7 @@ class OrderController extends Controller
                 ->leftJoin('cm_pi_size_details as psd', 'pd.id', 'psd.cm_pi_details_id')
                 ->where('pd.order_id', $id)
                 ->where('pd.pi_value', '>', 0)
+                ->where('pm.cancel_status', 0)
                 ->groupBy('pd.pi_id', 'pd.mr_order_bom_costing_booking_id')
                 ->get();
             // dd($getPiData);
@@ -3686,9 +3687,14 @@ class OrderController extends Controller
 
                 $postVal = $otherCosting->$postKey ?? null;
                 $preVal  = $summary['extra']['pre_cost'][$preKey] ?? 0;
+                if($preVal > 0) {
+                    $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
+                } else {
+                    $finalVal = 0;
+                }
 
                 // Use pre_cost only if post_cost is null, 0, or empty string
-                $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
+                // $finalVal = ($postVal === null || $postVal === '' || $postVal == 0) ? $preVal : $postVal;
 
                 $summary['extra']['post_cost'][$postKey] = number_format((float)$finalVal, 4, '.', '');
             }

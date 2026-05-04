@@ -47,7 +47,7 @@
                             Total Qty: {{ new Intl.NumberFormat('en-IN').format(data.total_qty) }}
                         </h6>
                         <div class="report-gsp-fixed table-container" id="printArea" style="height: 500px; overflow: auto;">
-                            <table class="table table-bordered table-sm" border="1">
+                            <table class="table table-bordered table-sm" border="1" v-if="Number(data.category) == 1">
                                 <thead class="bg-primary">
                                     <tr class="text-center sticky-head">
                                         <th>SL</th>
@@ -130,6 +130,119 @@
                                             <td class="text-center" v-if="data.category == 1">{{  item.uom ? item.uom : '-'  }}</td>
                                             <td class="text-center" v-if="data.category == 2">{{  item.uom_acc  ? item.uom_acc : '-' }}</td>
                                             <td class="text-center">{{  item.receive_qty ? item.receive_qty : '-' }}</td>
+                                        </tr>
+                                    </template>
+                                </tbody>
+                            </table>
+
+                            <table class="table table-bordered table-sm" border="1" v-if="Number(data.category) == 2">
+                                <thead class="bg-primary">
+                                    <tr class="text-center sticky-head">
+                                        <th>SL</th>
+                                        <th>Receive Date</th>
+                                        <th>Supplier</th>
+                                        <th>Buyer</th>
+                                        <th>Invoice/Challan</th>
+                                        <th>Pkg</th>
+                                        <th>Style</th>
+                                        <th>Season</th>
+                                        <th>Order</th>
+                                        <th>Garments Qty</th>
+                                        <th>PCD</th>
+                                        <th>DCD</th>
+                                        <th>PI No.</th>
+                                        <th>Booking No.</th>
+                                        <th>LC No.</th>
+                                        <th>File No</th>
+                                        <th>Item</th>
+                                        <th>Booking Qty</th>
+                                        <th>Receive Qty</th>
+                                        <th>Article</th>
+                                        <th>PO</th>
+                                        <th>Country</th>
+                                        <th>Color</th>
+                                        <th>Tape Color</th>
+                                        <th>Size</th>
+                                        <th>Length</th>
+                                        <th>Shade</th>
+                                        <th>Tex</th>
+                                        <th>Brand</th>
+                                        <th>UOM</th>
+                                        <th>Bin No</th>
+                                        <th>Warehouse</th>
+                                        
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <template v-if="data.total_qty === 0">
+                                        <tr><td colspan="32" class="text-center text-danger"><b>No Data Found</b></td></tr>
+                                    </template>
+                                    <template v-else>
+                                        <tr v-for="(item,i) in data.values.items" :key="i">
+                                            <td class="text-center">{{ i+1 }}</td>
+                                            <td class="text-center">{{ item.receive_date }}</td>
+                                            <td class="text-center">{{ data.values.supplier_data[item.mr_supplier_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.buyer_data[item.mr_buyer_b_id] ?? null }}</td>
+                                            <td class="text-center">{{ item.challan_no }}</td>
+                                            <td class="text-center">{{ item.package }}</td>
+                                            <td class="text-center">{{ data.values.stl_data[item.stl_id]?.stl_no ?? null }}</td>
+                                            <td class="text-center">{{ data.values.stl_data[item.stl_id]?.se_name ?? null }}</td>
+                                            <td class="text-center">{{ data.values.order_data[item.order_id]?.order_code ?? null }}</td>
+                                            <td class="text-center">{{ data.values.order_data[item.order_id]?.order_qty ?? null }}</td>
+                                            <td class="text-center">{{ data.values.order_data[item.order_id]?.pcd ?? null }}</td>
+                                            <td class="text-center">{{ data.values.order_data[item.order_id]?.order_delivery_date ?? null }}</td>
+                                            <td class="text-center">{{ item.pi_no ?? '-' }}</td>
+                                            <td class="text-center">{{ item.booking_no ?? '-' }}</td>
+                                            <td class="text-center">{{ item.import_master_id ? data.values.lc_data[item.import_master_id]?.lc_number : null }}</td>
+                                            <td class="text-center">{{ item.import_master_id ? data.values.lc_data[item.import_master_id]?.file_no : null }}</td>
+                                            <td class="text-center">{{ data.values.item_data[item.mr_cat_item_id] ?? null }}</td>
+                                            <td class="text-center">{{ item.qty }}</td>
+                                            <td class="text-center">{{ item.receive_qty }}</td>
+                                            <td class="text-center">{{ data.values.art_data[item.art_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.po_data[item.po_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.cnt_data[item.cnt_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.clr_data[item.clr_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.tape_clr_data[item.tape_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.size_data[item.size_id] ?? null }}</td>
+                                            <td class="text-center">{{ item.tex_id ? '' : item.size_length }}</td>
+                                            <td class="text-center">{{ data.values.shade_data[item.shade_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.tex_data[item.tex_id] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.brand_data[item.brand] ?? null }}</td>
+                                            <td class="text-center">{{ data.values.uom[item.pi_uom_id]?.measurement_name ?? null }}</td>
+                                            <td class="text-center">{{ data.values.bin_data[item.bin_id]?.bin_name ?? null }}</td>
+                                            <td class="text-center">{{ data.values.bin_data[item.bin_id]?.warehouse_name ?? null }}</td>
+
+
+                                            <!-- <td class="text-center" v-if="data.category == 2">{{item.po_no ? item.po_no : '-'}}</td>
+                                            <td class="text-center">{{ item.pi_no ? item.pi_no : '-' }}</td>
+                                            <td class="text-center">{{ item.lc_number ? item.lc_number : '-' }}</td>
+                                            <td class="text-center">{{ item.se_id ? item.se_id : '-' }}</td>
+                                            <td class="text-center">{{ item.order_code ? item.order_code : '-' }}</td>
+                                            <td class="text-center">{{ item.order_qty ? item.order_qty : '-' }}</td>
+                                            <td class="text-center"  v-if="data.category == 2">{{ item.color ? item.color : '-' }}</td>
+                                            <td class="text-center">{{ item.pcd ? item.pcd : '-' }}</td>
+                                            <td class="text-center">{{ item.order_delivery_date ? item.order_delivery_date : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{ item.consumption ? item.consumption : '-' }}</td>
+                                            <td class="text-center">{{ item.pi_qty ? item.pi_qty : '-' }}</td>
+                                            <td class="text-center">{{ item.file_no ? item.file_no : '-' }}</td>
+                                            <td class="text-center">{{ item.gate_in_code ? item.gate_in_code : '-' }}</td>
+                                            <td class="text-center">{{ item.item_name ? item.item_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.cnt_name ? item.cnt_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.art_name ? item.art_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.tape_color ? item.tape_color : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.size ? item.size : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.size_length ? item.size_length : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.shade_name ? item.shade_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.tex_name ? item.tex_name : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{ item.brand_name ? item.brand_name : '-' }}</td>
+                                         
+                                            <td class="text-center" v-if="data.category == 1">{{ item.art_name ? item.art_name : '-' }}</td>
+                                            <td class="text-center"  v-if="data.category == 1">{{ item.color ? item.color : '-' }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.roll ? item.roll : '-'  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.package ? item.package : '-'  }}</td>
+                                            <td class="text-center" v-if="data.category == 1">{{  item.uom ? item.uom : '-'  }}</td>
+                                            <td class="text-center" v-if="data.category == 2">{{  item.uom_acc  ? item.uom_acc : '-' }}</td>
+                                            <td class="text-center">{{  item.receive_qty ? item.receive_qty : '-' }}</td> -->
                                         </tr>
                                     </template>
                                 </tbody>

@@ -180,8 +180,8 @@
                                 </div>
                                 <div class="col-md-2 col-sm-4 px-1" v-if="inputField.challan_type && parseInt(inputField.challan_type) === 3 && inputField.to_unit && parseInt(inputField.to_unit) !== 16 && parseInt(inputField.rm_garment) === 1 && parseInt(inputField.material_type) === 1 && !inputField.os_unit_id">
                                     <div class="form-group has-required has-float-label mb-0" >
-                                        <v-select v-model="inputField.gi_id" :filterable="false" @input="getChallanRollList" :options="challans" label="challan_no"
-                                            :reduce="challan=>challan.id" @search="onSearch" id="challan_no" placeholder="Type to search challan ...">
+                                        <v-select v-model="inputField.gi_ids" :filterable="false" @input="getChallanRollList" :options="challans" label="challan_no"
+                                            :reduce="challan=>challan.id" @search="onSearch" id="challan_no" placeholder="Type to search challan ..." multiple>
                                         <template slot="no-options">
                                         Type to search challan ...
                                         </template>
@@ -751,7 +751,8 @@
                                                     <th class="bg-primary sticky-head text-center">Style</th>
                                                     <th class="bg-primary sticky-head text-center">Order</th>
                                                     <th class="bg-primary sticky-head text-center">Color</th>
-                                                    <th class="bg-primary sticky-head text-center" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">PO No</th>
+                                                    <th class="bg-primary sticky-head text-center">PO No</th>
+                                                    <!-- <th class="bg-primary sticky-head text-center" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">PO No</th> -->
                                                     <th class="bg-primary sticky-head text-center">Ex-Fty</th>
                                                     <th class="bg-primary sticky-head text-center">Qty</th>
                                                     <template>
@@ -776,7 +777,8 @@
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
-                                                        <td class="sticky-head2 text-right" :colspan="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? 12 : 11"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-right" colspan="12"><b>Total</b></td>
+                                                        <!-- <td class="sticky-head2 text-right" :colspan="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? 12 : 11"><b>Total</b></td> -->
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>
@@ -787,7 +789,8 @@
                                                         <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.stl_no}}</td>
                                                         <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.order_code}}</td>
                                                         <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.clr_name}}</td>
-                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{po.po_no}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.po_no}}</td>
+                                                        <!-- <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{po.po_no}}</td> -->
                                                         <td class="text-center" style="white-space:nowrap;">{{po.po_ex_fty}}</td>
                                                         <td class="text-center">{{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? po.po_qty : po.clr_qty}}</td>
                                                         
@@ -980,6 +983,7 @@
                                             <th class="bg-primary sticky-head text-center">Color</th>
                                             <th class="bg-primary sticky-head text-center">Qty (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Transferable (Yds)</th>
+                                            <th class="bg-primary sticky-head text-center">Transfering (Yds)</th>
                                             <th class="bg-primary sticky-head text-center">Four Point</th>
                                             <th class="bg-primary sticky-head text-center">Fabric Inspection</th>
                                             <th class="bg-primary sticky-head text-center">BIN</th>
@@ -1064,6 +1068,10 @@
                                                         <td class="text-center">{{ roll.after_clr_group_name }}</td>
                                                         <td class="text-center">{{ roll.inv_yds }}</td>
                                                         <td class="text-center">{{ roll.transferable_qty }}</td>
+                                                        <td class="text-center">
+                                                            <input v-if="roll.checked" class="form-control" style="    border: 1px solid #efefef; background: beige;" type="number" v-model="roll.transfering_qty" :id="`transfering_qty_${i}_${j}`" />
+                                                            <template v-else>{{ roll.transfering_qty }}</template>
+                                                        </td>
                                                         <td class="text-center" :class="parseInt(roll.fp_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.fp_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="parseInt(roll.wash_shrinkage_status) === 1 ? 'bg-success' : 'bg-danger'">{{ parseInt(roll.wash_shrinkage_status) === 1 ? 'Yes' : 'No' }}</td>
                                                         <td class="text-center" :class="roll.bin_id ? 'bg-success' : 'bg-danger'">{{ roll.bin_id ? 'Yes' : 'No' }}</td>
@@ -1973,7 +1981,14 @@
                                                 placeholder="Search Color...">
 
                                         </div>
-                                        <div class="col-md-3" v-if="parseInt(inputField.challan_type) == 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1" :class="![2,3].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
+                                        <!-- <div class="col-md-3" v-if="parseInt(inputField.challan_type) == 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1" :class="![2,3].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
+                                            <input type="text"
+                                                v-model="search_po_no"
+                                                @keyup.enter="addOrder"
+                                                class="form-control"
+                                                placeholder="Search PO No...">
+                                        </div> -->
+                                        <div class="col-md-3" v-if="parseInt(inputField.challan_type) == 2" :class="![2,3].includes(parseInt(inputField.challan_type)) ? 'offset-md-9':''">
                                             <input type="text"
                                                 v-model="search_po_no"
                                                 @keyup.enter="addOrder"
@@ -2177,7 +2192,8 @@
                                                     <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">Unit</th>
                                                     <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">Buyer</th>
                                                     <th class="text-center sticky-head" scope="col" v-if="inputField.challan_type && [3].includes(parseInt(inputField.challan_type))">Brand</th>
-                                                    <th class="text-center sticky-head" scope="col" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">PO NO</th>
+                                                    <th class="text-center sticky-head" scope="col" v-if="Number(inputField.challan_type) === 2">PO NO</th>
+                                                    <!-- <th class="text-center sticky-head" scope="col" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">PO NO</th> -->
                                                     <th class="text-center sticky-head" scope="col">Order Code</th>
                                                     <th class="text-center sticky-head" scope="col">Style No</th>
                                                     <th class="text-center sticky-head" scope="col" v-if="!inputField.os_unit_id">Country</th>
@@ -2195,7 +2211,7 @@
                                                             <th class="text-center sticky-head">Receive Qty</th>
                                                         </template>
                                                         <th class="text-center sticky-head" scope="col">Balance Qty</th>
-                                                        <th class="text-center sticky-head" scope="col">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? 'Sewing Qty' : 'Cutting Qty'}}</th>
+                                                        <th class="text-center sticky-head" scope="col">{{ Number(inputField.unit) === 3 || Number(inputField.to_unit) === 3 ? 'Cutting Qty' : 'Sewing Qty'}}</th>
                                                     </template>
                                                     
 
@@ -2225,7 +2241,8 @@
                                                     <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [3].includes(parseInt(inputField.challan_type))">{{ order_item.br_name }}</td>
-                                                    <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{ order_item.po_no }}</td>
+                                                    <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2">{{ order_item.po_no }}</td>
+                                                    <!-- <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{ order_item.po_no }}</td> -->
                                                     <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                     <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="!inputField.os_unit_id">{{ order_item.cnt_name }}</td>
@@ -2234,7 +2251,8 @@
                                                     <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
                                                     <td style="white-space: nowrap;" class="text-center">
                                                         <template v-if="Number(inputField.challan_type) === 2">
-                                                            {{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? order_item.po_qty : order_item.clr_qty }}
+                                                            <!-- {{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? order_item.po_qty : order_item.clr_qty }} -->
+                                                            {{ order_item.po_qty }}
                                                         </template>
                                                         <template v-else>
                                                             {{order_item.po_qty}}
@@ -2244,7 +2262,7 @@
                                                     <td class="text-center"  style="background-color: #F3E5F5;">{{ order_item.wash_receive_qty }}</td>
                                                     <td class="text-center"  style="background-color: #B2EBF2;">{{ order_item.wash_delivery_qty }}</td>
                                                     <td class="text-center"  style="background-color: #FFD54F;">{{ order_item.balance_qty }}</td>
-                                                    <td style="white-space: nowrap;" class="text-center table-success">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? order_item.sewing_qty : order_item.cutting_qty }}</td>
+                                                    <td style="white-space: nowrap;" class="text-center table-success">{{ Number(inputField.unit) === 3 || Number(inputField.to_unit) === 3 ? order_item.cutting_qty : order_item.sewing_qty }}</td>
                                                     </template>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
                                                     <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>
@@ -2319,6 +2337,7 @@ export default {
                 tracking_id: null,
                 challan_no: null,
                 gi_id:null,
+                gi_ids: [],
                 challan_date_time: null,
                 challan_date: null,
                 ship_mode: "",
@@ -2903,7 +2922,29 @@ export default {
                 loading(true);
                 await axios.post(`/store_inventory/challan-list`,{challan_no:search})
                 .then(response => {
-                    this.challans = response.data;
+                    if (this.inputField.gi_ids.length == 0) {
+                        this.challans = response.data;
+                    } else {
+                        let prevChallans = [];
+                        this.inputField.gi_ids.forEach((itm) => {
+                            let idx = this.challans.findIndex(item => item.id == itm);
+
+                            if (idx != -1) {
+                                prevChallans.push(this.challans[idx]);
+                            }
+                        })
+                        console.log(prevChallans);
+                        
+                        console.log(this.challans);
+                        this.challans = [
+                            ...prevChallans,
+                            ...response.data
+                        ].filter((item, index, self) =>
+                            index === self.findIndex(challan => challan.id === item.id)
+                        );
+                        
+                    }
+                    
                 })
                 .catch(error => {
                     console.log(error)
@@ -2917,14 +2958,34 @@ export default {
         async getChallanRollList() {
             this.check_rolls = [];
             this.roll_list = [];
-            if (this.inputField.gi_id) {
-                this.rollLoader = true;
-                await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}?unit_id=${this.inputField.unit}`)
-                    .then((response) => {
-                        this.roll_list = response.data;
-                        this.rollLoader = false;
-                    });
+            if (!this.inputField.gi_ids || this.inputField.gi_ids.length === 0) {
+                return;
             }
+
+            this.rollLoader = true;
+
+            try {
+                const response = await axios.get('/store_inventory/roll-list/get_rolls', {
+                    params: {
+                        gi_ids: this.inputField.gi_ids, // array
+                        unit_id: this.inputField.unit
+                    }
+                });
+
+                this.roll_list = response.data;
+            } catch (error) {
+                console.error(error);
+            } finally {
+                this.rollLoader = false;
+            }
+            // if (this.inputField.gi_id) {
+            //     this.rollLoader = true;
+            //     await axios.get(`/store_inventory/roll-list/${this.inputField.gi_id}?unit_id=${this.inputField.unit}`)
+            //         .then((response) => {
+            //             this.roll_list = response.data;
+            //             this.rollLoader = false;
+            //         });
+            // }
         },
         checkAllRolls()
         {

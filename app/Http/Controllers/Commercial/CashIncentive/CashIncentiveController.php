@@ -2,18 +2,19 @@
 
 namespace App\Http\Controllers\Commercial\CashIncentive;
 
-use App\User;
-use DateTime, Excel, Str;
-use Illuminate\Http\Request;
-use App\Models\Commercial\CmFile;
-use Illuminate\Support\Facades\DB;
-use App\Http\Controllers\Controller;
-use App\Services\Common\CommonService;
 use App\Exports\Commercial\IncentiveExport;
+use App\Http\Controllers\Controller;
+use App\Http\Resources\QueryBuilderBaseDataTableCollection;
 use App\Models\Commercial\CashIncentiveBTB;
 use App\Models\Commercial\CashIncentiveChild;
 use App\Models\Commercial\CashIncentiveMaster;
-use App\Http\Resources\QueryBuilderBaseDataTableCollection;
+use App\Models\Commercial\CmFile;
+use App\Models\Commercial\ExportMaster;
+use App\Services\Common\CommonService;
+use App\User;
+use DateTime, Excel, Str;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Rap2hpoutre\FastExcel\FastExcel;
 
 class CashIncentiveController extends Controller
@@ -1031,6 +1032,38 @@ class CashIncentiveController extends Controller
 
         $invoicesCollection = collect($invoices);
         $data = $invoicesCollection->groupBy(fn($rows) => collect($rows)->first()['file_no']);
+        return response()->json($data);
+    }
+
+    public function closeInvoice(Request $request)
+    {
+        $data['status'] = 'error';
+        try {
+            $special_invoices = collect($request->records)->whereIn('incentive_type',[4,3,2])->pluck('invoice_no')->unique()->filter()->toArray();
+            $regular_invoices = collect($request->records)->whereNotIn('incentive_type',[4,3,2])->pluck('invoice_no')->unique()->filter()->toArray();
+            
+            if(count($special_invoices) > 0)
+            {
+                ExportMaster::whereIn('invoice_no',$special_invoices)->update([
+                    'incentive_special' => 3,
+                    'si_close_remarks' => $request->remarks,
+                ]);
+            }
+            
+            if(count($regular_invoices) > 0)
+            {
+                ExportMaster::whereIn('invoice_no',$regular_invoices)->update([
+                    'incentive_regular' => 3,
+                    'ri_close_remarks' => $request->remarks,
+                ]);
+            }
+            
+            $data['status'] = 'success';
+            $data['message'] = 'Invoice closed successfully';
+        } catch (\Throwable $th) {
+            $data['message'] = $th->getMessage();
+        }
+
         return response()->json($data);
     }
 }

@@ -75,7 +75,8 @@
                                 class="label-box"
                             >
                             <br>
-                                <div class="label-line text-center">{{ form.buyer }}, {{ form.brand }}</div>
+                                <div class="label-line text-center">{{ form.buyer }}</div>
+                                <div class="label-line text-center">{{ form.brand }}</div>
                                 <div class="label-line text-center">{{ form.req_no }}</div>
                                 <div class="label-line text-center">{{ form.style.length > 14?form.style.slice(0, 14):form.style }}</div>
                                 <div class="label-line text-center">{{ form.color.length > 14?form.color.slice(0, 14)+'...':form.color }}</div>
@@ -83,7 +84,7 @@
                                 <div class="qr-wrap">
                                     <qrcode-vue
                                         :value="item.qrValue"
-                                        :size="40"
+                                        :size="50"
                                         level="H"
                                     />
                                 </div>
@@ -195,10 +196,11 @@ export default {
 
                 return {
                     serial,
-                    qrValue: JSON.stringify({
+                    qrValue: this.form.id+'-'+serial
+                    /*qrValue: JSON.stringify({
                         id: this.form.id,
                         s: serial
-                    })
+                    })*/
                 };
             });
         },
@@ -260,6 +262,7 @@ export default {
                                         height: 2in;
                                         box-sizing: border-box;
                                         padding: 6px;
+                                        padding-top: 0px;
                                         overflow: hidden;
                                         page-break-after: always;
                                         position: relative;
@@ -279,7 +282,7 @@ export default {
 
                                     .qr-wrap {
                                         text-align: center;
-                                        margin-top: 4px;
+                                        margin-top: 0px;
                                     }
 
                                     .serial {

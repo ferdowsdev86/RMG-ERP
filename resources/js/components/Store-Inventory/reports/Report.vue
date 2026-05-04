@@ -509,18 +509,23 @@
             <!-- End :: ERP Issue -->
              <!-- Start :: ERP Received -->
              <div v-else-if="fields.report_type === 'erp_received'">
-                <ERPReceiveReport
+                <ERPReceiveReport v-if="Number(getData.data.category) === 1"
                     :data="getData.data"
                     :fields="fields"
                 ></ERPReceiveReport>
+                 <ERPAccReceiveReport v-if="Number(getData.data.category) === 2"
+                    :item="getData.data"
+                    :fields="fields"
+                ></ERPAccReceiveReport>
             </div>
             <!-- End :: ERP Received -->
              <!-- Start :: ERP Issue & Receive Received -->
              <div v-else-if="fields.report_type === 'erp_issue_received'">
-                <ERPIssueReceiveReport
+                <ERPIssueReceiveReport 
                     :item="getData.data"
                     :fields="fields"
                 ></ERPIssueReceiveReport>
+               
             </div>
             <!-- End :: ERP Issue & Receive Received -->
              <!-- Start :: Daily Fabric Delivery To Cutting -->
@@ -528,10 +533,29 @@
                 <DailyFabricDeliveryToCutting
                     :item="getData.data"
                     :fields="fields"
+                    :download="getData.url_data"
                 ></DailyFabricDeliveryToCutting>
             </div>
             <!-- End :: Daily Fabric Delivery to Cutting -->
-             <!-- Start :: Warehouse Fabric Summary -->
+            <!-- Start :: Fabric Inventory and Inspection Status -->
+            <div v-else-if="fields.report_type === 'fabric_inventory_n_inspection_status'">
+                <FabricInventoryNInspectionStatus
+                    :item="getData.data"
+                    :fields="fields"
+                    :download="getData.url_data"
+                ></FabricInventoryNInspectionStatus>
+            </div>
+            <!-- End :: Fabric Inventory and Inspection Status -->
+            <!-- Start :: Internal Transfer Report Summary -->
+            <div v-else-if="fields.report_type === 'internal_transfer_report_summary'">
+                <InternalTransferReportSummary
+                    :item="getData.data"
+                    :fields="fields"
+                    :download="getData.url_data"
+                ></InternalTransferReportSummary>
+            </div>
+            <!-- End :: Internal Transfer Report Summary -->
+            <!-- Start :: Warehouse Fabric Summary -->
              <div v-else-if="fields.report_type === 'warehouse_fabric_summary'">
                 <WarehouseFabricSummary
                     :item="getData"
@@ -1030,6 +1054,7 @@ import ChallanMonitoringReport from "./ChallanMonitoringReport";
 import Accessories_status_Report from "./Accessories_status_Report";
 import ERPIssueReport from "./ERPIssueReport";
 import ERPReceiveReport from "./ERPReceiveReport";
+import ERPAccReceiveReport from "./ERPAccReceiveReport";
 import ERPIssueReceiveReport from "./ERPIssueReceiveReport";
 import DirectIssueReport from "./DirectIssueReport";
 import DirectReceiveReport from "./DirectReceiveReport";
@@ -1048,6 +1073,8 @@ import FabricReconcilitionReport from "./FabricReconcilitionReport.vue";
 import FabricTransactionReport from "./FabricTransactionReport.vue";
 import BookingReport from "./BookingReport";
 import DailyFabricDeliveryToCutting from "./DailyFabricDeliveryToCutting";
+import FabricInventoryNInspectionStatus from "./FabricInventoryNInspectionStatus";
+import InternalTransferReportSummary from "./InternalTransferReportSummary";
 
 export default {
     name: "filterReport",
@@ -1073,7 +1100,10 @@ export default {
         FabricReconcilitionReport,
         FabricTransactionReport,
         BookingReport,
-        DailyFabricDeliveryToCutting
+        DailyFabricDeliveryToCutting,
+        FabricInventoryNInspectionStatus,
+        InternalTransferReportSummary,
+        ERPAccReceiveReport
     },
     data() {
         return {

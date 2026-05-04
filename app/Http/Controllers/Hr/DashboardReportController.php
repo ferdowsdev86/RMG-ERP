@@ -248,7 +248,10 @@ class DashboardReportController extends Controller
                     $emp->location   = $getLocation[$emp->as_location] ?? null;
                     // operator employee for mmr
                     $emp->is_operator = 0;
-                    if(in_array($emp->new_department_id, [76, 77]) && in_array($emp->new_section_id, [16])) {
+                    if(in_array($emp->new_department_id, [75, 76, 77]) && in_array($emp->as_designation_id, [298, 374, 398])) {
+                        $emp->is_operator = 1;
+                    } 
+                    /*if(in_array($emp->new_department_id, [76, 77]) && in_array($emp->new_section_id, [16])) {
                         $emp->is_operator = 1;
                     } elseif(in_array($emp->new_department_id, [76]) && in_array($emp->new_section_id, [20])) {
                         $emp->is_operator = 1;
@@ -256,7 +259,7 @@ class DashboardReportController extends Controller
                         $emp->is_operator = 1;
                     } elseif(in_array($emp->new_department_id, [76]) && in_array($emp->new_section_id, [21]) && in_array($emp->new_subsection_id, [52,54])) {
                         $emp->is_operator = 1;
-                    }
+                    }*/
                     $lineCategory = 'Others';
                     if($emp->is_operator == 1) {
                         $lineCategory = 'Operator';
@@ -315,8 +318,21 @@ class DashboardReportController extends Controller
             ->whereNull('bm.end_date')
             ->whereIn('bm.unit_id', $units)
             ->get();
+
             $collectionBudet = collect($getBudget);
 
+            $empMaternity = DB::table('hr_as_basic_info')
+                ->select(
+                    DB::raw("CASE 
+                        WHEN as_location IN (12, 13) THEN '-1' 
+                        ELSE CAST(as_unit_id AS CHAR) 
+                    END as as_unit_id"),
+                    DB::raw('COUNT(*) as maternity')
+                )
+                ->where('as_status', 6)
+                ->groupBy('as_unit_id')
+                ->pluck('maternity', 'as_unit_id');
+            // dd($empMaternity);
             // reusable function
             $sumData = fn($group) => $group->map(fn($u) => [
                 'total_ot_emp' => $u->sum('ot_emp'),
@@ -359,7 +375,7 @@ class DashboardReportController extends Controller
             });
             // dd($unitWiseDepartment);
 
-            $unitWiseEmp = $unitWise->map(function($u, $uk)use($budgets){
+            $unitWiseEmp = $unitWise->map(function($u, $uk)use($budgets, $empMaternity){
                 $absent = $u->where('att_status','a')->count();
                 $operatorAbsent = $u->where('is_operator', 1)->where('att_status','a')->count();
                 $totalOperator = $u->where('is_operator', 1)->count();
@@ -399,6 +415,7 @@ class DashboardReportController extends Controller
                     'operator'        => $totalOperator,
                     'present_operator'=> $totalPresentOperator,
                     'budget'          => !empty($budgets['unit']) && !empty($budgets['unit'][$uk])?($budgets['unit'][$uk]['total_emp']??0):0,
+                    'maternity'       => $empMaternity[$uk]??0,
                     'total_salary'    => $u->sum('gross'),
                     'present_salary'  => $u->where('att_status','!=','a')->sum('gross'),
                     'absent_salary'   => $u->where('att_status','a')->sum('gross'),
@@ -702,7 +719,6 @@ class DashboardReportController extends Controller
                 // Unit stats
                 $unitStats = $getOtNonOt($unitRows);
                 $unitBudget = $getBudgetValue('unit', $unitId);
-
                 $departmentData = $unitRows
                     ->groupBy('new_department_id')
                     ->map(function ($deptRows, $deptId)
@@ -772,16 +788,19 @@ class DashboardReportController extends Controller
                                             'ot_budget' => $budget['total_ot_emp'],
                                             'non_ot_budget' => $budget['total_non_ot_emp'],
                                         ];
-
+                                        $desgIds = collect($subRows)->pluck('as_designation_id')->unique()->values()->toArray();
                                         // operator flag
                                         $data->is_operator = 0;
-                                        if (
+                                        if(in_array($deptId, [75, 76, 77]) && !empty(array_intersect($desgIds, [298, 374, 398]))) {
+                                            $data->is_operator = 1;
+                                        }
+                                        /*if (
                                             (in_array($deptId, [76, 77]) && in_array($secId, [16])) ||
                                             (in_array($deptId, [76]) && in_array($secId, [20,17])) ||
                                             (in_array($deptId, [76]) && in_array($secId, [21]) && in_array($subId, [52,54]))
                                         ) {
                                             $data->is_operator = 1;
-                                        }
+                                        }*/
 
                                         return $data;
                                     })
@@ -1602,6 +1621,7 @@ class DashboardReportController extends Controller
             'shift_roaster_status',
             'as_location',
             'as_unit_id',
+            'as_designation_id',
             'new_department_id',
             'new_section_id',
             'new_subsection_id',
@@ -1761,7 +1781,10 @@ class DashboardReportController extends Controller
                     $absent++;
 
                     $is_operator = 0;
-                    if (in_array($e->new_department_id, [76, 77]) && in_array($e->new_section_id, [16])) {
+                    if(in_array($e->new_department_id, [75, 76, 77]) && in_array($e->as_designation_id, [298, 374, 398])) {
+                        $is_operator = 1;
+                    } 
+                    /*if (in_array($e->new_department_id, [76, 77]) && in_array($e->new_section_id, [16])) {
                         $is_operator = 1;
                     } elseif (in_array($e->new_department_id, [76]) && in_array($e->new_section_id, [20])) {
                         $is_operator = 1;
@@ -1769,7 +1792,7 @@ class DashboardReportController extends Controller
                         $is_operator = 1;
                     } elseif (in_array($e->new_department_id, [76]) && in_array($e->new_section_id, [21]) && in_array($e->new_subsection_id, [52, 54])) {
                         $is_operator = 1;
-                    }
+                    }*/
 
                     $lineCategory = 'Others';
                     if ($is_operator == 1) {

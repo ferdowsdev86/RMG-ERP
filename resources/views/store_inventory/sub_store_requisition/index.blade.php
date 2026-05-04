@@ -1,5 +1,5 @@
 @extends('store_inventory.layout')
-@section('title', 'Sub Store Requisition')
+@section('title', 'Floor Requisition')
 
 @section('main-content')
 @push('css')
@@ -85,7 +85,7 @@
                 <li>
                     <a href="#">Requisition</a>
                 </li>
-                <li class="active">Sub Store Requisition</li>
+                <li class="active">Floor Requisition</li>
             </ul>
         </div>
 

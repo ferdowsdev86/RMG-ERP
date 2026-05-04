@@ -510,6 +510,8 @@ export default {
                     } else{
                         this.modal_po = false;
                     }
+                    this.qrcodedata = null;
+                    this.modalqrcodedata = null;
                 }
                 
             })

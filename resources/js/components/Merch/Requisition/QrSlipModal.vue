@@ -196,10 +196,11 @@ export default {
 
                 return {
                     serial,
-                    qrValue: JSON.stringify({
+                    qrValue: this.form.id+'-'+serial
+                    /*qrValue: JSON.stringify({
                         id: this.form.id,
                         s: serial
-                    })
+                    })*/
                 };
             });
         },
@@ -261,6 +262,7 @@ export default {
                                         height: 2in;
                                         box-sizing: border-box;
                                         padding: 6px;
+                                        padding-top: 0px;
                                         overflow: hidden;
                                         page-break-after: always;
                                         position: relative;
@@ -280,7 +282,7 @@ export default {
 
                                     .qr-wrap {
                                         text-align: center;
-                                        margin-top: 4px;
+                                        margin-top: 0px;
                                     }
 
                                     .serial {

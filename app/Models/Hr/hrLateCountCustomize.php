@@ -31,7 +31,12 @@ class hrLateCountCustomize extends Model
 
     public static function getUnitShiftWiseDateCheckExists($unitId, $shiftId, $date)
     {
-        return hrLateCountCustomize::where(['hr_unit_id' => $unitId, 'hr_shift_name' => $shiftId])->where('date_from', '>=', $date)->where('date_to', '<=', $date)->first();
+        return hrLateCountCustomize::where([
+                'hr_unit_id'    => $unitId,
+                'hr_shift_name' => $shiftId,
+            ])
+            ->whereRaw('? BETWEEN date_from AND date_to', [$date])
+            ->first();
     }
 
     public static function checkExistsAlreadyHaving($data)

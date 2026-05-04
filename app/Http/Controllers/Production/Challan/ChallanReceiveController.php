@@ -162,371 +162,371 @@ class ChallanReceiveController extends Controller
             // dd($request->all());
             $challanMaster = PrChallanMaster::findOrFail($request->master_data['id']);
             $challanMaster->update(['receive_status'=>1,'received_by' => auth()->user()->id,'received_time'=>date('Y-m-d H:i:s')]);
-            if($challanMaster->to_unit_id == 1 || $challanMaster->unit_id == 1)
-            {
-                 if(count($request->wash_colors) > 0)
-                {
-                    foreach ($request->wash_colors as $value) {
-                        if($value['received_qty'] > 0)
-                        {
-                            $wc = PrChallanWashColor::findOrFail($value['id']);
-                            $wc->received_qty = $value['received_qty'];
-                            $wc->update();
-                        }
-                    }
-                }
-                $pr_challan_child_po = [];
-                $colors = collect($request->wash_colors)->filter(function($q){
-                    return $q['received_qty'] > 0;
-                })->values();
-                if(count($colors) > 0 && $challanMaster->wash_type == 1)
-                {
-                    foreach ($colors as $order) {
-                        $groupPos = DB::table('mr_purchase_order as po')
-                            ->leftJoin("daily_productions as dp",function($join){
-                                    $join->on('dp.po_id','po.po_id')
-                                    ->where('dp.mr_operation_type_id',1);
-                                })
-                            ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
-                            ->where('po.mr_order_entry_order_id', $order['order_id'])
-                            ->where('po.clr_id', $order['clr_id'])
-                            ->where('po.po_qty','>',0)
-                            ->selectRaw("po.po_id,po.po_no,po.po_qty,
-                            (SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.wash_receive_qty,0)) as available_receive_qty,
-                            COALESCE(po.wash_receive_qty,0)-COALESCE(po.wash_delivery_qty,0) as available_delivery_qty,po.wash_reject_qty")
-                            ->groupBy('po.po_id')
-                            ->orderBy('po.po_ex_fty', 'asc')
-                            ->orderBy('po.po_id','asc')
-                            ->get();
-                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
-                        $transferQty = (float) ($order['received_qty'] ?? 0);
-                        if(in_array($challanMaster->to_unit_id,[8,17])){
-                            $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) +  $transferQty;
-                            $po_data = $groupPos->where('available_receive_qty','>',0)->values();
-                        }else{
-                            $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) +  $transferQty;
-                            $orderData->wash_reject_qty = ($orderData->wash_reject_qty ?? 0) + $order['reject_qty'];
-                             $po_data = $groupPos->where('available_delivery_qty','>',0)->values();
-                        }
-                        $orderData->update();
+            // if($challanMaster->to_unit_id == 1 || $challanMaster->unit_id == 1)
+            // {
+            //      if(count($request->wash_colors) > 0)
+            //     {
+            //         foreach ($request->wash_colors as $value) {
+            //             if($value['received_qty'] > 0)
+            //             {
+            //                 $wc = PrChallanWashColor::findOrFail($value['id']);
+            //                 $wc->received_qty = $value['received_qty'];
+            //                 $wc->update();
+            //             }
+            //         }
+            //     }
+            //     $pr_challan_child_po = [];
+            //     $colors = collect($request->wash_colors)->filter(function($q){
+            //         return $q['received_qty'] > 0;
+            //     })->values();
+            //     if(count($colors) > 0 && $challanMaster->wash_type == 1)
+            //     {
+            //         foreach ($colors as $order) {
+            //             $groupPos = DB::table('mr_purchase_order as po')
+            //                 ->leftJoin("daily_productions as dp",function($join){
+            //                         $join->on('dp.po_id','po.po_id')
+            //                         ->where('dp.mr_operation_type_id',1);
+            //                     })
+            //                 ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
+            //                 ->where('po.mr_order_entry_order_id', $order['order_id'])
+            //                 ->where('po.clr_id', $order['clr_id'])
+            //                 ->where('po.po_qty','>',0)
+            //                 ->selectRaw("po.po_id,po.po_no,po.po_qty,
+            //                 (SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.wash_receive_qty,0)) as available_receive_qty,
+            //                 COALESCE(po.wash_receive_qty,0)-COALESCE(po.wash_delivery_qty,0) as available_delivery_qty,po.wash_reject_qty")
+            //                 ->groupBy('po.po_id')
+            //                 ->orderBy('po.po_ex_fty', 'asc')
+            //                 ->orderBy('po.po_id','asc')
+            //                 ->get();
+            //             $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
+            //             $transferQty = (float) ($order['received_qty'] ?? 0);
+            //             if(in_array($challanMaster->to_unit_id,[8,17])){
+            //                 $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) +  $transferQty;
+            //                 $po_data = $groupPos->where('available_receive_qty','>',0)->values();
+            //             }else{
+            //                 $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) +  $transferQty;
+            //                 $orderData->wash_reject_qty = ($orderData->wash_reject_qty ?? 0) + $order['reject_qty'];
+            //                  $po_data = $groupPos->where('available_delivery_qty','>',0)->values();
+            //             }
+            //             $orderData->update();
 
-                        foreach ($po_data as $po) {
-                            if($transferQty <= 0) break;
-                            $availableQty = in_array($challanMaster->to_unit_id,[8,17]) ? (float) $po->available_receive_qty : (float) $po->available_delivery_qty;
-                            if($availableQty <= 0) continue;
-                            $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
+            //             foreach ($po_data as $po) {
+            //                 if($transferQty <= 0) break;
+            //                 $availableQty = in_array($challanMaster->to_unit_id,[8,17]) ? (float) $po->available_receive_qty : (float) $po->available_delivery_qty;
+            //                 if($availableQty <= 0) continue;
+            //                 $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
-                            if(in_array($challanMaster->to_unit_id,[8,17])){
-                                $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) +  $deductQty;
-                            }else{
-                                $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) +  $deductQty;
-                                // $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  $order['reject_qty'];
-                            }
-                            $po->update();
-                            $pr_challan_child_po[] = [
-                                'pr_challan_master_id' => $challanMaster->id,
-                                'order_id'             => $order['order_id'],
-                                'stl_id'               => $order['stl_id'],
-                                'clr_id'               => $order['clr_id'],
-                                'shift_qty'            => $deductQty,
-                                'received_qty'         => $deductQty,
-                                'order_code'           => $order['order_code'] ?? null,
-                                'stl_no'               => $order['stl_no'] ?? null,
-                                'clr_name'             => $order['clr_name'] ?? null,
-                                'po_id'                => $po->po_id,
-                                'po_no'                => $po->po_no,
-                                'po_qty'               => $po->po_qty
-                            ];
+            //                 $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
+            //                 if(in_array($challanMaster->to_unit_id,[8,17])){
+            //                     $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) +  $deductQty;
+            //                 }else{
+            //                     $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) +  $deductQty;
+            //                     // $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  $order['reject_qty'];
+            //                 }
+            //                 $po->update();
+            //                 $pr_challan_child_po[] = [
+            //                     'pr_challan_master_id' => $challanMaster->id,
+            //                     'order_id'             => $order['order_id'],
+            //                     'stl_id'               => $order['stl_id'],
+            //                     'clr_id'               => $order['clr_id'],
+            //                     'shift_qty'            => $deductQty,
+            //                     'received_qty'         => $deductQty,
+            //                     'order_code'           => $order['order_code'] ?? null,
+            //                     'stl_no'               => $order['stl_no'] ?? null,
+            //                     'clr_name'             => $order['clr_name'] ?? null,
+            //                     'po_id'                => $po->po_id,
+            //                     'po_no'                => $po->po_no,
+            //                     'po_qty'               => $po->po_qty
+            //                 ];
                             
-                            $transferQty -= $deductQty;
-                        }
+            //                 $transferQty -= $deductQty;
+            //             }
                         
-                    }
+            //         }
   
-                    if (!empty($pr_challan_child_po)) {
-                        PrChallanChildGeneral::insert($pr_challan_child_po);
-                    }
-                    $status = $this->washProduction($challanMaster,9);
-                    if($status == false)
-                    {
-                        DB::rollBack();
-                        $data['message'] = "Failed to insert production data";
-                        return response()->json($data);
-                    }
-                }
-                if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 2)
-                {
-                    foreach ($colors as $order) {
-                        $groupPos = DB::table('mr_purchase_order as po')
-                           ->leftJoin("daily_productions as dp", function($join) {
-                                $join->on('dp.po_id', 'po.po_id')
-                                    ->where('dp.mr_operation_type_id', 1);
-                            })
-                            ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
-                            ->where('po.mr_order_entry_order_id', $order['order_id'])
-                            ->where('po.clr_id', $order['clr_id'])
-                            ->where('po.po_qty','>',0)
-                            ->selectRaw("po.po_id,po.po_no,po.po_qty,
-                            COALESCE(po.wash_delivery_qty, SUM(COALESCE(dp.prod_qty, 0) + COALESCE(gdp.cutting_qty, 0))) AS available_receive_qty,
-                            COALESCE(po.wash_receive_qty, SUM(COALESCE(dp.prod_qty, 0) + COALESCE(gdp.cutting_qty, 0))) AS available_delivery_qty,
-                            po.wash_reject_qty")
-                            ->groupBy('po.po_id')
-                            ->orderBy('po.po_ex_fty', 'asc')
-                            ->orderBy('po.po_id','asc')
-                            ->get();
-                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
-                        $transferQty = (float) ($order['received_qty'] ?? 0);
-                        if(in_array($challanMaster->to_unit_id,[8,17])){
-                            $orderData->rewash_receive_qty = ($orderData->rewash_receive_qty ?? 0) +  $transferQty;
-                            $po_data = $groupPos->where('available_receive_qty','>',0)->values();
-                        }else{
-                            $orderData->rewash_delivery_qty = ($orderData->rewash_delivery_qty ?? 0) +  $transferQty;
-                            $orderData->rewash_reject_qty = ($orderData->rewash_reject_qty ?? 0) + $order['reject_qty'];
-                             $po_data = $groupPos->where('available_delivery_qty','>',0)->values();
-                        }
-                        $orderData->update();
+            //         if (!empty($pr_challan_child_po)) {
+            //             PrChallanChildGeneral::insert($pr_challan_child_po);
+            //         }
+            //         $status = $this->washProduction($challanMaster,9);
+            //         if($status == false)
+            //         {
+            //             DB::rollBack();
+            //             $data['message'] = "Failed to insert production data";
+            //             return response()->json($data);
+            //         }
+            //     }
+            //     if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 2)
+            //     {
+            //         foreach ($colors as $order) {
+            //             $groupPos = DB::table('mr_purchase_order as po')
+            //                ->leftJoin("daily_productions as dp", function($join) {
+            //                     $join->on('dp.po_id', 'po.po_id')
+            //                         ->where('dp.mr_operation_type_id', 1);
+            //                 })
+            //                 ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
+            //                 ->where('po.mr_order_entry_order_id', $order['order_id'])
+            //                 ->where('po.clr_id', $order['clr_id'])
+            //                 ->where('po.po_qty','>',0)
+            //                 ->selectRaw("po.po_id,po.po_no,po.po_qty,
+            //                 COALESCE(po.wash_delivery_qty, SUM(COALESCE(dp.prod_qty, 0) + COALESCE(gdp.cutting_qty, 0))) AS available_receive_qty,
+            //                 COALESCE(po.wash_receive_qty, SUM(COALESCE(dp.prod_qty, 0) + COALESCE(gdp.cutting_qty, 0))) AS available_delivery_qty,
+            //                 po.wash_reject_qty")
+            //                 ->groupBy('po.po_id')
+            //                 ->orderBy('po.po_ex_fty', 'asc')
+            //                 ->orderBy('po.po_id','asc')
+            //                 ->get();
+            //             $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
+            //             $transferQty = (float) ($order['received_qty'] ?? 0);
+            //             if(in_array($challanMaster->to_unit_id,[8,17])){
+            //                 $orderData->rewash_receive_qty = ($orderData->rewash_receive_qty ?? 0) +  $transferQty;
+            //                 $po_data = $groupPos->where('available_receive_qty','>',0)->values();
+            //             }else{
+            //                 $orderData->rewash_delivery_qty = ($orderData->rewash_delivery_qty ?? 0) +  $transferQty;
+            //                 $orderData->rewash_reject_qty = ($orderData->rewash_reject_qty ?? 0) + $order['reject_qty'];
+            //                  $po_data = $groupPos->where('available_delivery_qty','>',0)->values();
+            //             }
+            //             $orderData->update();
 
-                        foreach ($po_data as $po) {
-                            if($transferQty <= 0) break;
-                            $availableQty = in_array($challanMaster->to_unit_id,[8,17]) ? (float) $po->available_receive_qty : (float) $po->available_delivery_qty;
-                            if($availableQty <= 0) continue;
-                            $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
+            //             foreach ($po_data as $po) {
+            //                 if($transferQty <= 0) break;
+            //                 $availableQty = in_array($challanMaster->to_unit_id,[8,17]) ? (float) $po->available_receive_qty : (float) $po->available_delivery_qty;
+            //                 if($availableQty <= 0) continue;
+            //                 $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
-                            if(in_array($challanMaster->to_unit_id,[8,17])){
-                                $po->rewash_receive_qty = ($po->rewash_receive_qty ?? 0) +  $deductQty;
-                            }else{
-                                $po->rewash_delivery_qty = ($po->rewash_delivery_qty ?? 0) +  $deductQty;
-                                // $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  $order['reject_qty'];
-                            }
-                            $po->update();
-                            $pr_challan_child_po[] = [
-                                'pr_challan_master_id' => $challanMaster->id,
-                                'order_id'             => $order['order_id'],
-                                'stl_id'               => $order['stl_id'],
-                                'clr_id'               => $order['clr_id'],
-                                'shift_qty'            => $deductQty,
-                                'received_qty'         => $deductQty,
-                                'order_code'           => $order['order_code'] ?? null,
-                                'stl_no'               => $order['stl_no'] ?? null,
-                                'clr_name'             => $order['clr_name'] ?? null,
-                                'po_id'                => $po->po_id,
-                                'po_no'                => $po->po_no,
-                                'po_qty'               => $po->po_qty
-                            ];
+            //                 $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
+            //                 if(in_array($challanMaster->to_unit_id,[8,17])){
+            //                     $po->rewash_receive_qty = ($po->rewash_receive_qty ?? 0) +  $deductQty;
+            //                 }else{
+            //                     $po->rewash_delivery_qty = ($po->rewash_delivery_qty ?? 0) +  $deductQty;
+            //                     // $po->wash_reject_qty = ($po->wash_reject_qty ?? 0) +  $order['reject_qty'];
+            //                 }
+            //                 $po->update();
+            //                 $pr_challan_child_po[] = [
+            //                     'pr_challan_master_id' => $challanMaster->id,
+            //                     'order_id'             => $order['order_id'],
+            //                     'stl_id'               => $order['stl_id'],
+            //                     'clr_id'               => $order['clr_id'],
+            //                     'shift_qty'            => $deductQty,
+            //                     'received_qty'         => $deductQty,
+            //                     'order_code'           => $order['order_code'] ?? null,
+            //                     'stl_no'               => $order['stl_no'] ?? null,
+            //                     'clr_name'             => $order['clr_name'] ?? null,
+            //                     'po_id'                => $po->po_id,
+            //                     'po_no'                => $po->po_no,
+            //                     'po_qty'               => $po->po_qty
+            //                 ];
                             
-                            $transferQty -= $deductQty;
-                        }
+            //                 $transferQty -= $deductQty;
+            //             }
                         
-                    }
+            //         }
   
-                    if (!empty($pr_challan_child_po)) {
-                        PrChallanChildGeneral::insert($pr_challan_child_po);
-                    }
-                }
-                if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 3)
-                {
-                    foreach ($colors as $order) {
-                        $groupPos = DB::table('mr_purchase_order as po')
-                            ->leftJoin("daily_productions as dp",function($join){
-                                $join->on('dp.po_id','po.po_id')
-                                ->where('dp.mr_operation_type_id',1);
-                            })
-                            ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
-                            ->where('po.mr_order_entry_order_id', $order['order_id'])
-                            ->where('po.clr_id', $order['clr_id'])
-                            ->where('po.po_qty','>',0)
-                            ->selectRaw("po.po_id,po.po_no,po.po_qty,
-                            (SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.reinstone_receive_qty,0)) as available_receive_qty,
-                            COALESCE(po.reinstone_receive_qty,0)-COALESCE(po.reinstone_delivery_qty,0) as available_delivery_qty,po.reinstone_reject_qty")
-                            ->groupBy('po.po_id')
-                            ->orderBy('po.po_ex_fty', 'asc')
-                            ->orderBy('po.po_id','asc')
-                            ->get();
-                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
-                        $transferQty = (float) ($order['received_qty'] ?? 0);
-                        if(in_array($challanMaster->to_unit_id,[8,17])){
-                            $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) +  $transferQty;
-                            $po_data = $groupPos->where('available_receive_qty','>',0)->values();
-                        }else{
-                            $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) +  $transferQty;
-                            $orderData->reinstone_reject_qty = ($orderData->reinstone_reject_qty ?? 0) + $order['reject_qty'];
-                             $po_data = $groupPos->where('available_delivery_qty','>',0)->values();
-                        }
-                        $orderData->update();
+            //         if (!empty($pr_challan_child_po)) {
+            //             PrChallanChildGeneral::insert($pr_challan_child_po);
+            //         }
+            //     }
+            //     if(count($request->wash_colors) > 0 && $challanMaster->wash_type == 3)
+            //     {
+            //         foreach ($colors as $order) {
+            //             $groupPos = DB::table('mr_purchase_order as po')
+            //                 ->leftJoin("daily_productions as dp",function($join){
+            //                     $join->on('dp.po_id','po.po_id')
+            //                     ->where('dp.mr_operation_type_id',1);
+            //                 })
+            //                 ->leftJoin("mbm_os.os_daily_productions as gdp",'gdp.po_id','po.po_id')
+            //                 ->where('po.mr_order_entry_order_id', $order['order_id'])
+            //                 ->where('po.clr_id', $order['clr_id'])
+            //                 ->where('po.po_qty','>',0)
+            //                 ->selectRaw("po.po_id,po.po_no,po.po_qty,
+            //                 (SUM(COALESCE(dp.prod_qty,0) + COALESCE(gdp.cutting_qty,0))-COALESCE(po.reinstone_receive_qty,0)) as available_receive_qty,
+            //                 COALESCE(po.reinstone_receive_qty,0)-COALESCE(po.reinstone_delivery_qty,0) as available_delivery_qty,po.reinstone_reject_qty")
+            //                 ->groupBy('po.po_id')
+            //                 ->orderBy('po.po_ex_fty', 'asc')
+            //                 ->orderBy('po.po_id','asc')
+            //                 ->get();
+            //             $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
+            //             $transferQty = (float) ($order['received_qty'] ?? 0);
+            //             if(in_array($challanMaster->to_unit_id,[8,17])){
+            //                 $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) +  $transferQty;
+            //                 $po_data = $groupPos->where('available_receive_qty','>',0)->values();
+            //             }else{
+            //                 $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) +  $transferQty;
+            //                 $orderData->reinstone_reject_qty = ($orderData->reinstone_reject_qty ?? 0) + $order['reject_qty'];
+            //                  $po_data = $groupPos->where('available_delivery_qty','>',0)->values();
+            //             }
+            //             $orderData->update();
 
-                        foreach ($po_data as $po) {
-                            if($transferQty <= 0) break;
-                            $availableQty = in_array($challanMaster->to_unit_id,[8,17]) ? (float) $po->available_receive_qty : (float) $po->available_delivery_qty;
-                            if($availableQty <= 0) continue;
-                            $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
+            //             foreach ($po_data as $po) {
+            //                 if($transferQty <= 0) break;
+            //                 $availableQty = in_array($challanMaster->to_unit_id,[8,17]) ? (float) $po->available_receive_qty : (float) $po->available_delivery_qty;
+            //                 if($availableQty <= 0) continue;
+            //                 $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
-                            if(in_array($challanMaster->to_unit_id,[8,17])){
-                                $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) +  $deductQty;
-                            }else{
-                                $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) +  $deductQty;
-                                // $po->reinstone_reject_qty = ($po->reinstone_reject_qty ?? 0) +  $order['reject_qty'];
-                            }
-                            $po->update();
-                            $pr_challan_child_po[] = [
-                                'pr_challan_master_id' => $challanMaster->id,
-                                'order_id'             => $order['order_id'],
-                                'stl_id'               => $order['stl_id'],
-                                'clr_id'               => $order['clr_id'],
-                                'shift_qty'            => $deductQty,
-                                'received_qty'         => $deductQty,
-                                'order_code'           => $order['order_code'] ?? null,
-                                'stl_no'               => $order['stl_no'] ?? null,
-                                'clr_name'             => $order['clr_name'] ?? null,
-                                'po_id'                => $po->po_id,
-                                'po_no'                => $po->po_no,
-                                'po_qty'               => $po->po_qty
-                            ];
+            //                 $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
+            //                 if(in_array($challanMaster->to_unit_id,[8,17])){
+            //                     $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) +  $deductQty;
+            //                 }else{
+            //                     $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) +  $deductQty;
+            //                     // $po->reinstone_reject_qty = ($po->reinstone_reject_qty ?? 0) +  $order['reject_qty'];
+            //                 }
+            //                 $po->update();
+            //                 $pr_challan_child_po[] = [
+            //                     'pr_challan_master_id' => $challanMaster->id,
+            //                     'order_id'             => $order['order_id'],
+            //                     'stl_id'               => $order['stl_id'],
+            //                     'clr_id'               => $order['clr_id'],
+            //                     'shift_qty'            => $deductQty,
+            //                     'received_qty'         => $deductQty,
+            //                     'order_code'           => $order['order_code'] ?? null,
+            //                     'stl_no'               => $order['stl_no'] ?? null,
+            //                     'clr_name'             => $order['clr_name'] ?? null,
+            //                     'po_id'                => $po->po_id,
+            //                     'po_no'                => $po->po_no,
+            //                     'po_qty'               => $po->po_qty
+            //                 ];
                             
-                            $transferQty -= $deductQty;
-                        }
+            //                 $transferQty -= $deductQty;
+            //             }
                         
-                    }
+            //         }
   
-                    if (!empty($pr_challan_child_po)) {
-                        PrChallanChildGeneral::insert($pr_challan_child_po);
-                    }
-                    $status = $this->washProduction($challanMaster,17);
-                    if($status == false)
-                    {
-                        DB::rollBack();
-                        $data['message'] = "Failed to insert production data";
-                        return response()->json($data);
-                    }
-                }
-                if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 4 && in_array($challanMaster->to_unit_id,[8,17]))
-                {
-                    foreach ($colors as $order) {
-                       $groupPos = DB::table('mr_purchase_order')
-                        ->where('mr_order_entry_order_id', $order['order_id'])
-                        ->where('clr_id', $order['clr_id'])
-                        ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_delivery_qty')
-                        ->where('wash_delivery_qty','>',0)
-                        ->orderBy('po_ex_fty', 'desc')
-                        ->orderBy('po_id', 'desc')
-                        ->get();
-                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
-                        $transferQty = (float) ($order['received_qty'] ?? 0);
-                        if($challanMaster->wash_return_type == 1)
-                        {
-                            $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) -  $transferQty;
-                        }else{
-                            $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) -  $transferQty;
-                        }
-                        $orderData->update();
+            //         if (!empty($pr_challan_child_po)) {
+            //             PrChallanChildGeneral::insert($pr_challan_child_po);
+            //         }
+            //         $status = $this->washProduction($challanMaster,17);
+            //         if($status == false)
+            //         {
+            //             DB::rollBack();
+            //             $data['message'] = "Failed to insert production data";
+            //             return response()->json($data);
+            //         }
+            //     }
+            //     if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 4 && in_array($challanMaster->to_unit_id,[8,17]))
+            //     {
+            //         foreach ($colors as $order) {
+            //            $groupPos = DB::table('mr_purchase_order')
+            //             ->where('mr_order_entry_order_id', $order['order_id'])
+            //             ->where('clr_id', $order['clr_id'])
+            //             ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_delivery_qty')
+            //             ->where('wash_delivery_qty','>',0)
+            //             ->orderBy('po_ex_fty', 'desc')
+            //             ->orderBy('po_id', 'desc')
+            //             ->get();
+            //             $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
+            //             $transferQty = (float) ($order['received_qty'] ?? 0);
+            //             if($challanMaster->wash_return_type == 1)
+            //             {
+            //                 $orderData->wash_delivery_qty = ($orderData->wash_delivery_qty ?? 0) -  $transferQty;
+            //             }else{
+            //                 $orderData->reinstone_delivery_qty = ($orderData->reinstone_delivery_qty ?? 0) -  $transferQty;
+            //             }
+            //             $orderData->update();
 
-                        foreach ($po_data as $po) {
-                            if($transferQty <= 0) break;
-                            $availableQty =  (float) $po->wash_delivery_qty;
-                            if($availableQty <= 0) continue;
-                            $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
+            //             foreach ($po_data as $po) {
+            //                 if($transferQty <= 0) break;
+            //                 $availableQty =  (float) $po->wash_delivery_qty;
+            //                 if($availableQty <= 0) continue;
+            //                 $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
-                            if($challanMaster->wash_return_type == 1)
-                            {
-                                $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  $deductQty;
-                            }else{
-                                $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) -  $deductQty;
-                            }
-                            $po->update();
-                            $pr_challan_child_po[] = [
-                                'pr_challan_master_id' => $challanMaster->id,
-                                'order_id'             => $order['order_id'],
-                                'stl_id'               => $order['stl_id'],
-                                'clr_id'               => $order['clr_id'],
-                                'shift_qty'            => $deductQty,
-                                'received_qty'         => $deductQty,
-                                'order_code'           => $order['order_code'] ?? null,
-                                'stl_no'               => $order['stl_no'] ?? null,
-                                'clr_name'             => $order['clr_name'] ?? null,
-                                'po_id'                => $po->po_id,
-                                'po_no'                => $po->po_no,
-                                'po_qty'               => $po->po_qty
-                            ];
+            //                 $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
+            //                 if($challanMaster->wash_return_type == 1)
+            //                 {
+            //                     $po->wash_delivery_qty = ($po->wash_delivery_qty ?? 0) -  $deductQty;
+            //                 }else{
+            //                     $po->reinstone_delivery_qty = ($po->reinstone_delivery_qty ?? 0) -  $deductQty;
+            //                 }
+            //                 $po->update();
+            //                 $pr_challan_child_po[] = [
+            //                     'pr_challan_master_id' => $challanMaster->id,
+            //                     'order_id'             => $order['order_id'],
+            //                     'stl_id'               => $order['stl_id'],
+            //                     'clr_id'               => $order['clr_id'],
+            //                     'shift_qty'            => $deductQty,
+            //                     'received_qty'         => $deductQty,
+            //                     'order_code'           => $order['order_code'] ?? null,
+            //                     'stl_no'               => $order['stl_no'] ?? null,
+            //                     'clr_name'             => $order['clr_name'] ?? null,
+            //                     'po_id'                => $po->po_id,
+            //                     'po_no'                => $po->po_no,
+            //                     'po_qty'               => $po->po_qty
+            //                 ];
                             
-                            $transferQty -= $deductQty;
+            //                 $transferQty -= $deductQty;
 
-                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
-                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
-                        }
+            //                 $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
+            //                 $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'Out',$challanMaster->wash_return_type == 2 ? 17 : 9);
+            //             }
                         
-                    }
+            //         }
   
-                    if (!empty($pr_challan_child_po)) {
-                        PrChallanChildGeneral::insert($pr_challan_child_po);
-                    }
+            //         if (!empty($pr_challan_child_po)) {
+            //             PrChallanChildGeneral::insert($pr_challan_child_po);
+            //         }
 
-                }
-                if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 5 && in_array($challanMaster->unit_id,[8,17]))
-                {
-                     foreach ($colors as $order) {
-                       $groupPos = DB::table('mr_purchase_order')
-                        ->where('mr_order_entry_order_id', $order['order_id'])
-                        ->where('clr_id', $order['clr_id'])
-                        ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_receive_qty')
-                        ->where('wash_receive_qty','>',0)
-                        ->orderBy('po_ex_fty', 'desc')
-                        ->orderBy('po_id', 'desc')
-                        ->get();
-                        $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
-                        $transferQty = (float) ($order['received_qty'] ?? 0);
-                        if($challanMaster->wash_return_type == 1)
-                        {
-                            $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) -  $transferQty;
-                        }else{
-                            $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) -  $transferQty;
-                        }
-                        $orderData->update();
+            //     }
+            //     if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 5 && in_array($challanMaster->unit_id,[8,17]))
+            //     {
+            //          foreach ($colors as $order) {
+            //            $groupPos = DB::table('mr_purchase_order')
+            //             ->where('mr_order_entry_order_id', $order['order_id'])
+            //             ->where('clr_id', $order['clr_id'])
+            //             ->select('po_id', 'po_no', 'clr_id', 'po_qty', 'wash_receive_qty')
+            //             ->where('wash_receive_qty','>',0)
+            //             ->orderBy('po_ex_fty', 'desc')
+            //             ->orderBy('po_id', 'desc')
+            //             ->get();
+            //             $orderData = OrderEntry::where('order_id', $order['order_id'])->lockForUpdate()->firstOrFail();
+            //             $transferQty = (float) ($order['received_qty'] ?? 0);
+            //             if($challanMaster->wash_return_type == 1)
+            //             {
+            //                 $orderData->wash_receive_qty = ($orderData->wash_receive_qty ?? 0) -  $transferQty;
+            //             }else{
+            //                 $orderData->reinstone_receive_qty = ($orderData->reinstone_receive_qty ?? 0) -  $transferQty;
+            //             }
+            //             $orderData->update();
 
-                        foreach ($po_data as $po) {
-                            if($transferQty <= 0) break;
-                            $availableQty =  (float) $po->wash_receive_qty;
-                            if($availableQty <= 0) continue;
-                            $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
+            //             foreach ($po_data as $po) {
+            //                 if($transferQty <= 0) break;
+            //                 $availableQty =  (float) $po->wash_receive_qty;
+            //                 if($availableQty <= 0) continue;
+            //                 $deductQty = $availableQty >= $transferQty ? $transferQty : $availableQty;
                             
-                            $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
-                            if($challanMaster->wash_return_type == 1)
-                            {
-                                $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) -  $deductQty;
-                            }else{
-                                $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) -  $deductQty;
-                            }
-                            $po->update();
-                            $pr_challan_child_po[] = [
-                                'pr_challan_master_id' => $challanMaster->id,
-                                'order_id'             => $order['order_id'],
-                                'stl_id'               => $order['stl_id'],
-                                'clr_id'               => $order['clr_id'],
-                                'shift_qty'            => $deductQty,
-                                'received_qty'         => $deductQty,
-                                'order_code'           => $order['order_code'] ?? null,
-                                'stl_no'               => $order['stl_no'] ?? null,
-                                'clr_name'             => $order['clr_name'] ?? null,
-                                'po_id'                => $po->po_id,
-                                'po_no'                => $po->po_no,
-                                'po_qty'               => $po->po_qty
-                            ];
+            //                 $po = PurchaseOrder::where('po_id', $po->po_id)->lockForUpdate()->firstOrFail();
+            //                 if($challanMaster->wash_return_type == 1)
+            //                 {
+            //                     $po->wash_receive_qty = ($po->wash_receive_qty ?? 0) -  $deductQty;
+            //                 }else{
+            //                     $po->reinstone_receive_qty = ($po->reinstone_receive_qty ?? 0) -  $deductQty;
+            //                 }
+            //                 $po->update();
+            //                 $pr_challan_child_po[] = [
+            //                     'pr_challan_master_id' => $challanMaster->id,
+            //                     'order_id'             => $order['order_id'],
+            //                     'stl_id'               => $order['stl_id'],
+            //                     'clr_id'               => $order['clr_id'],
+            //                     'shift_qty'            => $deductQty,
+            //                     'received_qty'         => $deductQty,
+            //                     'order_code'           => $order['order_code'] ?? null,
+            //                     'stl_no'               => $order['stl_no'] ?? null,
+            //                     'clr_name'             => $order['clr_name'] ?? null,
+            //                     'po_id'                => $po->po_id,
+            //                     'po_no'                => $po->po_no,
+            //                     'po_qty'               => $po->po_qty
+            //                 ];
                             
-                            $transferQty -= $deductQty;
+            //                 $transferQty -= $deductQty;
 
-                            $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
-                            $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
-                        }
+            //                 $this->adjustProduction($challanMaster->unit_id, $po->po_id, $deductQty, 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
+            //                 $this->adjustProduction($challanMaster->to_unit_id, $po->po_id, $deductQty, 'In',$challanMaster->wash_return_type == 2 ? 17 : 9);
+            //             }
                         
-                    }
+            //         }
   
-                    if (!empty($pr_challan_child_po)) {
-                        PrChallanChildGeneral::insert($pr_challan_child_po);
-                    }
-                }
-            }else{
+            //         if (!empty($pr_challan_child_po)) {
+            //             PrChallanChildGeneral::insert($pr_challan_child_po);
+            //         }
+            //     }
+            // }else{
                 if(count($request->child_general_data) > 0 && $challanMaster->wash_type == 1)
                 {
                     $wash_colors = [];
@@ -829,7 +829,7 @@ class ChallanReceiveController extends Controller
                     
                     
                 }
-            }
+            // }
             if($challanMaster)
             {
                 $data['status'] = 'success';

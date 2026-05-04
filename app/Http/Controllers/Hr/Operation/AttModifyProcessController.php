@@ -560,9 +560,12 @@ class AttModifyProcessController extends Controller
                             $weekActiveAtt = array_filter($weeklyAtt, fn($d) => (float)$d->ot_hour > 0);
                             $weekTotalDays = count($weekActiveAtt);
                             // $remainingOt   = $weekTotalDays * $request->ot_hour;
-                            if (date('D', strtotime($week['week_end'])) === $weekDay) {
+                            $totalWeekDays = (int) round((strtotime($week['week_end']) - strtotime($week['week_start'])) / 86400) + 1;
+                            
+                            if (date('D', strtotime($week['week_end'])) === $weekDay && $weekTotalPresent == $totalWeekDays) {
                                 $weekTotalPresent = max(($weekTotalPresent - 1), 0);
                             }
+                            
                             $remainingOt   = min($weekTotalPresent * $otHour, 24); // max ot hour in week 24
                             if($userInfo['as_unit_id'] == 8) {
                                 // check special ot hour

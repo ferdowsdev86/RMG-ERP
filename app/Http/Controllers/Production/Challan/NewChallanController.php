@@ -2727,6 +2727,7 @@ class NewChallanController extends Controller
 
             if($data['master_data']->challan_type == 2)
             {
+          
                 // if($data['master_data']->unit_id == 1 || $data['master_data']->to_unit_id == 1)
                 // {
                 //     $wash_colors = DB::table('mbm_production.pr_challan_wash_colors as wc')
@@ -2769,9 +2770,10 @@ class NewChallanController extends Controller
                 //         return $q;
                 //     })->values();
                 // }else
-                
-                if(in_array($data['master_data']->unit_id,[1,2]))
+
+                if(in_array($data['master_data']->unit_id,[1,2]) || in_array($data['master_data']->to_unit_id,[1,2]))
                 {
+                    
                     $purchase_orders = DB::table('mbm_production.pr_challan_child_general as a')
                     ->leftJoin('mr_purchase_order as po', 'a.po_id', 'po.po_id')
                     ->join('mr_material_color as mmc', 'po.clr_id', '=', 'mmc.clr_id')

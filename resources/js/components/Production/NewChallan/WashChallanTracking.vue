@@ -230,7 +230,7 @@ export default {
             wash_data:[],
             unit:null,
             date:null,
-            units:['CEIL','CEW'],
+            units:['MBM','CEIL','AQL','CEW'],
             search:{
                 challan_no:null,
                 to_unit:null,

@@ -64,6 +64,7 @@ class NewChallanController extends Controller
 
     public function wash_production()
     {
+
         $po_data = DB::table('mr_purchase_order as po')
         ->join('mr_material_color as clr','po.clr_id','clr.clr_id')
         ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
@@ -71,7 +72,8 @@ class NewChallanController extends Controller
         ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         ->selectRaw("po.po_id,po.po_no,clr.clr_name,clr.clr_id,o.order_id,o.order_code,po.po_ex_fty,s.stl_no,cnt.cnt_name,b.b_name,
-        po.po_qty,po.wash_receive_qty,po.wash_delivery_qty,po.reinstone_receive_qty,po.reinstone_delivery_qty")
+        po.po_qty,po.wash_receive_qty,po.wash_delivery_qty,po.reinstone_receive_qty,po.reinstone_delivery_qty,
+        CASE WHEN o.prod_unit = 1 THEN 'MBM' WHEN o.prod_unit = 2 THEN 'CEIL' WHEN o.prod_unit = 3 THEN 'AQL' ELSE 'GSL' END as prod_unit")
         ->where('po.po_ex_fty','>','2026-01-01')
         ->where(function($q){
             $q->where('po.wash_receive_qty','>=',0)
@@ -79,7 +81,10 @@ class NewChallanController extends Controller
             ->orWhere('po.reinstone_receive_qty','>=',0)
             ->orWhere('po.reinstone_delivery_qty','>=',0);
         })
-        ->where('o.prod_unit',2)
+        ->when(!auth()->user()->hasRole('Super Admin') && !auth()->user()->hasRole('Developer'),function($q){
+            $q->whereIn('o.prod_unit', auth()->user()->unit_permissions());
+        })
+        // ->where('o.prod_unit',2)
         ->where('po.export_status','<>',1)
         ->orderBy('b.b_id','asc')
         ->orderBy('s.stl_id','asc')
@@ -89,7 +94,7 @@ class NewChallanController extends Controller
         $po_ids = $po_data->pluck('po_id')->toArray();
         $cutting = DB::table('daily_productions')
         ->whereIn('po_id',$po_ids)
-        ->where('mr_operation_type_id',1)
+        ->where('mr_operation_type_id',2)
         ->where('status','Out')
         ->selectRaw("po_id,SUM(prod_qty) as cut_qty")
         ->groupBy('po_id')
@@ -97,7 +102,7 @@ class NewChallanController extends Controller
         ->toArray();
         $gsl_cutting = DB::table('mbm_os.os_daily_productions')
         ->whereIn('po_id',$po_ids)
-        ->selectRaw("po_id,SUM(cutting_qty) as cut_qty")
+        ->selectRaw("po_id,SUM(sewing_qty) as cut_qty")
         ->groupBy('po_id')
         ->pluck('cut_qty','po_id')
         ->toArray();
@@ -115,7 +120,7 @@ class NewChallanController extends Controller
     {
         $data['status'] = 'error';
         try {
-            $po = PurchaseOrder::findOrFail($request->po_id);
+            $po = PurchaseOrder::where('po_id',$request->po_id)->lockForUpdate()->first();
             $po->wash_receive_qty = $request->wash_receive_qty;
             $po->wash_delivery_qty = $request->wash_delivery_qty;
             $po->reinstone_receive_qty = $request->reinstone_receive_qty;
@@ -135,13 +140,19 @@ class NewChallanController extends Controller
 
     public function challan_tracking($unit,$date)
     {
+        $units = [
+            'MBM' => [1],
+            'CEIL' => [2],
+            'AQL' => [3],
+            'CEW' => [8,17],
+        ];
         $challan_data = DB::table('mbm_production.pr_challan_master as m')
         ->join('mbm_production.pr_challan_child_general as c','m.id','c.pr_challan_master_id')
         ->join('mr_purchase_order as po','c.po_id','po.po_id')
         ->join('mr_order_entry as o','c.order_id','o.order_id')
         ->join('mr_buyer as b','o.mr_buyer_b_id','b.b_id')
         ->join('mr_country as cnt','po.po_delivery_country','cnt.cnt_id')
-        ->whereIn('m.unit_id',$unit == 'CEIL' ? [2] : [8,17])
+        ->whereIn('m.unit_id',$units[$unit])
         ->where('m.challan_date',$date)
         ->where('m.challan_type',2)
         ->where('m.wash_type','<>',2)
@@ -1395,6 +1406,7 @@ class NewChallanController extends Controller
                             return $data;
                         }
                         foreach ($request->order as $order) {
+                            // dd($order);
         
                             $po = PurchaseOrder::where('po_id', $order['po_id'])->lockForUpdate()->firstOrFail();
                             if(in_array($request->unit,[8,17])){
@@ -1443,6 +1455,12 @@ class NewChallanController extends Controller
                                 }
                             }else{
                                 $dirty = false;
+                                if($request->unit != 1 && $request->wash_type ==  1 &&  (($po->wash_receive_qty ?? 0) + $order['transfer_qty']) > $order['balance_qty'])
+                                {
+                                    DB::rollBack();
+                                    $data['message'] = "PO No ".$order['po_no'].": wash send quantity must be less than balance qty.";
+                                    return $data;
+                                }
                                 if($request->wash_type == 1)
                                 {
                                     $po->wash_receive_qty = (($po->wash_receive_qty ?? 0) + $order['transfer_qty']);
@@ -3211,6 +3229,12 @@ class NewChallanController extends Controller
                             }
                         }else{
                             $dirty = false;
+                            if($challanMaster->unit_id != 1 && $request->wash_type ==  1 &&  (($po->wash_receive_qty ?? 0) + $order['transfer_qty']) > $order['balance_qty'])
+                            {
+                                DB::rollBack();
+                                $data['message'] = "PO No ".$order['po_no'].": wash send quantity must be less than balance qty.";
+                                return $data;
+                            }
                             if($challanMaster->wash_type == 1)
                             {
                                 $po->wash_receive_qty = (($po->wash_receive_qty ?? 0) + $order['transfer_qty']);

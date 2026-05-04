@@ -22,6 +22,7 @@
                             <thead  class="bg-primary">
                                 <tr class="text-center sticky-head">
                                     <th>SL</th>
+                                    <th>Prod Unit</th>
                                     <th>Buyer</th>
                                     <th>Style</th>
                                     <th>Order Code</th>
@@ -30,7 +31,7 @@
                                     <th>Country</th>
                                     <th>PO Ex-Fty</th>
                                     <th>PO Qty</th>
-                                    <th>Cutting Qty</th>
+                                    <th>Sewing Qty</th>
                                     <th>Wash Send Qty</th>
                                     <th>Wash Rcvd Qty</th>
                                     <th>Wash WIP</th>
@@ -41,6 +42,10 @@
                                 </tr>
                                 <tr class="sticky-head2">
                                     <td></td>
+                                    <td>
+                                        <input type="search" class="form-control form-control-sm" v-model="search.prod_unit"
+                                            placeholder="Search...">
+                                    </td>
                                     <td>
                                         <input type="search" class="form-control form-control-sm" v-model="search.b_name"
                                             placeholder="Search...">
@@ -117,6 +122,7 @@
                                 <template v-if="washItem.length > 0">
                                         <tr v-for="(po,i) in washItem" :key="`${i}`" class="text-center">
                                             <td>{{ i+1 }}</td>
+                                            <td>{{ po.prod_unit }}</td>
                                             <td>{{ po.b_name }}</td>
                                             <td>{{ po.stl_no }}</td>
                                             <td>{{ po.order_code }}</td>
@@ -178,6 +184,7 @@ export default {
             po_index:null,
             wash_data:[],
             search:{
+                prod_unit:null,
                 order_code:null,
                 from_date:null,
                 to_date:null,
@@ -286,7 +293,37 @@ export default {
         },
         saveInfo(po,index)
         {
+
             if(this.btnLoader) return;
+            if(Number(po.wash_receive_qty) > Number(po.cut_qty))
+            {
+                $.notify("Wash send qty must be less than or equal sewing qty","error");
+                return;
+            }
+            
+            if(Number(po.wash_delivery_qty) > Number(po.cut_qty))
+            {
+                $.notify("Wash receive qty must be less than or equal sewing qty","error");
+                return;
+            }
+
+            if(Number(po.wash_delivery_qty) > Number(po.wash_receive_qty))
+            {
+                $.notify("Wash receive qty must be less than or equal send qty","error");
+                return;
+            }
+
+            if(Number(po.reinstone_receive_qty) > Number(po.wash_delivery_qty))
+            {
+                $.notify("Reenstone send qty must be less than or equal wash receive qty","error");
+                return;
+            }
+            if(Number(po.reinstone_delivery_qty) > Number(po.reinstone_receive_qty))
+            {
+                $.notify("Reenstone receive qty must be less than or equal send qty","error");
+                return;
+            }
+
             this.po_index = index;
             this.btnLoader = true;
 

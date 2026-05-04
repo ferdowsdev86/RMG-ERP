@@ -548,7 +548,8 @@
                                             <th scope="col" style="text-align: center;">Order No</th>
                                             <th scope="col" style="text-align: center;">Style No</th>
                                             <th scope="col" style="text-align: center;">Color</th>
-                                            <th scope="col" style="text-align: center;" v-if="Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1">PO No</th>
+                                            <!-- <th scope="col" style="text-align: center;" v-if="Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1">PO No</th> -->
+                                            <th scope="col" style="text-align: center;">PO No</th>
                                             <th scope="col" style="text-align: center;">Qty</th>
                                             <th scope="col" style="text-align: center;">Shipped Qty</th>
                                             <th scope="col" style="text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">Reject Qty</th>
@@ -556,9 +557,8 @@
                                         </tr>
                                     </thead>
                                     <tbody>
-                                        <tr v-for="(
-                                                order_item, index
-                                            ) in Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1 ? resultData.child_general_data : resultData.wash_colors" :key="index">
+                                        <tr v-for="( order_item, index ) in resultData.child_general_data" :key="index">
+                                        <!-- <tr v-for="( order_item, index ) in Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1 ? resultData.child_general_data : resultData.wash_colors" :key="index"> -->
                                             <td style="text-align: center;">{{ index + 1 }}</td>
                                             <td style="text-align: center;">
                                                 {{ order_item.b_name }}
@@ -573,11 +573,12 @@
                                             <td style="text-align: center;">
                                                 {{ order_item.clr_name }}
                                             </td>
-                                            <td style="text-align: center;" v-if="Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1">
+                                            <td style="text-align: center;" >
                                                 {{ order_item.po_no }}
                                             </td>
                                             <td style="text-align: center;">
-                                                {{ Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1 ? order_item.po_qty : order_item.clr_qty }}
+                                                <!-- {{ Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1 ? order_item.po_qty : order_item.clr_qty }} -->
+                                                {{ order_item.po_qty }}
                                             </td>
                                             <td style="text-align: center;">
                                                 {{ order_item.shift_qty }}
@@ -590,7 +591,8 @@
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td style="font-weight: 600 !important;text-align: right;" :colspan="Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1 ? 7 : 6">Total</td>
+                                            <td style="font-weight: 600 !important;text-align: right;" colspan="7">Total</td>
+                                            <!-- <td style="font-weight: 600 !important;text-align: right;" :colspan="Number(resultData.master_data.unit_id) !== 1 && Number(resultData.master_data.to_unit_id) !== 1 ? 7 : 6">Total</td> -->
                                             <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.clr_qty||0),0) }}</td>
                                             <td style="font-weight: 600 !important;text-align: center;">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.shift_qty||0),0) }}</td>
                                             <td style="font-weight: 600 !important;text-align: center;" v-if="[8,17].includes(parseInt(resultData.master_data.unit_id))">{{ resultData.wash_colors.reduce((total,item) => parseInt(total)+parseInt(item.reject_qty||0),0) }}</td>

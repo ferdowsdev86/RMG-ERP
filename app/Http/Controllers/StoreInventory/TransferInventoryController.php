@@ -86,9 +86,21 @@ class TransferInventoryController extends Controller
     public function rawMaterialTransferList()
     {
         $unitPermission = explode(',', auth()->user()->unit_permissions);
+        $gateInSub = DB::table('mbm_production.pr_challan_child_general as cg')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'cg.gi_id')
+            ->select(
+                'cg.pr_challan_master_id',
+                DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
+                DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as gate_in_challan_no")
+            )
+            ->groupBy('cg.pr_challan_master_id');
+
         $data = DB::table('mbm_production.pr_challan_master as c')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', '=', 'c.gi_id')
             ->leftJoin('mbm_os.os_units as o', 'c.os_unit_id', '=', 'o.id')
+            ->leftJoinSub($gateInSub, 'sub', function ($join) {
+                $join->on('sub.pr_challan_master_id', '=', 'c.id');
+            })
             ->select([
                 'c.id',
                 'c.challan_no',
@@ -109,8 +121,8 @@ class TransferInventoryController extends Controller
                         WHEN c.to_unit_id = 3 THEN 'AQL'
                     END AS to_unit
                 "),
-                'g.challan_no as gate_in_challan_no',
-                'g.package',
+                DB::raw("COALESCE(sub.gate_in_challan_no, g.challan_no) as gate_in_challan_no"),
+                DB::raw("COALESCE(sub.package, g.package) as package"),
                 'c.total_roll_qty',
                 'c.total_rolls',
                 DB::raw("

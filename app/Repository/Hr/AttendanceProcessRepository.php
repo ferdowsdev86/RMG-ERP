@@ -257,6 +257,10 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
                 return collect($q)->pluck('comment', 'hr_yhp_dates_of_holidays');
             });
         }
+        $tableName = $value['tableName'];
+        if(!empty($value['tb'])) {
+            $tableName = $value['tb'];
+        }
         // if exists festival
         if(in_array('festival', $parameter)){
             $festivalRoster = collect($getRosterData)->whereIn('type', [2,4])->pluck('date');
@@ -265,7 +269,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             $festivalDate = array_merge($festivalRoster->toArray(), $festivalPlannerDiff);
 
             if(count($festivalDate) > 0){
-                $festivalDate = DB::table($value['tableName'])
+                $festivalDate = DB::table($tableName)
                 ->where('as_id', $value['as_id'])
                 ->whereIn('in_date', $festivalDate)
                 ->pluck('in_date')
@@ -323,7 +327,7 @@ class AttendanceProcessRepository implements AttendanceProcessInterface
             $otDate = array_intersect_key($otMerge,$otFlip);
             // $otDate = array_unique($otMerge);
             if(count($otDate)){
-                $attDate = DB::table($value['tableName'])
+                $attDate = DB::table($tableName)
                 ->where('as_id', $value['as_id'])
                 ->whereIn('in_date', array_keys($otDate))
                 ->pluck('remarks', 'in_date')

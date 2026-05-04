@@ -909,7 +909,7 @@
                                     rateAmount = rateAmount / datesArray.length;
                                 } else if (parseInt(shift) === 2) { // Night shift
                                     // For night shift, add 20 to the base rate
-                                    rateAmount = (rateAmount / datesArray.length) + (rateAmount > 0 ? 20 : 0);
+                                    rateAmount = parseFloat(((rateAmount + (rateAmount > 0 ? 20 : 0)) / datesArray.length).toFixed(2));
                                 } else {
                                     // Default fallback
                                     rateAmount = rateAmount / datesArray.length;

@@ -800,7 +800,8 @@ class CostOfMaterialReportController extends Controller
             ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(post_price) as price"))
             ->whereIn('mr_order_entry_order_id', $orderIds)
             ->where('opr_type', 2)
-            ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+            // ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+            ->whereIn('mr_operation_opr_id', [11])
              ->groupBy('mr_order_entry_order_id')
             ->get()
             ->keyBy('order_id');
@@ -817,7 +818,7 @@ class CostOfMaterialReportController extends Controller
         $otherCosts = [];
         $valueAddedCosts = [];
         foreach ($orderIds as $orderId) {
-            $otherCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0);
+            // $otherCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0);
             $valueAddedCosts[$orderId] = (!empty($withoutWashAndStoneNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->price : 0);
         }
 

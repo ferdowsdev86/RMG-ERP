@@ -159,7 +159,8 @@ class ShipmentCostAnalysisController extends Controller
                                             ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(unit_price) as price"), DB::raw("SUM(post_price) as actual_price"))
                                             ->whereIn('mr_order_entry_order_id', $orderIds)
                                             ->where('opr_type', 2)
-                                            ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+                                            // ->whereNotIn('mr_operation_opr_id', [9, 16, 17])
+                                            ->whereIn('mr_operation_opr_id', [11])
                                             ->get()
                                             ->keyBy('order_id');
 
@@ -175,13 +176,13 @@ class ShipmentCostAnalysisController extends Controller
         $valueAddedCosts = [];
         $otherCosts = [];
         foreach ($orderIds as $orderId) {
-            $otherCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0);
-            $valueAddedCosts[$orderId] = (!empty($withoutWashNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->price : 0);
+            // $otherCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->other_cost : 0);
+            $valueAddedCosts[$orderId] = (!empty($withoutWashAndStoneNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->price : 0);
         }
 
         $actualCosts = [];
         foreach ($orderIds as $orderId) {
-            $actualCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->actual_other_cost : 0) + (!empty($withoutWashAndStoneNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->actual_price : 0) + (!empty($stoneOprCost[$orderId]) ? $stoneOprCost[$orderId]->actual_price : 0);
+            // $actualCosts[$orderId] = (!empty($orderPreCmAndPostCm[$orderId]) ? $orderPreCmAndPostCm[$orderId]->actual_other_cost : 0) + (!empty($withoutWashAndStoneNewOprCost[$orderId]) ? $withoutWashAndStoneNewOprCost[$orderId]->actual_price : 0) + (!empty($stoneOprCost[$orderId]) ? $stoneOprCost[$orderId]->actual_price : 0);
         }
         
         $sales_contract_data = DB::table("mr_order_entry as o")

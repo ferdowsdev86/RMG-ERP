@@ -376,10 +376,19 @@ class TransferInventoryService
                     ->join('mbm_store_inventory.gate_in as g','f.gi_id','g.id')
                     ->leftJoin('mr_order_entry as o','f.order_id','o.order_id')
                     ->leftJoin('mr_order_entry as o2','f.gi_order_id','o2.order_id')
-                    ->leftJoin('mr_style as s','o.mr_style_stl_id','s.stl_id')
+                    ->leftJoin('mr_style as s',DB::raw("COALESCE(NULLIF(o.mr_style_stl_id, 0), o2.mr_style_stl_id)"),'s.stl_id')
                     ->leftJoin('mr_purchase_order as po','f.po_id','po.po_id')
                     ->leftJoin('mbm_store_inventory.st_inventory as inv','f.roll_no','inv.roll')
-                    ->whereIn('f.gi_id', $request->gi_ids);
+                    ->whereIn('f.gi_id', $request->gi_ids)
+                    ->where('g.packing_status', 2)
+                    ->whereNotNull('f.art_id')
+                    ->where(function ($q) {
+                        $q->where(function ($qq) {
+                            $qq->whereNotNull('f.order_id')->where('f.order_id', '!=', 0);
+                        })->orWhere(function ($qq) {
+                            $qq->whereNotNull('f.gi_order_id')->where('f.gi_order_id', '!=', 0);
+                        });
+                    });
 
         if (!empty($unit_id) && $unit_id != 0) {
             $query = $query->where('f.unit_id', $unit_id);

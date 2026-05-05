@@ -1061,7 +1061,7 @@
                                                         <td class="text-center">{{ roll.serial }}</td>
                                                         <td class="text-center">{{ roll.roll_no }}</td>
                                                         <td class="text-center">{{ roll.sup_roll_no }}</td>
-                                                        <td class="text-center">{{ roll.order_code ?? roll_gi_order_id }}</td>
+                                                        <td class="text-center">{{ roll.order_code ?? roll.gi_order_code }}</td>
                                                         <td class="text-center">{{ roll.stl_no }}</td>
                                                         <td class="text-center">{{ roll.po_no }}</td>
                                                         <td class="text-center">{{ roll.clr_name }}</td>

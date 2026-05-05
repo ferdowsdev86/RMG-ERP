@@ -9740,6 +9740,7 @@ class GateIn2InventoryController extends Controller
                         $stInv->laysheet_status = 0;
                         $stInv->save();
                     }else{
+                        $stInv->qty = $stInv->issued_qty;
                         $stInv->remaining_qty = 0;
                         $stInv->save();
                     }

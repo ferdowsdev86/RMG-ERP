@@ -241,24 +241,40 @@ export default {
                     limit: 16
                 },
                 {
-                    title: "Order No.",
-                    type: "text",
+                    title: "Order",
+                    type: "custom-html",
                     key: "order_code",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '120px'
+                    width: '120px',
+                    render: row => {
+                        const orderCode = row.order_code.length > 30 ? row.order_code.substring(0, 30) + '...' : row.order_code;
+                        return `<a class="tooltip-container text-black">
+                            ${orderCode}
+                            <span class="tooltip-text">${row.order_code}</span>
+                        </a>`;
+                    },
+                    limit: 16
                 },
                 {
                     title: "Item",
-                    type: "text",
+                    type: "custom-html",
                     key: "item_name",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '120px'
+                    width: '120px',
+                    render: row => {
+                        const itemName = row.item_name.length > 30 ? row.item_name.substring(0, 30) + '...' : row.item_name;
+                        return `<a class="tooltip-container text-black">
+                            ${itemName}
+                            <span class="tooltip-text">${row.item_name}</span>
+                        </a>`;
+                    },
+                    limit: 16
                 },
                 {
                     title: "PI Value",

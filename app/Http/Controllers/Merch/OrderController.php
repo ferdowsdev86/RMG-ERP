@@ -3651,6 +3651,7 @@ class OrderController extends Controller
                 ->where("oc.mr_order_entry_order_id", $ordId)
                 ->where("oc.opr_type", 2)
                 ->get();
+            $data['special_operations_material'] = collect($data['special_operations'])->whereIn('opr_id', [9,11,16,17]);
 
             $otherCosting = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $ordId)
@@ -3724,6 +3725,7 @@ class OrderController extends Controller
 
     public function bomCostingUpdate(Request $request)
     {
+        // dd($request->all());
         $data['type'] = 'error';
         DB::beginTransaction();
         try {

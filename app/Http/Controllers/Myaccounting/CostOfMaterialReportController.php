@@ -661,10 +661,10 @@ class CostOfMaterialReportController extends Controller
                                     $q->whereBetween('o.order_delivery_date', [$from_date, $to_date]);
                                 })
                                 ->when(count($unit_ids) == 1 && $unit_ids[0] == -1, function ($q) {
-                                    $q->whereIn('o.unit_id', [1, 2, 3]);
+                                    $q->whereIn('o.prod_unit', [1, 2, 3]);
                                 })
                                 ->when(count($unit_ids) > 0 && $unit_ids[0] != -1, function($q) use ($unit_ids){
-                                    $q->whereIn('o.unit_id', $unit_ids);
+                                    $q->whereIn('o.prod_unit', $unit_ids);
                                 })
                                 ->when(count($buyer_ids) > 0, function($q) use ($buyer_ids){
                                     $q->whereIn('o.mr_buyer_b_id', $buyer_ids);
@@ -706,10 +706,10 @@ class CostOfMaterialReportController extends Controller
                     $q->whereBetween('e.finance_vessel_sail',[$from_date,$to_date]);
                 })
                 ->when(count($unit_ids) == 1 && $unit_ids[0] == -1, function ($q) {
-                    $q->whereIn('o.unit_id', [1, 2, 3]);
+                    $q->whereIn('o.prod_unit', [1, 2, 3]);
                 })
                 ->when(count($unit_ids) > 0 && $unit_ids[0] != -1, function($q) use ($unit_ids){
-                    $q->whereIn('o.unit_id',$unit_ids);
+                    $q->whereIn('o.prod_unit',$unit_ids);
                 })
                 ->when(count($buyer_ids) > 0,function($q) use ($buyer_ids){
                     $q->whereIn('e.buyer_id',$buyer_ids);

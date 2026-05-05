@@ -608,6 +608,11 @@
   .checkbox-wrapper-22 .slider.round:before {
     border-radius: 50%;
   }
+      .highlight-diff {
+        background-color: #fff3cd !important;
+        outline: 2px solid #089bab;
+        transition: background-color 0.3s ease;
+    }
     </style>
     <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
 
@@ -904,6 +909,7 @@
                                                         <th width="6%" class="text-center pi-bg">Total Value</th>
                                                         <!-- correction -->
                                                         <th width="10%" class="text-center correction-bg">Unit Cons.</th>
+                                                        <!-- <th width="10%" class="text-center correction-bg nowrap">Unit Price</th> -->
                                                         <th width="10%" class="text-center correction-bg">GMT Price</th>
                                                         <th width="10%" class="text-center correction-bg">PI Qty</th>
                                                         <th width="10%" class="text-center correction-bg">Total Value</th>
@@ -959,6 +965,11 @@
                                                                     <!-- <td>{{ $poCatMcat['garments_qty'] }}</td> -->
                                                                     <td class="unit_price_{{$poCatMcat['id']}}">{{ round($poCatMcat['precost_unit_price'],4) }}</td>
                                                                     <th class="gmt_price_{{$poCatMcat['id']}}">{{ round($poCatMcat['total_price'],4) }}</th>
+                                                                    <!-- <th class="gmt_price_{{$poCatMcat['id']}}"
+                                                                        data-pi="{{ $poCatMcat['pi_total_price'] }}"
+                                                                        data-post="{{ $poCatMcat['post_price'] }}">
+                                                                        {{ round($poCatMcat['total_price'],4) }}
+                                                                    </th> -->
 
                                                                     <td class="gmt_qty_{{$poCatMcat['id']}}" width="80"> {{ $poCatMcat['precost_req_qty'] }}
                                                                         </td>
@@ -970,8 +981,14 @@
                                                                     <td class="unit_price_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_unit_price'] }}
                                                                     </td>
-                                                                    <td class="gmt_price_{{$poCatMcat['id']}}">
+                                                                    <!-- <td class="gmt_price_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_total_price'] }}
+                                                                    </td> -->
+                                                                    <td class="gmt_price_{{$poCatMcat['id']}}"
+                                                                        data-pi="{{ $poCatMcat['pi_total_price'] }}"
+                                                                        data-post="{{ $poCatMcat['post_price'] }}"
+                                                                        data-mcat="{{ $poCatMcat['mcat_id'] }}">
+                                                                        {{ round($poCatMcat['pi_total_price'], 7) }}
                                                                     </td>
                                                                     <td class="gmt_qty_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['pi_qty'] }}
@@ -982,7 +999,16 @@
                                                                     <td class="con_{{$poCatMcat['id']}}">
                                                                         {{ $poCatMcat['post_pi_consumption'] }}
                                                                     </td>
-                                                                    <td class="gmt_price_{{$poCatMcat['id']}}">
+                                                                    <!-- <td class="unit_price_{{$poCatMcat['id']}}">
+                                                                        
+                                                                    </td> -->
+                                                                    <!-- <td class="gmt_price_{{$poCatMcat['id']}}">
+                                                                        {{ $poCatMcat['post_price'] }}
+                                                                    </td> -->
+                                                                    <td class="gmt_price_{{$poCatMcat['id']}}"
+                                                                        data-pi="{{ $poCatMcat['pi_total_price'] }}"
+                                                                        data-post="{{ $poCatMcat['post_price'] }}"
+                                                                        data-mcat="{{ $poCatMcat['mcat_id'] }}">
                                                                         {{ $poCatMcat['post_price'] }}
                                                                     </td>
                                                                     <td class="gmt_qty_{{$poCatMcat['id']}}">
@@ -1155,7 +1181,7 @@
                                                             <th class="fab_req_qty">{{ round($fabricData->sum('pi_qty')??0,2) }}</th>
                                                             <th class="fab_total_value">{{ round($fabricData->sum('pi_value')??0,2) }}</th>
                                                             <!-- pi collection part -->
-                                                            <th></th>
+                                                            <th class="nowrap">Diff: <a id="fabric-diff-trigger" style="cursor:pointer;">{{ round($fabricData->sum('pi_total_price')??0,4) - round($fabricData->sum('post_price')??0,4) }}</a></th>
                                                             <th class="fab_gmt_price">{{ round($fabricData->sum('post_price')??0,4) }}</th>
                                                             <th class="fab_req_qty">{{ round($fabricData->sum('post_pi_qty')??0,2) }}</th>
                                                             @php
@@ -1200,7 +1226,7 @@
                                                             <th class="trims_req_qty">{{ round($trimsData->sum('pi_qty')??0,2) }}</th>
                                                             <th class="trims_total_value">{{ round($trimsData->sum('pi_value')??0,2) }}</th>
                                                             <!-- pi collection part -->
-                                                            <th></th>
+                                                            <th class="nowrap">Diff: <a id="trim-diff-trigger" style="cursor:pointer;">{{ round($trimsData->sum('pi_total_price')??0,4) - round($trimsData->sum('post_price')??0,4) }}</a></th>
                                                             <th class="trims_gmt_price">{{ round($trimsData->sum('post_price')??0,4) }}</th>
                                                             <th class="trims_req_qty">{{ round($trimsData->sum('post_pi_qty')??0,2) }}</th>
                                                             @php
@@ -1297,29 +1323,33 @@
                                                             </th>
                                                             <th>{{ $order->order_qty }}</th>
                                                             <th class="extra_value_">{{ round(($extra * $order->order_qty),2) }}</th>
+                                                            <!-- <td></td>
                                                             <td></td>
-                                                            <td></td>
-                                                            <th class="extra_{{ $key }}">{{ $extra??0 }}</th>
-                                                            <td></td>
-                                                            <th class="extra_value_">{{ round(($extra * $order->order_qty),4) }}</th>
-                                                            <td></td>
+                                                            <td></td> -->
+                                                            <!-- <th class="extra_{{ $key }}">{{ $extra??0 }}</th> -->
+                                                            <!-- <td></td>
+                                                            <td></td> -->
+                                                            <!-- <th class="extra_value_">{{ round(($extra * $order->order_qty),4) }}</th> -->
+                                                            <!-- <td></td> -->
                                                             @php 
                                                             $additionalCostGmt = $summary['extra']['post_cost']['post_'.$key]??0;
                                                             @endphp
-                                                            <th class="extra_{{ $key }}">{{ $additionalCostGmt }}</th>
+                                                            <!-- <th class="extra_{{ $key }}">{{ $additionalCostGmt }}</th> -->
+                                                            <!-- <td></td>
                                                             <td></td>
-                                                            <th>{{ $additionalCostGmt * $order->order_qty }}</th>
-                                                            <td></td>
-                                                            <th class="extra_{{ $key }}">{{ round($additionalCostGmt, 4) }}</th>
-                                                            <td></td>
+                                                            <td></td> -->
+                                                            <!-- <th>{{ $additionalCostGmt * $order->order_qty }}</th> -->
+                                                            <!-- <td></td>
+                                                            <td></td> -->
+                                                            <!-- <th class="extra_{{ $key }}">{{ round($additionalCostGmt, 4) }}</th> -->
                                                             @php
                                                                 $additionalCostValue = (float)$additionalCostGmt * (float)$prodOrd->ship_qty;
                                                             @endphp
-                                                            <th>{{ $additionalCostValue }}</th>
+                                                            <!-- <th>{{ $additionalCostValue }}</th> -->
                                                             @php
                                                                 $totalMaterialCostByShip += $additionalCostValue;
                                                             @endphp
-                                                            <td colspan="7"></td>
+                                                            <td colspan="18"></td>
                                                         </tr>
                                                         @endif
                                                         @endforeach
@@ -1343,7 +1373,7 @@
                                                                 {{ $matPiTotalValue }}
                                                             </th>
                                                             <!-- pi collection part -->
-                                                            <th></th>
+                                                            <th>Diff: <a id="all-diff-trigger" style="cursor:pointer;">{{ round($gmtPiPrice,4) - round($gmtPostPrice,4) }}</a></th>
                                                             <th class="fab_gmt_price">{{ round($gmtPostPrice,4) }}</th>
                                                             <th></th>
                                                             <th class="fab_total_value">{{ round($gmtPostPrice*$totalOrdQty,4) }}</th>
@@ -1795,6 +1825,47 @@
                 setTimeout(function () {
                     $("#issue-content").html(data);
                 }, 500);
+            });
+            document.addEventListener('DOMContentLoaded', function () {
+
+                function bindDiffTrigger(triggerId, filterFn) {
+                    var trigger = document.getElementById(triggerId);
+                    if (!trigger) return;
+
+                    var highlighted = false;
+
+                    trigger.addEventListener('dblclick', function (e) {
+                        e.preventDefault();
+                        highlighted = !highlighted;
+
+                        document.querySelectorAll('[data-pi][data-post][data-mcat]').forEach(function (cell) {
+                            if (!filterFn(cell)) return; // skip cells not in this group
+
+                            var pi   = parseFloat(cell.dataset.pi   || 0);
+                            var post = parseFloat(cell.dataset.post || 0);
+
+                            if (pi !== post) {
+                                cell.classList.toggle('highlight-diff', highlighted);
+                            }
+                        });
+                    });
+                }
+
+                // Fabric only — mcat_id == 1
+                bindDiffTrigger('fabric-diff-trigger', function (cell) {
+                    return cell.dataset.mcat === '1';
+                });
+
+                // Trims only — mcat_id != 1
+                bindDiffTrigger('trim-diff-trigger', function (cell) {
+                    return cell.dataset.mcat !== '1';
+                });
+
+                // All items — no filter
+                bindDiffTrigger('all-diff-trigger', function () {
+                    return true;
+                });
+
             });
         </script>
     @endpush

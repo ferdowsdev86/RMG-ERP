@@ -819,7 +819,8 @@
                                                                     Headcut Aging
                                                                 </th>
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Booking Qty'))?.isVisible" class="vertical-align">Booking Qty</th>
-                                                                <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Initial Receive'))?.isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Transfer Receive'))?.isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible)" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible" class="vertical-align">Receive</th>
+                                                                <th :colspan="Number((availableColumn[categoryName].find(({ name }) => name === 'Internal'))?.isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'GSL'))?.isVisible) + Number((availableColumn[categoryName].find(({ name }) => name === 'Transfer'))?.isVisible)" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer'))?.isVisible" class="vertical-align">Transfer</th>
                                                                 <th rowspan="3" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Short/ Ex'))?.isVisible" class="vertical-align">Short/ Ex</th>
                                                                 <!-- + Number((availableColumn[categoryName].find(({ name }) => name === 'Booking')).isVisible) -->
                                                                 <th rowspan="3" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">In&nbsp;process</th>
@@ -834,6 +835,14 @@
                                                                 <th colspan="2" class="text-center" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%)" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Claimed Yds.'))?.isVisible || (availableColumn[categoryName].find(({ name }) => name === 'Claimed Roll Count')).isVisible">Claimed</th>
                                                             </tr>
                                                             <tr class="bg-primary">
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Initial Receive'))?.isVisible">Initial</th>
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer Receive'))?.isVisible">Transfer</th>
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">Total Receive</th>
+                                                                
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Internal'))?.isVisible">Internal</th>
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'GSL'))?.isVisible">GSL</th>
+                                                                <th rowspan="2" class="vertical-align" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer'))?.isVisible">Total Transfer</th>
+                                                                
                                                                 <template v-if="(availableColumn[categoryName].find(({ name }) => name === 'Inventory'))?.isVisible">
                                                                     <th rowspan="2" class="vertical-align" style="background: linear-gradient(to right, #089bab 0, #0db5c8 100%); color: #ffffff; padding-top: 0px;" nowrap>
                                                                         <!-- Non QC -->
@@ -884,7 +893,12 @@
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Stock'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Liability'))?.isVisible ||
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Leftover'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Initial Receive'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Transfer Receive'))?.isVisible || 
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Internal'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'GSL'))?.isVisible || 
+                                                                                (availableColumn[categoryName].find(({ name }) => name === 'Transfer'))?.isVisible || 
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Relaxation'))?.isVisible || 
                                                                                 (availableColumn[categoryName].find(({ name }) => name === 'Issue'))?.isVisible)">
                                                                     <tr>
@@ -913,8 +927,23 @@
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Aging'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Headcut Aging'))?.isVisible) +
                                                                                     Number((availableColumn[categoryName].find(({ name }) => name === 'Booking Qty'))?.isVisible)">&nbsp;</td>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Initial Receive'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.initial_receive, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer Receive'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.transfer_receive, 0, '.', ',') }}</template>
+                                                                        </th>
                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                             <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.receive, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Internal'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.internal_transfer_qty, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                         <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'GSL'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.gsl_transfer_qty, 0, '.', ',') }}</template>
+                                                                        </th>
+                                                                        <th class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer'))?.isVisible">
+                                                                            <template v-if="prev_request && prev_request.has_receive == 'true'">{{ numberFormat(summary.transfer_qty, 0, '.', ',') }}</template>
                                                                         </th>
                                                                         <th>&nbsp;</th>
                                                                         <th @click="getFabricSummaryDetails('inprocess', summary.incomplete_stock_qty)" style="cursor: pointer; color: #428eda;" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'In Process'))?.isVisible">
@@ -1033,8 +1062,26 @@
                                                                                     {{ numberFormat(data.pi_qty, 2, '.', ',') }}
                                                                                 </td>
 
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Initial Receive'))?.isVisible">
+                                                                                    {{ numberFormat(data.initial_receive, 2, '.', ',') }}
+                                                                                </td>
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer Receive'))?.isVisible">
+                                                                                    {{ numberFormat(data.transfer_receive, 2, '.', ',') }}
+                                                                                </td>
+
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Receive'))?.isVisible">
                                                                                     {{ numberFormat(data.receive, 2, '.', ',') }}
+                                                                                </td>
+
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Internal'))?.isVisible">
+                                                                                    {{ numberFormat(data.internal_transfer_qty, 2, '.', ',') }}
+                                                                                </td>
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'GSL'))?.isVisible">
+                                                                                    {{ numberFormat(data.gsl_transfer_qty, 2, '.', ',') }}
+                                                                                </td>
+
+                                                                                <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Transfer'))?.isVisible">
+                                                                                    {{ numberFormat(data.transfer_qty, 2, '.', ',') }}
                                                                                 </td>
                                                                                 <td :rowspan="data.issued_row_span" class="text-right" v-if="(availableColumn[categoryName].find(({ name }) => name === 'Short/ Ex'))?.isVisible">
                                                                                     <span class="text-danger" v-if="data.pi_qty - data.receive > 0">({{ numberFormat(Math.abs(data.pi_qty - data.receive), 2, '.', ',') }})</span>
@@ -1233,7 +1280,7 @@
                                                                     </template>
                                                                 </template>
                                                                 <tr v-else>
-                                                                    <td colspan="28" class="text-center">
+                                                                    <td colspan="37" class="text-center">
                                                                         <div class="alert alert-primary" role="alert">
                                                                             <div class="iq-alert-text">{{ fallbackMessge }} </div>
                                                                         </div>
@@ -1577,7 +1624,7 @@
                                                                     <th class="bg-primary text-white" style="vertical-align: middle;" width="5%">Shade</th>
                                                                     <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Roll Qty</th>
                                                                     <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Remaining Qty</th>
-                                                                    <template v-if="fields.unit == 2">
+                                                                    <template v-if="fields.units.includes(2)">
                                                                         <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Warehouse</th>
                                                                         <th class="bg-primary text-white" style="vertical-align: middle;" width="10%">Bin</th>
                                                                     </template>
@@ -1706,7 +1753,7 @@
                                                                     <input v-if="viewType == 'edit' && tab_active != 'issued' && fields.category != 2" type="number" class="form-control" v-model="roll.remaining_qty" @input="calculateRollTotal(tab_active)">
                                                                     <p v-else>{{ roll.remaining_qty }}</p>
                                                                 </td>
-                                                                <template v-if="fields.unit == 2">
+                                                                <template v-if="fields.units.includes(2)">
                                                                     <td>{{ roll.warehouse }}</td>
                                                                     <td>{{ roll.bin }}</td>
                                                                 </template>
@@ -2936,7 +2983,12 @@
                         { sl: 24, name: "Leftover", isVisible: true, isDisabled: false },
                         { sl: 25, name: "Store In Hand", isVisible: true, isDisabled: false },
                         { sl: 37, name: "Booking Qty", isVisible: true, isDisabled: false },
-                        { sl: 26, name: "Receive", isVisible: true, isDisabled: false },
+                        { sl: 41, name: "Initial Receive", isVisible: false, isDisabled: false }, // initial receive
+                        { sl: 42, name: "Transfer Receive", isVisible: false, isDisabled: false }, // transfer receive
+                        { sl: 26, name: "Receive", isVisible: true, isDisabled: false }, // total receive
+                        { sl: 43, name: "Internal", isVisible: false, isDisabled: false }, // internal transfer
+                        // { sl: 44, name: "GSL", isVisible: false, isDisabled: false }, // gsl transfer
+                        { sl: 45, name: "Transfer", isVisible: false, isDisabled: false }, // total transfer
                         { sl: 39, name: "Short/ Ex", isVisible: true, isDisabled: false },
                         { sl: 27, name: "Issue", isVisible: true, isDisabled: false },
                         { sl: 40, name: "Relaxation", isVisible: true, isDisabled: false },
@@ -3087,6 +3139,7 @@
                 })
         },
         mounted() {
+            this.addGslColumn();
             if (this.$refs.tooltipButton) {
                 new Tooltip(this.$refs.tooltipButton, {
                     placement: 'top',
@@ -3133,6 +3186,22 @@
             },
         },
         methods: {
+            addGslColumn() {
+                if (
+                    this.canAny(['GSL Show on G2I']) &&
+                    !this.availableColumn.fabric.some(col => col.sl === 44)
+                ) {
+                    this.availableColumn.fabric = [
+                        ...this.availableColumn.fabric,
+                        {
+                            sl: 44,
+                            name: "GSL",
+                            isVisible: false,
+                            isDisabled: false
+                        }
+                    ];
+                }
+            },
             openOrderSummaryModal(data) {
                 console.log(data)
                 this.order_item = {

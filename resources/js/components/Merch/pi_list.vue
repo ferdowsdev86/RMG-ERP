@@ -241,14 +241,24 @@ export default {
                     limit: 16
                 },
                 {
-                    title: "Pi Qty",
+                    title: "Order No.",
                     type: "text",
-                    key: "total_pi_qty",
+                    key: "order_code",
                     isVisible: true,
                     isFilter: true,
                     orderable: true,
                     textAlign: 'center',
-                    width: '60px'
+                    width: '120px'
+                },
+                {
+                    title: "Item",
+                    type: "text",
+                    key: "item_name",
+                    isVisible: true,
+                    isFilter: true,
+                    orderable: true,
+                    textAlign: 'center',
+                    width: '120px'
                 },
                 {
                     title: "PI Value",

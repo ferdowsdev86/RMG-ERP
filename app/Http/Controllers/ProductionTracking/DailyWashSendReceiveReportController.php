@@ -76,10 +76,10 @@ class DailyWashSendReceiveReportController extends Controller
                         'today_stone_send' => $rows->sum('rhinestone_sent_qty'),
                     ];
                 });
-// dd($date_wise_challan_data);
+
             $challan_po_ids = $date_wise_challan_data->keys()->toArray();
             $with_wip_zero  = $request->with_wip_zero;
-            $lastMonth15 = date('Y-m-15', strtotime('last month'));
+            $monthStart = date('Y-m-01');
             $po_data = DB::table('mr_purchase_order AS po')
                 ->join('mr_order_entry AS o', 'po.mr_order_entry_order_id', '=', 'o.order_id')
                 ->join('mr_material_color AS c', 'po.clr_id', '=', 'c.clr_id')
@@ -88,20 +88,25 @@ class DailyWashSendReceiveReportController extends Controller
                 ->join('mr_style AS s', 'o.mr_style_stl_id', '=', 's.stl_id')
                 ->join('mr_country AS cn', 'po.po_delivery_country', '=', 'cn.cnt_id')
                 ->leftJoin('mr_product_type AS pt', 's.prd_type_id', '=', 'pt.prd_type_id')
-                ->where(function ($q) use ($challan_po_ids) {
-                    $q->whereRaw('COALESCE(po.wash_receive_qty,0) >= COALESCE(po.wash_delivery_qty,0)')
-                    ->orWhereRaw('COALESCE(po.reinstone_receive_qty,0) >= COALESCE(po.reinstone_delivery_qty,0)');
+                ->where(function ($q) use ($challan_po_ids,$monthStart) {
+                    $q->where(function ($sub) use ($challan_po_ids, $monthStart) {
+                        $sub->where('po.po_ex_fty', '>=', $monthStart);
 
-                    if (!empty($challan_po_ids)) {
-                        $q->orWhereIn('po.po_id', $challan_po_ids);
-                    }
+                        if (!empty($challan_po_ids)) {
+                            $sub->orWhereIn('po.po_id', $challan_po_ids);
+                        }
+                    })
+                    ->where(function ($sub) {
+                        $sub->whereRaw('COALESCE(po.wash_receive_qty,0) >= COALESCE(po.wash_delivery_qty,0)')
+                            ->orWhereRaw('COALESCE(po.reinstone_receive_qty,0) >= COALESCE(po.reinstone_delivery_qty,0)');
+                    });
                 })
                 ->where('o.wash_close',1)
                 ->when($unit_id, fn ($q) => $q->where('o.prod_unit', $unit_id))
                 ->when(count($stl_ids) > 0, fn($q) => $q->whereIn('o.mr_style_stl_id',$stl_ids))
                 ->when(count($order_ids) > 0, fn($q) => $q->whereIn('o.order_id',$order_ids))
                 ->when(count($po_ids) > 0, fn($q) => $q->whereIn('po.po_id',$po_ids))
-                ->where('po.po_ex_fty','>=',$lastMonth15)
+                
                 ->selectRaw("
                     s.stl_id,
                     o.order_id,

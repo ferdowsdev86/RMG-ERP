@@ -3885,7 +3885,7 @@
             },
             async getFabricSummaryDetails(type, currentTotal) {
                 if (currentTotal != 0) {
-                    let data = {unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
+                    let data = {units: this.fields.units, unit: this.fields.unit, category: this.fields.category, report_type: this.fields.report_type, buyer:this.fields.buyer,bin:this.fields.bin,warehouse_id:this.fields.warehouse_id}
                         
                     data.type = type
                     data.page = this.page;
@@ -4263,7 +4263,6 @@
 
             },
             async getRollInfo(data, type, category){
-                // console.log(data)
                 this.selectedData = data;
                 this.selectedType = type;
                 this.selectedCategory = category;
@@ -4275,6 +4274,7 @@
                 this.tab_active = category;
                 data.roll_stage = type;
                 data.unit_id = this.fields.unit;
+                data.units = this.fields.units;
                 this.setEmptyRoll(data);
                 // await http.get("/store_inventory/order-wise-roll-info", { params: data })
                 await http.post("/store_inventory/order-wise-roll-info", data )

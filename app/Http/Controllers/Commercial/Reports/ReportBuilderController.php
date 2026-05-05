@@ -37,6 +37,7 @@ use App\Exports\Commercial\ConsignmentMonitoringFocReport;
 
 class ReportBuilderController extends Controller
 {
+    public $suppliers = [];
     public function __construct()
     {
         ini_set('zlib.output_compression', 1);
@@ -404,6 +405,19 @@ class ReportBuilderController extends Controller
                 return response()->json($result);
             }elseif ($input['report_type'] == 'import_export_performance') {
                 $data = $this->import_export_performance_report($input);
+                $urldata = http_build_query($input) . "\n";
+                $input['columns']  = collect($input['columns'])->sortBy('sl');
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $result['url_data'] = url("/commercial/reports/builder?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) .'-'.$data['fno']. ' Report');
+                    $filename .= '.xlsx';
+                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                }
+                return response()->json($result);
+            }elseif ($input['report_type'] == 'ud_accessories_import_summary') {
+                $data = $this->ud_accessories_import_summary_report($input);
                 $urldata = http_build_query($input) . "\n";
                 $input['columns']  = collect($input['columns'])->sortBy('sl');
                 $result['data']     = $data;
@@ -4094,6 +4108,7 @@ class ReportBuilderController extends Controller
         $po_list = DB::table('mbmcomm.export_child_po_info as a')
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+        ->leftjoin('mr_garment_type as gmt', 'st.gmt_id', '=', 'gmt.gmt_id')
         ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
         ->leftJoin('mr_order_bom_other_costing as bom', 'o.order_id', '=', 'bom.mr_order_entry_order_id')
         ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
@@ -4121,7 +4136,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
             DB::raw("CASE WHEN e.finance_vessel_sail IS NOT NULL THEN DATE_FORMAT(e.finance_vessel_sail,'%d-%b-%y') ELSE '' END as finance_vessel_sail"),
-            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'gmt.gmt_name as item','st.stl_no as style','a.garment_description','bom.post_cm',
             'o.order_code as order_no', 'o.os_status','o.order_status as status','o.mr_season_se_id','o.unit_id as contract_unit_id', 'o.prod_unit','o.order_id', 'o.order_qty',
             'd.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),
@@ -11043,6 +11058,213 @@ class ReportBuilderController extends Controller
         $file_data = collect($file_data)->sortBy('ud_no')->values();
         // dd($file_data);
         return $file_data;
+    }
+
+    public function ud_accessories_import_summary_report($input)
+    {
+        $file_id = isset($input['file_no']) && count($input['file_no']) > 0 ? $input['file_no'] : [];
+
+        $ud_items = DB::table('mbmcomm.ud_amend_pi as c')
+        ->join('mbmcomm.ud_master as um','c.ud_master_id','um.id')
+        ->join('cm_file as f','um.file_id','f.id')
+        ->join('mbmcomm.btb_master as bm','c.btb_master_id','bm.id')
+        ->join('mr_cat_item as mci','c.mr_cat_item_id','mci.id')
+        ->leftJoin('uom as u','c.imp_uom_id','u.id')
+        ->when(count($file_id) > 0,fn($q) => $q->whereIn('um.file_id',$file_id))
+        ->where('c.mr_cat_item_mcat_id','<>',1)
+        ->selectRaw("c.ud_master_id,um.file_id,f.file_no,um.ud_no,um.ud_date,c.btb_master_id,bm.lc_number,bm.lc_date,bm.total_amend_amount as lc_value,bm.mr_supplier_id,c.mr_cat_item_id,
+        mci.item_name,c.imp_uom_id,u.measurement_name as uom,SUM(c.imp_qty) as goods_qty,bm.lc_status")
+        ->groupBy('um.file_id','c.ud_master_id','c.btb_master_id','c.mr_cat_item_id','c.imp_uom_id')
+        ->get();
+
+        $supplier_ids = $ud_items->pluck('mr_supplier_id')->unique()->filter()->toArray();
+
+        $this->suppliers = DB::table('mr_supplier as s')
+        ->leftJoin(DB::raw("
+            (
+                SELECT *,
+                    ROW_NUMBER() OVER (PARTITION BY mr_supplier_id ORDER BY id DESC) as rn
+                FROM mr_supplier_address
+            ) as sd
+        "), function ($join) {
+            $join->on('s.sup_id', '=', 'sd.mr_supplier_id')
+                ->where('sd.rn', 1);
+        })
+        ->whereIn('sup_id',$supplier_ids)
+        ->selectRaw('s.sup_id,s.sup_name,sd.address')
+        ->get()
+        ->keyBy('sup_id');
+
+        // $local_import = $ud_items->where('lc_status','Local')->groupBy('file_id')->map(function($f) use ($suppliers){
+        //     $file_info = $f->first();
+        //     $file_data = (Object)[];
+        //     $file_data->file_no = $file_info->file_no;
+        //     $file_data->ud_list = $f->groupBy('ud_master_id')->map(function($u) use ($suppliers){
+        //         $ud_info = $u->first();
+        //         $ud_data = (Object)[];
+        //         $ud_data->ud_no = $ud_info->ud_no;
+        //         $ud_data->ud_date = $ud_info->ud_date;
+        //         $ud_data->lc_list = $u->groupBy('btb_master_id')->map(function($b) use ($suppliers){
+        //             $btb_info = $b->first();
+        //             $btb_data = (Object)[];
+        //             $btb_data->lc_number = $btb_info->lc_number;
+        //             $btb_data->lc_date = $btb_info->lc_date;
+        //             $btb_data->lc_value = $btb_info->lc_value;
+        //             $btb_data->supplier_name = $suppliers[$btb_info->mr_supplier_id]->sup_name ?? null;
+        //             $btb_data->supplier_address = $suppliers[$btb_info->mr_supplier_id]->address ?? null;
+        //             $btb_data->items = $b->map(function($i){
+        //                 return [
+        //                     'item_name' => $i->item_name,
+        //                     'goods_qty' => $i->goods_qty,
+        //                     'uom' => $i->uom,
+        //                 ];
+        //             })->values();
+        //             $btb_data->rows = count($btb_data->items);
+        //             return $btb_data;
+        //         })->values();
+        //         $ud_data->rows = collect($ud_data->lc_list)->sum('rows');
+        //         return $ud_data;
+        //     })->values();
+        //     $file_data->rows = collect($file_data->ud_list)->sum('rows');
+        //     return $file_data;
+        // });
+        // $foreign_import = $ud_items->where('lc_status','Foreign')->groupBy('file_id')->map(function($f) use ($suppliers){
+        //     $file_info = $f->first();
+        //     $file_data = (Object)[];
+        //     $file_data->file_no = $file_info->file_no;
+        //     $file_data->ud_list = $f->groupBy('ud_master_id')->map(function($u) use ($suppliers){
+        //         $ud_info = $u->first();
+        //         $ud_data = (Object)[];
+        //         $ud_data->ud_no = $ud_info->ud_no;
+        //         $ud_data->ud_date = $ud_info->ud_date;
+        //         $ud_data->lc_list = $u->groupBy('btb_master_id')->map(function($b) use ($suppliers){
+        //             $btb_info = $b->first();
+        //             $btb_data = (Object)[];
+        //             $btb_data->lc_number = $btb_info->lc_number;
+        //             $btb_data->lc_date = $btb_info->lc_date;
+        //             $btb_data->lc_value = $btb_info->lc_value;
+        //             $btb_data->supplier_name = $suppliers[$btb_info->mr_supplier_id]->sup_name ?? null;
+        //             $btb_data->supplier_address = $suppliers[$btb_info->mr_supplier_id]->address ?? null;
+        //             $btb_data->items = $b->map(function($i){
+        //                 return [
+        //                     'item_name' => $i->item_name,
+        //                     'goods_qty' => $i->goods_qty,
+        //                     'uom' => $i->uom,
+        //                 ];
+        //             })->values();
+        //             $btb_data->rows = count($btb_data->items);
+        //             return $btb_data;
+        //         })->values();
+        //         $ud_data->rows = collect($ud_data->lc_list)->sum('rows');
+        //         return $ud_data;
+        //     })->values();
+        //     $file_data->rows = collect($file_data->ud_list)->sum('rows');
+        //     return $file_data;
+        // });
+        
+        $groupedByStatus = $ud_items->groupBy('lc_status');
+
+        $local_import = $this->makeImportData($groupedByStatus->get('Local', collect()));
+        $foreign_import = $this->makeImportData($groupedByStatus->get('Foreign', collect()));
+
+        $total_foreign_lc_value = round(
+            $ud_items->where('lc_status', 'Foreign')
+                ->groupBy('btb_master_id')
+                ->map(fn($q) => (float) $q->first()->lc_value)
+                ->sum()
+            
+        );
+
+        $total_local_lc_value = round(
+            $ud_items->where('lc_status', 'Local')
+                ->groupBy('btb_master_id')
+                ->map(fn($q) => (float) $q->first()->lc_value)
+                ->sum()
+            
+        );
+
+        $foreign_item = $ud_items->where('lc_status', 'Foreign')
+            ->groupBy('mr_cat_item_id')
+            ->map(function ($q) {
+                return [
+                    'item_name' => $q->first()->item_name,
+                    'qty'       => round($q->sum('goods_qty')),
+                ];
+            })
+            ->values();
+
+        $local_item = $ud_items->where('lc_status', 'Local')
+            ->groupBy('mr_cat_item_id')
+            ->map(function ($q) {
+                return [
+                    'item_name' => $q->first()->item_name,
+                    'qty'       => round($q->sum('goods_qty')),
+                ];
+            })
+            ->values();
+
+        $max_rows = max(1, $foreign_item->count(), $local_item->count());
+
+        return compact('local_import','foreign_import','total_foreign_lc_value','total_local_lc_value','foreign_item','local_item','max_rows');
+    }
+
+    private function makeImportData($items)
+    {
+         return $items
+                ->groupBy('file_id')
+                ->map(function ($fileRows) {
+                    $fileInfo = $fileRows->first();
+
+                    $udList = $fileRows
+                        ->groupBy('ud_master_id')
+                        ->map(function ($udRows) {
+                            $udInfo = $udRows->first();
+
+                            $lcList = $udRows
+                                ->groupBy('btb_master_id')
+                                ->map(function ($lcRows) {
+                                    $lcInfo = $lcRows->first();
+                                    $supplier = $this->suppliers[$lcInfo->mr_supplier_id] ?? null;
+
+                                    $items = $lcRows->map(function ($row) {
+                                        return [
+                                            'item_name' => $row->item_name,
+                                            'goods_qty' => round($row->goods_qty),
+                                            'uom'       => $row->uom,
+                                        ];
+                                    })->values();
+
+                                    return (object) [
+                                        'lc_number'        => $lcInfo->lc_number,
+                                        'lc_date'          => $lcInfo->lc_date,
+                                        'lc_value'         => (float) $lcInfo->lc_value,
+                                        'supplier_name'    => $supplier ? $supplier->sup_name : null,
+                                        'supplier_address' => $supplier ? $supplier->address : null,
+                                        'items'            => $items,
+                                        'rows'             => $items->count(),
+                                    ];
+                                })
+                                ->sortBy('lc_date')
+                                ->values();
+
+                            return (object) [
+                                'ud_no'   => $udInfo->ud_no,
+                                'ud_date' => $udInfo->ud_date,
+                                'lc_list' => $lcList,
+                                'rows'    => $lcList->sum('rows'),
+                            ];
+                        })
+                        ->sortBy('ud_no')
+                        ->values();
+
+                    return (object) [
+                        'file_no' => $fileInfo->file_no,
+                        'ud_list' => $udList,
+                        'rows'    => $udList->sum('rows'),
+                    ];
+                })
+                ->sortBy('file_no')
+                ->values();
     }
 
     public function export_apparel_payment_monitoring($input)

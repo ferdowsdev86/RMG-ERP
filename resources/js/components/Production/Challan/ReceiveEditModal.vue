@@ -216,7 +216,7 @@
                                             {{ order_item.reject_qty || 0 }}
                                         </td>
                                         <td style="text-align: center;">
-                                        <input type="text" v-model="order_item.received_qty" class="form-control text-center">
+                                        <input type="number" v-model="order_item.received_qty" min="0" :max="order_item.shift_qty" @input="checkQty(order_item)" class="form-control text-center">
                                         </td>
                                         <td style="text-align: center;">
                                             {{ order_item.remarks}}
@@ -393,6 +393,14 @@ export default {
         }
     },
     methods: {
+        checkQty(order_item)
+        {
+            if(Number(order_item.received_qty) > Number(order_item.shift_qty))
+            {
+                $.notify("Receive qty cannot excedd shift qty","error");
+                order_item.received_qty = order_item.shift_qty;
+            }
+        },
         copyShiftQty()
         {
             this.resultData.wash_colors.forEach(val => {

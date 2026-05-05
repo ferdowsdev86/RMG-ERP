@@ -266,7 +266,7 @@
                                         <div v-if="otherInfo.loader" class="animationLoading">
                                             <div id="container-loader"><div id="one"></div><div id="two"></div><div id="three"></div></div><div id="four"></div><div id="five"></div><div id="six"></div>
                                         </div>
-                                        <div v-else class="table-responsive"  style="max-height: calc(100vh - 190px)">
+                                        <div v-else class="table-responsive" style="max-height: calc(100vh - 190px); overflow-y: auto;" @scroll="handleOtherScroll">
                                             <table class="table table-bordered table-fixed table-quick" id="itemList" style= "width:100%">
                                                 <thead>
                                                     <tr class="text-center sticky-top table-secondary">
@@ -334,7 +334,7 @@
                                                 </thead>
 
                                                 <tbody class="xyz-body">
-                                                    <tr v-for="(item, f) in filteredOtherInfoData" :key="item.id">
+                                                    <tr v-for="(item, f) in visibleOtherInfoData" :key="item.id">
                                                         <td class="text-center">
                                                             {{ f + 1 }}
                                                         </td>
@@ -375,6 +375,11 @@
                                                                 :disabled="Number(item.booking_qty || 0) <= 0"
                                                                 @input="calculateOtherIssueQty(item)"
                                                             >
+                                                        </td>
+                                                    </tr>
+                                                    <tr v-if="filteredOtherInfoData.length > visibleOtherInfoData.length">
+                                                        <td colspan="17" class="text-center text-muted">
+                                                            Scroll down to load more...
                                                         </td>
                                                     </tr>
                                                     <tr v-if="otherInfo?.data?.length === 0" >
@@ -449,6 +454,8 @@ export default {
                 data: [],
                 filter: [],
                 issue_qty: 0,
+                visibleLimit: 20,
+                perPage: 20,
             },
             fields:{
                 issue_date: '',
@@ -467,6 +474,14 @@ export default {
         };
     },
     props: ["data"],
+    watch: {
+        'otherInfo.filter': {
+            deep: true,
+            handler() {
+                this.otherInfo.visibleLimit = 20;
+            }
+        }
+    },
     computed: {
         filteredOtherInfoData() {
             let rows = Array.isArray(this.otherInfo.data) ? this.otherInfo.data : [];
@@ -485,9 +500,24 @@ export default {
                     && (!f.size || String(row.size || '').toLowerCase().includes(f.size.toLowerCase()))
                     && (!f.size_length || String(row.size_length_size || '').toLowerCase().includes(f.size_length.toLowerCase()));
             });
+        },
+
+        visibleOtherInfoData() {
+            return this.filteredOtherInfoData.slice(0, this.otherInfo.visibleLimit);
         }
     },
     methods: {
+        handleOtherScroll(event) {
+            let el = event.target;
+
+            let bottomReached = el.scrollTop + el.clientHeight >= el.scrollHeight - 50;
+
+            if (bottomReached) {
+                if (this.otherInfo.visibleLimit < this.filteredOtherInfoData.length) {
+                    this.otherInfo.visibleLimit += this.otherInfo.perPage;
+                }
+            }
+        },
         showPoTooltip(poDetails, event) {
             this.tooltip.data = poDetails;
             this.tooltip.show = true;
@@ -730,18 +760,23 @@ export default {
                 item_id: this.item_details.item_id,
                 inv_id: invIds,
                 filter: this.otherInfo.filter
-            }).then(response => {
-                let rows = response.data.values || [];
+            })
+            .then(response => {
+                let rows = response.data?.original?.values || response.data?.values || [];
+
                 this.otherInfo.data = rows.map(row => {
                     return {
                         ...row,
                         id: String(row.id),
                         checked: false,
                         issue_inv: 0,
-                        issue_booking: 0
+                        issue_booking: 0,
+                        issue_qty: 0
                     };
                 });
 
+                this.otherInfo.visibleLimit = 20;
+                this.otherInfo.issue_qty = 0;
                 this.otherInfo.loader = false;
             })
             .catch(error => {

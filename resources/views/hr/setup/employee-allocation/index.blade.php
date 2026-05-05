@@ -795,8 +795,8 @@
                     });
                     $('#allocationTable thead tr').append(`
             <th>Total</th>
-            <th>Rate</th>
-            <th>Amount</th>
+            <th>Rate (${shift == 1 ? 'BDT' : 'Night shift allowance: +20 BDT'})</th>
+            <th>Amount (BDT)</th>
             <th>Remark</th>
         `);
 
@@ -900,7 +900,20 @@
                                     }
                                 }
 
-                                rateAmount = rateAmount / datesArray.length;
+                                // rateAmount = rateAmount / datesArray.length;
+
+                                // Apply shift-based rate adjustment
+                                let shift = currentData.shift; // Get shift from currentData (1 = Day, 2 = Night)
+                                
+                                if (parseInt(shift) === 1) { // Day shift
+                                    rateAmount = rateAmount / datesArray.length;
+                                } else if (parseInt(shift) === 2) { // Night shift
+                                    // For night shift, add 20 to the base rate
+                                    rateAmount = parseFloat(((rateAmount + (rateAmount > 0 ? 20 : 0)) / datesArray.length).toFixed(2));
+                                } else {
+                                    // Default fallback
+                                    rateAmount = rateAmount / datesArray.length;
+                                }
 
                                 let total = 0;
                                 let row = `<tr data-trade-id="${trade.id}" data-trade-index="${tradeIndex}">

@@ -563,7 +563,8 @@
                                                     <th class="bg-primary sticky-head text-center">Style</th>
                                                     <th class="bg-primary sticky-head text-center">Order</th>
                                                     <th class="bg-primary sticky-head text-center">Color</th>
-                                                    <th class="bg-primary sticky-head text-center" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">PO No</th>
+                                                    <th class="bg-primary sticky-head text-center">PO No</th>
+                                                    <!-- <th class="bg-primary sticky-head text-center" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">PO No</th> -->
                                                     <th class="bg-primary sticky-head text-center">Ex-Fty</th>
                                                     <th class="bg-primary sticky-head text-center">Qty</th>
                                                     <template>
@@ -577,7 +578,7 @@
                                                         </template>
                                                         
                                                         <th class="bg-primary sticky-head text-center">Balance Qty</th>
-                                                        <th class="bg-primary sticky-head text-center">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? 'Sewing Qty' : 'Cutting Qty'}}</th>
+                                                        <th class="bg-primary sticky-head text-center">{{ Number(inputField.unit) === 3 || Number(inputField.to_unit) === 3 ? 'Cutting Qty' : 'Sewing Qty'}}</th>
                                                     </template>
                                                     <th class="bg-primary sticky-head text-center">Transfer Qty</th>
                                                     <th class="bg-primary sticky-head text-center" v-if="[8,17].includes(inputField.unit)">Reject Qty</th>
@@ -588,7 +589,8 @@
                                             <tbody>
                                                 <template v-if="inputField.order.length > 0">
                                                     <tr>
-                                                        <td class="sticky-head2 text-right" :colspan="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? 12 : 11"><b>Total</b></td>
+                                                        <td class="sticky-head2 text-right" colspan="12"><b>Total</b></td>
+                                                        <!-- <td class="sticky-head2 text-right" :colspan="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? 12 : 11"><b>Total</b></td> -->
                                                         <td class="sticky-head2 text-center"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.transfer_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2 text-center" v-if="[8,17].includes(inputField.unit)"><b>{{ inputField.order.reduce((total,item) => parseInt(total) + parseInt(item.reject_qty||0),0) }}</b></td>
                                                         <td class="sticky-head2" colspan="2"></td>
@@ -599,13 +601,14 @@
                                                         <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.stl_no}}</td>
                                                         <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.order_code}}</td>
                                                         <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.clr_name}}</td>
-                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{po.po_no}}</td>
+                                                        <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;">{{po.po_no}}</td>
+                                                        <!-- <td class="text-center" style="white-space:nowrap;max-width: 150px;overflow: hidden;text-overflow: ellipsis;" v-if="Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{po.po_no}}</td> -->
                                                         <td class="text-center" style="white-space:nowrap;">{{po.po_ex_fty}}</td>
                                                         <td class="text-center">{{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? po.po_qty : po.clr_qty}}</td>
                                                         <td class="text-center"  style="background-color: #F3E5F5;">{{ po.wash_receive_qty }}</td>
                                                         <td class="text-center"  style="background-color: #B2EBF2;">{{ po.wash_delivery_qty }}</td>
                                                         <td class="text-center"  style="background-color: #FFD54F;">{{ po.balance_qty }}</td>
-                                                        <td class="text-center table-success">{{Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? po.sewing_qty : po.cutting_qty}}</td>
+                                                        <td class="text-center table-success">{{Number(inputField.unit) === 3 || Number(inputField.to_unit) === 3 ? po.cutting_qty : po.sewing_qty}}</td>
                                                         <td class="text-center">
                                                             <input type="text" class="form-control text-center" v-model="po.transfer_qty" @input="onTransferQtyInput(po)" :id="`transfer_qty_${po.po_id}`">
                                                         </td>
@@ -1276,7 +1279,7 @@
                                                                         <th class="text-center sticky-head">Receive Qty</th>
                                                                     </template>
                                                                     <th class="text-center sticky-head" scope="col">Balance Qty</th>
-                                                                    <th class="text-center sticky-head" scope="col">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? 'Sewing Qty' : 'Cutting Qty'}}</th>
+                                                                    <th class="text-center sticky-head" scope="col">{{ Number(inputField.unit) === 3 || Number(inputField.to_unit) === 3 ? 'Cutting Qty' : 'Sewing Qty'}}</th>
                                                                 
                                                             </template>
                                                             
@@ -1309,7 +1312,8 @@
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && ![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.prod_unit }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [2,3].includes(parseInt(inputField.challan_type))">{{ order_item.b_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="inputField.challan_type && [3].includes(parseInt(inputField.challan_type))">{{ order_item.br_name }}</td>
-                                                            <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{ order_item.po_no }}</td>
+                                                            <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2">{{ order_item.po_no }}</td>
+                                                            <!-- <td style="white-space: nowrap;" class="text-center" v-if="Number(inputField.challan_type) === 2 && Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1">{{ order_item.po_no }}</td> -->
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.order_code }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.stl_no }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="!inputField.os_unit_id">{{ order_item.cnt_name }}</td>
@@ -1318,7 +1322,8 @@
                                                             <td style="white-space: nowrap;" class="text-center">{{ order_item.clr_name }}</td>
                                                             <td style="white-space: nowrap;" class="text-center">
                                                                 <template v-if="Number(inputField.challan_type) === 2">
-                                                                    {{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? order_item.po_qty : order_item.clr_qty }}
+                                                                    {{ order_item.po_qty }}
+                                                                    <!-- {{ Number(inputField.unit) !== 1 && Number(inputField.to_unit) !== 1 ? order_item.po_qty : order_item.clr_qty }} -->
                                                                 </template>
                                                                 <template v-else>
                                                                     {{order_item.po_qty}}
@@ -1328,7 +1333,7 @@
                                                                 <td class="text-center"  style="background-color: #EDE7F6;">{{ order_item.wash_receive_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #FCE4EC;">{{ order_item.wash_delivery_qty }}</td>
                                                                 <td class="text-center"  style="background-color: #E1F5FE;">{{ order_item.balance_qty }}</td>
-                                                                <td style="white-space: nowrap;" class="text-center table-success">{{ Number(inputField.unit) === 2 || Number(inputField.to_unit) === 2 ? order_item.sewing_qty : order_item.cutting_qty }}</td>
+                                                                <td style="white-space: nowrap;" class="text-center table-success">{{ Number(inputField.unit) === 3 || Number(inputField.to_unit) === 3 ? order_item.cutting_qty : order_item.sewing_qty }}</td>
                                                             </template>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.invoice }}</td>
                                                             <td style="white-space: nowrap;" class="text-center" v-if="![2,3].includes(parseInt(inputField.challan_type))">{{ order_item.inv_qty }}</td>

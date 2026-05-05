@@ -1120,7 +1120,7 @@
                                                             $materialData = collect($poBomNCosting);
                                                             $gmtPerPrice = ($materialData->sum('total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
                                                             $gmtPiPrice = ($materialData->sum('pi_total_price')??0) + $summary['sp_costing'] + $summary['extra_costing'];
-                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $special_operations->sum('post_price') + $summary['extra_costing'];
+                                                            $gmtPostPrice = ($materialData->sum('post_price')??0) + $special_operations_material->sum('post_price');
                                                             $totalPreValue = $materialData->sum('precost_value')??0;
                                                             $totalPiValue = $materialData->sum('pi_value')??0;
                                                             $totalPostValue = $materialData->sum('post_value')??0;
@@ -1277,6 +1277,7 @@
                                                                 </th>
                                                                 <th>{{ $order->order_qty }}</th>
                                                                 <th class="sp_value_{{$special_operation->opr_name}}">{{ round(((float)($special_operation->unit_price ?? 0) * (float)($order->order_qty ?? 0)), 2) }}</th>
+                                                                @if(in_array($special_operation->opr_id, [9,11,16,17]))
                                                                 <td colspan="2"></td>
                                                                 <th class="sp_cost_{{$special_operation->opr_name}}">{{ round($special_operation->unit_price,4) }}</th>
                                                                 <td colspan="2"></td>
@@ -1302,6 +1303,9 @@
                                                                 <td colspan="3" class="d-none toggle-visibility"></td>
                                                                 <th class="sp_value_{{$special_operation->opr_name}} d-none toggle-visibility">{{ round((float)$special_operation->unit_price * (float)($prodOrd->ship_qty ?? 0), 2) }}</th>
                                                                 <td></td>
+                                                                @else
+                                                                <td colspan="17"></td>
+                                                                @endif
                                                             </tr>
                                                         @endforeach
                                                         @endif
@@ -1373,7 +1377,7 @@
                                                                 {{ $matPiTotalValue }}
                                                             </th>
                                                             <!-- pi collection part -->
-                                                            <th>Diff: <a id="all-diff-trigger" style="cursor:pointer;">{{ round($gmtPiPrice,4) - round($gmtPostPrice,4) }}</a></th>
+                                                            <th class="nowrap">Diff: <a id="all-diff-trigger" style="cursor:pointer;">{{ round($gmtPiPrice,4) - round($gmtPostPrice,4) }}</a></th>
                                                             <th class="fab_gmt_price">{{ round($gmtPostPrice,4) }}</th>
                                                             <th></th>
                                                             <th class="fab_total_value">{{ round($gmtPostPrice*$totalOrdQty,4) }}</th>

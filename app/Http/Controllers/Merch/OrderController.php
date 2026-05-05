@@ -3316,6 +3316,7 @@ class OrderController extends Controller
                 ->where("oc.mr_order_entry_order_id", $id)
                 ->where("oc.opr_type", 2)
                 ->get();
+            $special_operation_material = collect($special_operations)->whereIn('opr_id', [9,11,16,17]);
             $other_cost = DB::table("mr_order_bom_other_costing")
                 ->where("mr_order_entry_order_id", $id)
                 ->first();
@@ -3375,12 +3376,17 @@ class OrderController extends Controller
             ->sum(function ($row) {
                 return is_numeric($row->unit_price) ? (float)$row->unit_price : 0;
             });
+            $summary['sp_costing_material'] = collect($special_operation_material)
+            ->sum(function ($row) {
+                return is_numeric($row->unit_price) ? (float)$row->unit_price : 0;
+            });
+
             $summary['extra_costing'] = collect($summary['extra']['pre_cost'])->sum()??0;
             
             $other_cost->pi_cm = round((float)$other_cost->net_fob - ($totalPricePi + $summary['sp_costing'] + $summary['extra_costing']), 4);
             $other_cost->pi_net_fob = round(($totalPricePi + $summary['sp_costing'] + $summary['extra_costing'] + $other_cost->pi_cm), 4);
             if($order->order_status == 'Active') {
-                $other_cost->post_cm = round((float)$other_cost->net_fob - ($summary['sp_costing'] + $summary['extra_costing']), 4);
+                $other_cost->post_cm = round((float)$other_cost->net_fob - ($summary['sp_costing_material'] + $summary['extra_costing']), 4);
             }
 
             $styleImages = DB::table("mr_style_image")
@@ -3392,6 +3398,7 @@ class OrderController extends Controller
                 'order' => $order,
                 'poBomNCosting' => $poBomNCosting,
                 'special_operations' => $special_operations,
+                'special_operations_material' => $special_operation_material,
                 'other_cost' => $other_cost,
                 'styleImages' => $styleImages,
                 'prodOrd' => $prodOrd,

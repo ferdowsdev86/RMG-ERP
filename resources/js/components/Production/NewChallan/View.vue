@@ -106,7 +106,14 @@
                         </div> -->
                         <!-- main section -->
                         <div class="px-4" id="printArea">
-                            <div class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.unit_id) && parseInt(resultData.master_data.to_unit_id) !== 16">
+                            <div style="position: relative;" class="d-flex flex-row-reverse" v-if="parseInt(resultData.master_data.unit_id) && parseInt(resultData.master_data.to_unit_id) !== 16">
+                                <div v-if="Number(resultData.master_data.challan_type) === 2" style="position: absolute;top:0;left:0px;border: 1px solid black;">
+                                    <barcode
+                                            :value="resultData.master_data.id"
+                                            tag="svg"
+                                            :options="barcodeOptions"
+                                        />
+                                </div>
                                 <div>
                                     <img class="unit-logo" style="height: 55px"
                                         :src="'../../..' + resultData.master_data.factory_information.hr_unit_logo"
@@ -1091,6 +1098,13 @@ export default {
                 3:'Rhinestone',
                 4:'Return Production',
                 5:'Return Sewing',
+            },
+            barcodeOptions: {
+                height: 30,
+                width: 1.5,
+                displayValue: true,
+                fontSize: 12,
+                margin: 5
             }
         };
     },

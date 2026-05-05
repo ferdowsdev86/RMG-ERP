@@ -407,6 +407,34 @@
                                 </v-select>
                                 <label for="requisition_type">Requisition Type</label>
                             </div>
+                            <div class="row mt-2" v-if="['fabric_inventory_n_inspection_status'].includes(fields.report_type)">
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.inv_from_date"
+                                            class="report_date datepicker form-control"
+                                            id="inv_from_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="inv_from_date">Inv From Date</label>
+                                    </div>
+                                </div>
+                                <div class="col">
+                                    <div class="form-group has-float-label">
+                                        <input
+                                            type="date"
+                                            v-model="fields.inv_to_date"
+                                            class="report_date datepicker form-control"
+                                            id="inv_to_date"
+                                            placeholder="Y-m-d"
+                                            autocomplete="off"
+                                        />
+                                        <label for="inv_to_date">Inv To Date</label>
+                                    </div>
+                                </div>
+                            </div>
                             <div class="row mt-2" id="range-form" v-if="!['order_status','accessories_status','erp_stock','warehouse_fabric_summary','fabric_current_inventory'].includes(fields.report_type) || ['date_range'].includes(fields.type)">
                                 <div class="col">
                                     <div v-if="!['fabric_reconcilition_report', 'fabric_transaction_report','warehouse_fabric_summary'].includes(fields.report_type)"  class="form-group has-float-label" :class="fields.report_type == 'initial_inventory'?'has-required':''">
@@ -421,6 +449,7 @@
                                         />
                                         <label for="from_bill_date" v-if="fields.report_type === 'updated_roll_details'">From Delivery Date</label>
                                         <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln From Date</label>
+                                        <label for="from_bill_date" v-if="fields.report_type == 'fabric_inventory_n_inspection_status'">Receive From Date</label>
                                         <label for="from_bill_date" v-else>From Date</label>
                                     </div>
                                     <template v-else>
@@ -453,6 +482,7 @@
                                         />
                                         <label for="to_bill_date" v-if="fields.report_type === 'updated_roll_details'">To Delivery Date</label>
                                         <label for="from_bill_date" v-if="fields.report_type == 'challan_monitoring'">Cln To Date</label>
+                                        <label for="from_bill_date" v-if="fields.report_type == 'fabric_inventory_n_inspection_status'">Receive To Date</label>
                                         <label for="to_bill_date" v-else>To Date</label>
                                     </div>
                                 </div>
@@ -654,6 +684,7 @@ export default {
                 unit: [],
                 from_date: "",
                 inv_from_date: "",
+                inv_to_date: "",
                 order_id: "",
                 clr_id: "",
                 clr_name: "",
@@ -661,7 +692,6 @@ export default {
                 art_name: "",
                 po_id: "",
                 to_date: "",
-                inv_to_date: "",
                 shrinkage_group:"",
                 shade:"",
                 date:"",

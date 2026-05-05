@@ -150,8 +150,8 @@
                                     <tr>
                                         <td class="text-center">{{ ++$sl }}</td>
                                         <td>
-                                            <a href="/pms/accounts/supplier-ledgers?from_date={{ $fdt }}&to_date={{ $tdt }}&supplier_id_and_type={{ $ftc['id'] }}&coa={{ $coa }}">
-                                                {{ $ftc['name'] }}
+                                            <a target="_blank" href="/pms/accounts/supplier-ledgers?unit_ids={{$unit_ids}}&from_date={{$fdt}}&to_date={{$tdt}}&supplier_id_and_type={{$ftc['id']}}&coa={{$coa}}">
+                                                {{$ftc['name']}}
                                             </a>
                                         </td>
                                         <td class="text-right">

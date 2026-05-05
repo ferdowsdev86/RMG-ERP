@@ -912,11 +912,14 @@
                     syncQtyWithRequired: true,
                     calculateConsumptionFlag: true
                 });
+                
+                this.calculateFinalConsumption();
             },
 
             onChangeTotalReq(value) {
                 value.total_require_qty = Math.max(0, this.round(value.total_require_qty, 2));
                 value.qty = value.total_require_qty;
+                this.calculateFinalConsumption()
             },
 
             applyGlobalConsumption() {

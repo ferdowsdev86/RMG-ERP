@@ -425,6 +425,8 @@ class GSLChallanController extends Controller
             $q->where('fcr.unit_id',$request->unit_id);
         })
         ->where('fcr.roll_type','<>',4)
+        ->where('g.packing_status',2)
+        ->whereNotNull('fcr.art_id')
         ->orderBy('roll_no','asc')
         ->get();
         $clr_name = $request->input('clr_name', null);

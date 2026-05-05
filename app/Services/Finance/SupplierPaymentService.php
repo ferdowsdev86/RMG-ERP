@@ -158,7 +158,6 @@ class SupplierPaymentService
 
                     $paid_amount = collect($q)->sum('paid_amount');// + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
                     $balance_amount = collect($q)->sum('paid_amount') + collect($q)->sum('vat_amount') + ($total_ait_provision > 0 ? $total_ait_provision : $adv_tax);
-                    
                     return [
                         'paid_amount' => $paid_amount,
                         'balance' => $balance_amount,
@@ -259,7 +258,7 @@ class SupplierPaymentService
                 $bill->bill_id =  $item->bill_type == 'po-advance' ? null : (isset($item->bill) ? $item->bm_id : null);
                 $bill->bill_no =  $item->bill_type == 'po-advance' ? $item->relPurchaseOrder->reference_no : (isset($item->bill) ? $item->bill->bill_no : null);
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
-                $bill->po_amount =  $item->relPurchaseOrder->gross_price;
+                $bill->po_amount =  number_format($item->relPurchaseOrder->gross_price, 2, '.', '');
                 $bill->sub_total_amount = $item->sub_total_amount;
                 $bill->vat = number_format($vat_amount, 2, '.', '') ?? 0;                
                 $bill->tax_pct = $tax_pct;
@@ -280,7 +279,7 @@ class SupplierPaymentService
                     if(isset($po_advance[$item->purchase_order_id])){
                         $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
                         $total_adv_amount = $po_advance[$item->purchase_order_id]['total_adv_amount'];
-                        $advance_amount = $advance_amount > $total_adv_amount ? $total_adv_amount : $advance_amount;
+                        $advance_amount = $total_adv_amount > $advance_amount ? $total_adv_amount : $advance_amount;
                     }
                     
                     $bill->advance_amount = $advance_amount;
@@ -334,9 +333,12 @@ class SupplierPaymentService
                     $bill_tax = $bill_vat = 0;
                     if(isset($po_advance[$item->purchase_order_id])){
                         $bill->amount = number_format(($item->sub_total_amount - ($bill->paid_amount+$po_advance[$item->purchase_order_id]['balance'] + $bill->tax_amount)), 2, '.', '');
+                        
                         $advance_amount = $po_advance[$item->purchase_order_id]['paid_amount']+$po_advance[$item->purchase_order_id]['adv_vat']+$po_advance[$item->purchase_order_id]['adv_tax'];
+                        $total_adv_amount = $po_advance[$item->purchase_order_id]['total_adv_amount'];
+                        $advance_amount = $total_adv_amount > $advance_amount ? $total_adv_amount : $advance_amount;
 
-                        $bill->advance_amount =  number_format($item->advance_adjustment > $advance_amount ? $item->advance_adjustment : $advance_amount, 2, '.', '');
+                        $bill->advance_amount =  number_format($advance_amount, 2, '.', '');
                         $due_amount = $item->bill_amount - $bill->transport_cost - $item->paid_amount;
                         if($item->advance_adjustment > 0 && !$request->adv_adj){
                             $due_amount = $item->bill_amount - $bill->transport_cost - $item->advance_adjustment - $item->paid_amount;

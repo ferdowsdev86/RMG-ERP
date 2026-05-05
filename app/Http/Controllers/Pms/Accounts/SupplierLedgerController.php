@@ -1640,6 +1640,7 @@ class SupplierLedgerController extends Controller{
         $fcl = $data['fcl'] = request()->has('fcl') && request()->fcl == 'on' ? request()->fcl : '';
         $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : date('Y-m-d');
         $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
+        $data['unit_ids'] = $unit ? implode(',', $unit) : '';
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
         $data['unit_names'] = $unit ? Unit::whereIn('hr_unit_id', $unit)->pluck('hr_unit_short_name')->implode(', ') : '';
@@ -1654,7 +1655,7 @@ class SupplierLedgerController extends Controller{
             ->when($coa, function($q) use ($coa){
                 $q->where('sl.coa_id', $coa);
             })
-            ->whereBetween('sl.date', [$fdt, $tdt])
+            ->whereBetween('sl.date', ['2024-10-31', $tdt])
             ->where('sl.date', '>=', '2024-10-30')
             ->whereNotIn('sl.supplier_type', [0, 7])
             ->where('sl.supplier_id', '>', 0)
@@ -1730,8 +1731,8 @@ class SupplierLedgerController extends Controller{
             ->selectRaw("SUM(debit) as debit, SUM(credit) as credit, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
             ->groupBy('gkey')
             ->get()
-            ->keyBy('gkey');        
-        // return $supplierBalance;
+            ->keyBy('gkey');
+        // dd($supplierBalance);
 
         $arr = [];
         foreach($suppliers as $k => $ftc){
@@ -1740,8 +1741,7 @@ class SupplierLedgerController extends Controller{
             $tr_dr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['debit'] : 0;
             $tr_cr = isset($supplierBalance[$k]) ? (int) $supplierBalance[$k]['credit'] : 0;
             $cl_bal = $op_bal + $tr_dr - $tr_cr;
-            // if($op_bal <> 0 || $tr_dr <> 0 || $tr_cr <> 0 || $cl_bal <> 0){
-            if($cl_bal <> 0){
+            if($op_bal <> 0 || $tr_dr <> 0 || $tr_cr <> 0 || $cl_bal <> 0){
                 $arr[] = [
                     'id' => $ftc['id'],
                     'name' => $ftc['name'].' ['.str_replace('_', '-', $ftc['id']).'] ',

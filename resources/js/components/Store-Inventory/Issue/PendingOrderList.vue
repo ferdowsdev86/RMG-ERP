@@ -120,6 +120,7 @@
                                                 <div class="row mt-0">
                                                     <div class="col mt-0">
                                                         <h4 v-if="issueInfo.info.reqs_remarks != null">Remarks: {{ issueInfo.info.reqs_remarks }}</h4>
+                                                        <h4 class="text-center text-red" v-if="this.issueInfo?.data?.top_summary?.special_approve == 1">CAD has given special authorization for additional issue</h4>
                                                     </div>
                                                     <div class="col mt-0" v-if="issueInfo.view_mode === 'barcode'">
                                                         <div class="input-group">
@@ -995,6 +996,7 @@ export default {
                         total_issue_qty: this.issueInfo.data.top_summary.total_issue,
                         cutting_floor: this.fields.cutting_floor,
                         sewing_floor: this.fields.sewing_floor,
+                        token: this.fields.token
                     };
                     await axios.post(this.url + "/store_inventory/store-issue-order-pending-issue", data)
                     .then((response) => {
@@ -1002,6 +1004,7 @@ export default {
                         $.notify(response.data.message, response.data.type);
                         if (response.data.type === "success") {
                             window.location.href = response.data.url;
+                            this.generateUniqueToken();
                         }
                     })
                     .catch((error) => {
@@ -1391,7 +1394,7 @@ export default {
                 }
             })
             .finally(error => {
-                //
+                this.generateUniqueToken();
             })
         },
         /*async startQrScan() {

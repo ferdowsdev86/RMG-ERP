@@ -271,7 +271,7 @@
                         @if(request()->has('view_type') && request()->view_type == 'commercial_view')
                         <td>{{ $pi->bcb_garments_qty ?? 0 }}</td>
                         <!-- <td>{{ round($pi->precost_unit_price, 2) ?? 0 }}</td> -->
-                        <td>{{ round($pi->unit_consumption, 4) ?? null }}</td>
+                        <td>{{ round((float) $pi->unit_consumption, 4) ?? null }}</td>
                         <td>{{ $pi->pre_uom ?? NULL }}</td>
                         <td>{{ $pi->unit_costing_price > 0?round($pi->unit_costing_price, 4):round($pi->precost_unit_price, 4) }}</td>
                         <td>

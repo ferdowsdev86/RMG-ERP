@@ -613,7 +613,9 @@ class ReportBuilderController extends Controller
             ->when(!empty($request->from_date) && !empty($request->to_date), function ($q) use ($request) {
                 $q->whereBetween("rr.receive_date", [$request->from_date, $request->to_date]);
             })
-
+            ->when(!empty($request->inv_from_date) && !empty($request->inv_to_date), function ($q) use ($request) {
+                $q->whereBetween("f.headcut_date", [$request->inv_from_date, $request->inv_to_date]);
+            })
             ->where("f.unit_id", $request->unit[0])
             ->whereIn("f.roll_type", [1, 2, 3])
             ->get();

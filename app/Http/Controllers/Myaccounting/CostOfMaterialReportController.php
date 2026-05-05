@@ -702,6 +702,7 @@ class CostOfMaterialReportController extends Controller
                     
                     $q->whereRaw('COALESCE(e.ex_factory_date,e.hub_ex_factory_date) BETWEEN ? AND ?',[$from_date,$to_date])->whereNull('a.hub_export_master_id');
                 })
+                ->when($request->criteria == 3,fn($q) => $q->whereNotNull('e.finance_vessel_sail'))
                 ->when($request->criteria == 3 && $from_date && $to_date,function($q) use ($from_date,$to_date){
                     $q->whereBetween('e.finance_vessel_sail',[$from_date,$to_date]);
                 })
@@ -736,7 +737,7 @@ class CostOfMaterialReportController extends Controller
                     $order_info = $q->first();
                     $order_info->ship_qty = $q->sum('ship_qty');
                     $order_info->ship_value = round($q->sum('ship_value'),2);
-                    $order_info->ship_unit_price = $order_info->ship_value > 0 && $order_info->ship_qty > 0 ? round($order_info->ship_value/$order_info->ship_qty,2) : 0;
+                    $order_info->ship_unit_price = $order_info->ship_value > 0 && $order_info->ship_qty > 0 ? number_format($order_info->ship_value/$order_info->ship_qty,4,'.','') : 0;
                     return $order_info;
                 });
         }
@@ -977,13 +978,9 @@ class CostOfMaterialReportController extends Controller
 
             $q->prod_smv = $prod_unit_smv;
 
-            // dd($q);
 
             $q->sewing_per_unit_price = $sewing_line_total_prod_qty > 0 && $sewing_line_total_man_hours > 0 ? number_format($sewing_line_total_prod_qty/$sewing_line_total_man_hours,2,'.','') : 0;
 
-            /*$q->ship_qty = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_qty) ? $shippingData[$order_id]->ship_qty : 0;
-            $q->ship_value = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_value) ? number_format(($shippingData[$order_id]->ship_value ?? 0),2,'.','') : 0;
-            $q->ship_unit_price = !empty($shippingData[$order_id]) && !empty($shippingData[$order_id]->ship_unit_price) ? $shippingData[$order_id]->ship_unit_price : 0;*/
             $q->unit = $units[$q->unit_id] ?? null;
             $q->area = $units[$q->prod_unit] ?? null;
             $q->buyer = $buyers[$q->buyer_id] ?? null;
@@ -1000,48 +997,23 @@ class CostOfMaterialReportController extends Controller
             $q->total_post_cost_cm = 0;
 
             $q->post_fabric_unit_cost = ($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0);
-            $q->post_fabric_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0) * $q->ship_qty,2,'.','');
+            $q->post_fabric_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0) * $q->ship_qty,4,'.','');
             $q->post_accessories_unit_cost = ($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0);
-            $q->post_accessories_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0) * $q->ship_qty,2,'.','');
-            // $q->pre_fabric_unit_cost = ($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0);
-            // $q->pre_fabric_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['fabric'] ?? 0) * $q->ship_qty,2,'.','');
-            // $q->pre_accessories_unit_cost = ($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0);
-            // $q->pre_accessories_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0) * $q->ship_qty,2,'.','');
-
-            // $q->post_fabric_unit_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) && $q->order_qty > 0 ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] / $q->order_qty : 0;
-            // $q->post_fabric_cost = !empty($OrderWisePostCostingFabricUnitPrice[$order_id]) && !empty($OrderWisePostCostingFabricUnitPrice[$order_id]['value']) ? $OrderWisePostCostingFabricUnitPrice[$order_id]['value'] : 0;
-            // if (!empty($postCostWithoutBooking[$order_id])) {
-            //     $q->post_fabric_cost = $postCostWithoutBooking[$order_id]->fabric;
-            // }
-            // $q->post_accessories_unit_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) && $q->order_qty > 0 ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] / $q->order_qty : 0;
-            // $q->post_accessories_cost = !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]) && !empty($OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value']) ? $OrderWisePostCostingAccessoriesUnitPrice[$order_id]['value'] : 0; 
-            // if (!empty($postCostWithoutBooking[$order_id])) {
-            //     $q->post_accessories_cost = $postCostWithoutBooking[$order_id]->accessories;
-            // }
-            // if ship qty 90% <
-            // if($q->ship_qty > 0) {
-            //     $shipPercent = round(($q->ship_qty / $q->order_qty) * 100, 2);
-            //     if($shipPercent < 90) {
-            //         if (!empty($postCostWithoutBooking[$order_id])) {
-            //             $q->post_fabric_cost = round(($postCostWithoutBooking[$order_id]->fabric_unit??0) * $q->ship_qty, 2);
-            //             $q->post_accessories_cost = round(($postCostWithoutBooking[$order_id]->accessories_unit??0) * $q->ship_qty, 2);
-            //         }
-            //     }
-            // }
+            $q->post_accessories_cost = number_format(($OrderWisePreCostingFabricAccessoriesUnitPrice[$order_id]['accessories'] ?? 0) * $q->ship_qty,4,'.','');
 
             $q->value_added_cost = !empty($valueAddedCosts[$order_id]) ? $valueAddedCosts[$order_id] : 0;
-            $q->value_added_cost_ship = $q->value_added_cost * $q->ship_qty;
+            $q->value_added_cost_ship = number_format($q->value_added_cost * $q->ship_qty,4,'.','');
             $q->other_cost = !empty($otherCosts[$order_id]) ? $otherCosts[$order_id] : 0;
             $q->other_cost_ship = $q->other_cost * $q->ship_qty;
             $q->post_wash_cost = 0;
             $q->stone_cost = !empty($stoneOprCost[$order_id]) ? $stoneOprCost[$order_id]->price : 0;
-            $q->stone_cost_ship = round($q->stone_cost * $q->ship_qty,2);
-           
-            $q->total_materials_cost = number_format(($q->post_fabric_cost + $q->post_accessories_cost + $q->value_added_cost_ship + $q->other_cost_ship + $q->pre_wash_cost + $q->stone_cost_ship),2,'.','');
+            $q->stone_cost_ship = number_format($q->stone_cost * $q->ship_qty,4,'.','');
+        //    dd($q->post_fabric_unit_cost,$q->post_accessories_unit_cost,$q->value_added_cost,($orderPreCmAndPostCm[$order_id]->wash_unit_price ?? 0),$q->stone_cost);
+            $q->total_materials_cost = number_format(($q->post_fabric_cost + $q->post_accessories_cost + $q->value_added_cost_ship + $q->other_cost_ship + $q->pre_wash_cost + $q->stone_cost_ship),4,'.','');
 
             $q->material_cost_per_unit_order = $q->order_qty > 0 ? $q->total_materials_cost / $q->order_qty : 0;
             // if (request()->criteria != 1)
-            $q->material_cost_per_unit_ship = $request->criteria != 1 && $q->ship_qty > 0 ? round($q->total_materials_cost / $q->ship_qty,2) : 0;
+            $q->material_cost_per_unit_ship = $request->criteria != 1 && $q->ship_qty > 0 ? number_format($q->total_materials_cost / $q->ship_qty,4,'.','') : 0;
         
             $q->material_cost_per_unit_production = $request->criteria == 1 && $q->sewing_qty > 0 ? $q->total_materials_cost / $q->sewing_qty : 0;
 
@@ -1125,8 +1097,9 @@ class CostOfMaterialReportController extends Controller
             $q->order_cm_per_unit = $q->post_cm;
             $q->total_order_cm = $q->order_cm_per_unit * $q->order_qty;
             // $q->ship_cm_per_unit = $q->post_cm;
-            $q->ship_cm_per_unit = round($q->ship_unit_price - $q->material_cost_per_unit_ship,2);
-            $q->total_ship_cm = $q->ship_cm_per_unit*$q->ship_qty;
+            // dd($q->ship_unit_price,$q->material_cost_per_unit_ship);
+            $q->ship_cm_per_unit = number_format($q->ship_unit_price - $q->material_cost_per_unit_ship,4,'.','');
+            $q->total_ship_cm = number_format($q->ship_cm_per_unit*$q->ship_qty,4,'.','');
             // $q->total_order_cm = $q->order_value - $q->total_materials_cost;
             // $q->order_cm_per_unit = $q->order_qty > 0 ? $q->total_order_cm / $q->order_qty : 0;
 

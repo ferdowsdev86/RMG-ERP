@@ -2077,8 +2077,8 @@ class ChallanController extends Controller
                 )
                 ->where(function ($query) {
                     $query->whereDate('challan_date', date('Y-m-d'))
-                        ->orWhereDate('gate_sent_at', date('Y-m-d'))
-                        ->orWhereDate('gate_receive_at', date('Y-m-d'));
+                        ->orWhereDate('gate_sent_at','>=', date('Y-m-d',strtotime('-1 day')))
+                        ->orWhereDate('gate_receive_at','>=', date('Y-m-d',strtotime('-1 day')));
                 })
                 ->where(function ($query) use ($unitId) {
                     $query->where('unit_id', $unitId)
@@ -2086,6 +2086,7 @@ class ChallanController extends Controller
                 })
                 // ->where('ship_mode_id', 12)
                 ->where('challan_type', 2)
+                ->whereIn('wash_type',[1,2,3])
                 ->orderByRaw('CASE WHEN gate_sent_at IS NULL OR gate_receive_at IS NULL THEN 0 ELSE 1 END')
                 ->orderByDesc('id')
                 ->get();
@@ -2160,6 +2161,7 @@ class ChallanController extends Controller
                       ->orWhereIn('to_unit_id', [2,8,17]);
                 })
                 ->where('challan_type', 2)
+                ->whereIn('wash_type',[1,2,3])
                 ->get();
 
             // ---------------- COUNTS ----------------

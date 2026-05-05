@@ -270,10 +270,10 @@
                                                                 <td class="bg-purple-light text-right">{{ numberFormat(item.pre_cm_production, 2, '.', ',') }}</td>
                                                             </template>
                                                             
-                                                            <td class="bg-skyblue-light text-right">{{ numberFormat(item.post_fabric_cost, 2, '.', ',') }}</td>
-                                                            <td class="bg-skyblue-light text-right">{{ numberFormat(item.post_accessories_cost, 2, '.', ',') }}</td>
-                                                            <td class="bg-skyblue-light text-right" :title="`Rate: ${item.value_added_cost}`">{{ numberFormat(item.value_added_cost_ship, 2, '.', ',') }}</td>
-                                                            <td class="bg-skyblue-light text-right" :title="`Rate: ${item.other_cost}`">{{ numberFormat(item.other_cost_ship, 2, '.', ',') }}</td>
+                                                            <td class="bg-skyblue-light text-right">{{ item.post_fabric_cost }}</td>
+                                                            <td class="bg-skyblue-light text-right">{{ item.post_accessories_cost }}</td>
+                                                            <td class="bg-skyblue-light text-right" :title="`Rate: ${item.value_added_cost}`">{{ item.value_added_cost_ship }}</td>
+                                                            <td class="bg-skyblue-light text-right" :title="`Rate: ${item.other_cost}`">{{ item.other_cost_ship }}</td>
                                                             <td class="bg-skyblue-light text-right">{{ item.pre_wash_cost }}</td>
                                                             <td class="bg-skyblue-light text-right" :title="`Rate: ${item.stone_cost}`">{{ item.stone_cost_ship }}</td>
                                                             <td class="bg-skyblue-dark text-right">{{ item.total_materials_cost }}</td>
@@ -289,8 +289,8 @@
                                                             <td class="bg-yellow-light text-right">{{ numberFormat(item.order_cm_per_unit, 2, '.', ',') }}</td>
 
                                                             <template v-if="fields.criteria != 1">
-                                                                <td class="bg-green-light text-right">{{ numberFormat(item.total_ship_cm, 2, '.', ',') }}</td>
-                                                                <td class="bg-green-light text-right">{{ numberFormat(item.ship_cm_per_unit, 2, '.', ',') }}</td>
+                                                                <td class="bg-green-light text-right">{{ item.total_ship_cm }}</td>
+                                                                <td class="bg-green-light text-right">{{ item.ship_cm_per_unit }}</td>
                                                             </template>
                                                             <template v-else>
                                                                 <td class="bg-green-light text-right">{{ numberFormat(item.total_production_cm, 2, '.', ',') }}</td>

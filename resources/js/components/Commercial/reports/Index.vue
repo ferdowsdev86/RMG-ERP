@@ -2758,6 +2758,7 @@ export default {
                         { sl: 19, name: "po_no" },
                         { sl: 20, name: "status" },
                         { sl: 21, name: "post_cm" },
+                        { sl: 21, name: "ship_cm" },
                         { sl: 22, name: "ship_qty" },
                         { sl: 23, name: "ship_value" },
                         { sl: 24, name: "po_qty" },

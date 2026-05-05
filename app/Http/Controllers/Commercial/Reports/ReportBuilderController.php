@@ -4211,7 +4211,49 @@ class ReportBuilderController extends Controller
         ->orderBy('f.file_no','asc')
         ->orderBy('e.invoice_no','asc')
         ->get();
-        // dd(collect($po_list)->sum('order_qty'));
+        $orderIds = $po_list->pluck('order_id')->unique()->filter()->toArray();
+        $orderBomCostingBooking = DB::table('mr_order_entry as o')
+            ->join('mr_order_bom_costing_booking as bom','bom.order_id','o.order_id')
+            ->leftJoin('mr_cat_item as i', 'bom.mr_cat_item_id', 'i.id')
+            ->whereIn('o.order_id', $orderIds)
+            ->selectRaw("o.order_id,o.order_qty,bom.id as bom_id,bom.post_price,bom.mr_material_category_mcat_id as cat_id,COALESCE(i.ref_item,'others') as ref_item")
+            ->get();
+        $OrderWisePreCostingFabricAccessoriesUnitPrice = $orderBomCostingBooking->groupBy('order_id')->map(function($q){
+            $order_qty = $q->first()->order_qty;
+            return [
+                'fabric' => $order_qty > 0 ? $q->whereIn("ref_item",['fabric','pocketing','interlining'])->sum('post_price') : 0,
+                'accessories' => $order_qty > 0 ? $q->whereNotIn("ref_item",['fabric','pocketing','interlining'])->sum('post_price') : 0
+            ];
+        })->toArray();
+        $valueAddedCosts = DB::table("mr_order_operation_n_cost")
+            ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(post_price) as price"))
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->where('opr_type', 2)
+            ->where('mr_operation_opr_id', 11)
+            ->groupBy('mr_order_entry_order_id')
+            ->pluck('price','order_id')
+            ->toArray();
+        $stoneOprCost = DB::table("mr_order_operation_n_cost")
+            ->select("mr_order_entry_order_id as order_id", DB::raw("SUM(post_price) as price"))
+            ->whereIn('mr_order_entry_order_id', $orderIds)
+            ->where('opr_type', 2)
+            ->where('mr_operation_opr_id', 16)
+            ->groupBy('mr_order_entry_order_id')
+            ->pluck('price','order_id')
+            ->toArray();
+        $orderPreCmAndPostCm = DB::table('mr_order_entry as o')
+            ->leftJoin('mr_order_operation_n_cost as wash_cost', function ($join) {
+                $join->on('wash_cost.mr_order_entry_order_id', '=', 'o.order_id')
+                    ->where('wash_cost.mr_operation_opr_id', '=', 9); //Wash Operation
+            })
+            ->whereIn('o.order_id', $orderIds)
+            ->select(
+                'o.order_id',
+                DB::raw("IFNULL(wash_cost.post_price,0) as wash_unit_price"),
+                 )
+            ->groupBy('o.order_id')
+            ->pluck('wash_unit_price','order_id')
+            ->toArray();
         $osOrdIds = collect($po_list)->where('os_status', 1)->pluck('order_id')->unique();
         $gslUnit = [];
         if(count($osOrdIds) > 0) {
@@ -4241,7 +4283,8 @@ class ReportBuilderController extends Controller
         })->all();
         $getSeason = season_by_id();
         $units = [1=>'MBM',2=>'CEIL',3=>'AQL', 16=>'GSL'];
-        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info, $getSeason, $gslUnit, $units){
+      
+        $po_list = collect($po_list)->map(function($q) use ($hs_codes,$packing_info, $getSeason, $gslUnit, $units,$OrderWisePreCostingFabricAccessoriesUnitPrice,$valueAddedCosts,$orderPreCmAndPostCm,$stoneOprCost){
             if($q->buyer_id == 51)
             {
                 $q->garment_description = isset($packing_info[$q->po_id]) ? implode(', ',collect($packing_info[$q->po_id])->map(function($g) use ($q){
@@ -4260,10 +4303,27 @@ class ReportBuilderController extends Controller
             }
 
             if($q->after_discount_ship_value > 0)
-                {
-                    $q->discount_fob = round($q->after_discount_ship_value/$q->ship_qty,2);
-                }
+            {
+                $q->discount_fob = number_format($q->after_discount_ship_value/$q->ship_qty,4,'.','');
+            }else{
+                $q->discount_fob= number_format($q->actual_fob,4,'.','');
+            }
 
+            $fabric_unit_price = $OrderWisePreCostingFabricAccessoriesUnitPrice[$q->order_id]['fabric'] ?? 0;
+            $fabric_cost = number_format($fabric_unit_price * $q->ship_qty,4,'.','');
+            $accessories_unit_price = $OrderWisePreCostingFabricAccessoriesUnitPrice[$q->order_id]['accessories'] ?? 0;
+            $accessories_cost = number_format($accessories_unit_price * $q->ship_qty,4,'.','');
+            $value_added_unit_price = $valueAddedCosts[$q->order_id] ?? 0;
+            $value_added_cost = number_format($value_added_unit_price * $q->ship_qty,4,'.','');
+            $wash_unit_price = $orderPreCmAndPostCm[$q->order_id] ?? 0;
+            $wash_cost =  number_format($wash_unit_price * $q->ship_qty,4,'.','');
+            $stone_unit_price = $stoneOprCost[$q->order_id] ?? 0;
+            // dd($fabric_unit_price,$accessories_unit_price,$value_added_unit_price,$wash_unit_price,$stone_unit_price);
+            $stone_cost =  number_format($stone_unit_price * $q->ship_qty,4,'.','');
+            $total_materials_cost = number_format($fabric_cost + $accessories_cost + $value_added_cost + $wash_cost + $stone_cost,4,'.','');
+            $per_unit_material_price = number_format($total_materials_cost/$q->ship_qty,4,'.','');
+            // dd($q->discount_fob,$per_unit_material_price);
+            $q->ship_cm = number_format($q->discount_fob -  $per_unit_material_price,4,'.','');
             if($q->hs_code_id)
             {
                 $hscodes = explode(',',$q->hs_code_id);

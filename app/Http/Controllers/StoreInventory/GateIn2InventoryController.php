@@ -9677,8 +9677,12 @@ class GateIn2InventoryController extends Controller
                 if($stInv->remaining_qty <= 0){
                     continue;
                 }
-                if(in_array($roll_no, $this->laysheetRolls) || $stInv->buyer_id != $order['mr_buyer_b_id']){
+                if(in_array($roll_no, $this->laysheetRolls) || $stInv->buyer_id != $order['mr_buyer_b_id'] || $stInv->issued_qty > 0){
                     $new_roll_no = (int) ($roll_no . '01');
+                    if(StInventory::where('roll',$new_roll_no)->exists())
+                    {
+                        $new_roll_no = (int) ($new_roll_no.'011');
+                    }
                     $newRolls[] = $new_roll_no;
                     $new_stInv = $stInv->replicate();
                     $new_stInv->order_id = $order_id;
@@ -9694,8 +9698,6 @@ class GateIn2InventoryController extends Controller
                     $new_stInv->created_at = now();
                     $new_stInv->created_by = auth()->user()->id;
                     $new_stInv->save();
-
-                    
 
                     $fcrData = $fabricColorRollsBeforeUpdateData[$roll_no] ?? null;
                     if($fcrData){

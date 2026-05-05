@@ -258,7 +258,7 @@ class SupplierPaymentService
                 $bill->bill_id =  $item->bill_type == 'po-advance' ? null : (isset($item->bill) ? $item->bm_id : null);
                 $bill->bill_no =  $item->bill_type == 'po-advance' ? $item->relPurchaseOrder->reference_no : (isset($item->bill) ? $item->bill->bill_no : null);
                 $bill->bill_date =  $item->bill_type == 'po-advance' ? date('d-M-Y',strtotime($item->pay_date)) : (isset($item->bill) ? date('d-M-Y',strtotime($item->bill->bill_date)) : null);
-                $bill->po_amount =  $item->relPurchaseOrder->gross_price;
+                $bill->po_amount =  number_format($item->relPurchaseOrder->gross_price, 2, '.', '');
                 $bill->sub_total_amount = $item->sub_total_amount;
                 $bill->vat = number_format($vat_amount, 2, '.', '') ?? 0;                
                 $bill->tax_pct = $tax_pct;

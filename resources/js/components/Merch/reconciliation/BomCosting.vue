@@ -254,7 +254,8 @@
                                             <td></td>
                                             <td colspan="3"></td>
                                             <td class="text-right">
-                                                <input type="text" v-model="summary.extra.post_cost[`post_${key}`]" style="text-align: right;">
+                                                <!-- <input type="text" v-model="summary.extra.post_cost[`post_${key}`]" style="text-align: right;"> -->
+                                                <b>{{ value }}</b>
                                             </td>
                                             <td colspan="4"></td>
                                         </tr>
@@ -380,6 +381,7 @@
                 summary:{},
                 pi_summary:{},
                 sp_costing:[],
+                sp_costing_all:[],
             }
         },
         created() {
@@ -440,7 +442,8 @@
                         setTimeout(function () {
                             self.resultData = response.data.values;
                             self.summary = response.data.summary;
-                            self.sp_costing = response.data.special_operations;
+                            self.sp_costing = response.data.special_operations_material;
+                            self.sp_costing_all = response.data.special_operations;
                             self.postCmCalculator();
                             self.loader = false;
                         }, 1000);
@@ -542,7 +545,8 @@
                 const totalFobValue = this.summary.agent_fob * orderQty; 
                 const postCalCM = parseFloat((totalFobValue-matPostTotalValue)/orderQty).toFixed(4);
                 // 
-                const materialFob = fabricCost + trimsCost + spCosting + extraCosting;
+                // const materialFob = fabricCost + trimsCost + spCosting + extraCosting;
+                const materialFob = fabricCost + trimsCost + spCosting;
                 let sellingFob = Number(this.summary.selling_fob || 0);
                 // Buyer commission
                 let sellBuyerCommission = 0;
@@ -562,7 +566,7 @@
                 // console.log(fabricCost)
                 // console.log(trimsCost)
                 // console.log(spCosting)
-                // console.log(extraCosting)
+                // console.log(sellingFob)
                 this.post_cm = (sellingFob - materialFob).toFixed(4);
 
                 // Build pi_summary

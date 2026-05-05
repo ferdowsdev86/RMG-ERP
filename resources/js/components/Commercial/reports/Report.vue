@@ -4542,7 +4542,7 @@ export default {
             getData: [],
             numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob',
             'discount_fob','pkg','qty','gross_weight','net_weight','cbm','value','ram','epp_charge','insurance_charge',
-            'fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate','lc_value','consignment_value','acceptance_value','paid_amount','actual_value'],
+            'fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate','lc_value','consignment_value','acceptance_value','paid_amount','actual_value','post_cm','ship_cm'],
             center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date',
             'exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date',
             'assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date',

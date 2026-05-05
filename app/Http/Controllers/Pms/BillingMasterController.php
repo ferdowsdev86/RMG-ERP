@@ -37,6 +37,36 @@ class BillingMasterController extends BaseController
 
     public function index()
     {
+        $qry = SupplierPayment::where('bill_type', 'po-advance')
+        ->where('paid_amount', '>', 0)
+        ->select(
+            'purchase_order_id as po_id',
+            DB::raw("sum(total_amount) as adv_amount")
+        )
+        ->groupBy('purchase_order_id')
+        ->orderBy('po_id', 'desc')
+        ->get()
+        ->keyBy('po_id');
+        $bms = BillingMaster::whereIn('status', ['2', '4', '5'])
+        ->whereIn('payment_status', ['0','1'])
+        ->where('agingable_amount', 0)
+        ->where('aging_flag', 0)
+        ->select('id', 'po_id', 'bill_amount')
+        ->orderBy('po_id', 'desc')
+        ->get();
+        foreach($bms as $bms_ftc){
+            if(isset($qry[$bms_ftc->po_id])){
+                $agingable_amount = $bms_ftc->bill_amount - $qry[$bms_ftc->po_id]['adv_amount'];
+                if($agingable_amount > 0){
+                    $upd = BillingMaster::find($bms_ftc->id);
+                    $upd->agingable_amount = $agingable_amount;
+                    $upd->aging_flag = 1;
+                    $upd->update();
+                }
+            }
+        }
+        return 3;
+        
         if(auth()->user()->canany(['Bill List']))
         {
             $data['title'] = 'Bill List';

@@ -4108,6 +4108,7 @@ class ReportBuilderController extends Controller
         $po_list = DB::table('mbmcomm.export_child_po_info as a')
         ->leftJoin('mr_order_entry as o', 'a.mr_order_entry_order_id', '=', 'o.order_id')
         ->leftJoin('mr_style as st', 'o.mr_style_stl_id', '=', 'st.stl_id')
+        ->leftjoin('mr_garment_type as gmt', 'st.gmt_id', '=', 'gmt.gmt_id')
         ->leftJoin('mr_brand as br', 'st.mr_brand_br_id', '=', 'br.br_id')
         ->leftJoin('mr_order_bom_other_costing as bom', 'o.order_id', '=', 'bom.mr_order_entry_order_id')
         ->join('mr_purchase_order as d', 'a.mr_purchase_order_id', '=', 'd.po_id')
@@ -4135,7 +4136,7 @@ class ReportBuilderController extends Controller
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%d-%b-%y') as actual_ex_fty"),
             DB::raw("DATE_FORMAT(d.po_ex_fty,'%b-%Y') as po_delivery_month"),
             DB::raw("CASE WHEN e.finance_vessel_sail IS NOT NULL THEN DATE_FORMAT(e.finance_vessel_sail,'%d-%b-%y') ELSE '' END as finance_vessel_sail"),
-            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'e.item','st.stl_no as style','a.garment_description','bom.post_cm',
+            DB::raw("DATE_FORMAT(e.vessel_sail,'%d-%b-%y') as vessel_sail"),'gmt.gmt_name as item','st.stl_no as style','a.garment_description','bom.post_cm',
             'o.order_code as order_no', 'o.os_status','o.order_status as status','o.mr_season_se_id','o.unit_id as contract_unit_id', 'o.prod_unit','o.order_id', 'o.order_qty',
             'd.po_no','a.inv_qty as ship_qty','a.value as ship_value','d.po_qty',
             DB::raw("REPLACE(FORMAT((d.po_qty * a.unit_price),2),',','') as po_value"),

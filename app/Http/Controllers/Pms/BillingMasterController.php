@@ -614,6 +614,8 @@ class BillingMasterController extends BaseController
     {
 
         $data['status'] = 'error';
+        $data['advance_paid'] = poAdvance($po_id)['advance'];
+        // dd($data['advance_paid']);
         $purchaseOrder = PurchaseOrder::with(['amends' => function ($query) use ($request) {
             if (!empty($request->amend_id)) {
                 $query->where('id', $request->amend_id);

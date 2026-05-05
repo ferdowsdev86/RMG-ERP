@@ -97,11 +97,11 @@ class Kernel extends ConsoleKernel
         $schedule->job(new PoShortCuttingMonitoringEmail())
         ->weeklyOn(3, '7:40');
 
-        $schedule->command('snapshot:monthly-receivable-report')
-            ->monthlyOn(3, '22:45');
+        // $schedule->command('snapshot:monthly-receivable-report')
+        //     ->monthlyOn(3, '22:45');
 
-        $schedule->command('snapshot:monthly-receivable-report')
-            ->monthlyOn(18, '22:45');
+        // $schedule->command('snapshot:monthly-receivable-report')
+        //     ->monthlyOn(18, '22:45');
 
         // $schedule->command('npt:dispatch-electrical-head-email')->everyMinute();
         // $schedule->command('npt:dispatch-factory-head-email')->everyMinute();

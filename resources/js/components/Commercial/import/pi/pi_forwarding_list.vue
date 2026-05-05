@@ -3,7 +3,7 @@
         <div class="panel panel-info">
             <div class="panel-body">
                 <div class="row">
-                    <div class="col-sm-12 col-md-4">
+                    <div class="col-sm-12 col-md-3">
                         <div class="btn-group" role="group">
                             <button id="per-page-dropdown" type="button"
                                 class="btn btn-outline-primary btn-sm dropdown-toggle" data-toggle="dropdown"
@@ -19,7 +19,7 @@
                         <a href="javascript:void(0)" @click.prevent="refreshTable" class="btn btn-primary btn-sm ml-2">
                             <i class="la la-refresh"></i> Refresh </a>
                     </div>
-                    <div class="col-sm-12 col-md-6">
+                    <div class="col-sm-12 col-md-7">
                         <div class="d-flex gap-3 flex-wrap">
                             <div
                                 class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
@@ -51,6 +51,12 @@
                                     v-model="search_fields.pending_audit">
                                 <label class="custom-control-label" for="customCheck-5">Pending Audit</label>
                             </div>
+                            <div
+                                class="custom-control custom-checkbox custom-checkbox-color-check custom-control-inline">
+                                <input type="checkbox" class="custom-control-input bg-warning me-1" id="customCheck-6"
+                                    v-model="search_fields.pending_btb">
+                                <label class="custom-control-label" for="customCheck-6">Pending BTB</label>
+                            </div>
                             <a href="javascript:void(0)" class="btn btn-primary btn-sm ml-2" @click="searchPI"> <i
                                     class="las la-search"></i> Search </a>
                         </div>
@@ -76,19 +82,27 @@
                                             <th class="text-center table-title"
                                                 v-for="(column, index) in options.columns" v-if="column.isVisible"
                                                 :key="index">
-                                                {{ column.title }}
+                                                 <template v-if="index == 1">
+                                                    <input type="text" name="filter" id="pi_no" v-model.lazy="options.filter.pi_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;min-width: 150px;" />
+                                                </template>
+                                                 <template v-else-if="index == 2">
+                                                    <input type="text" name="filter" id="sup_name" v-model.lazy="options.filter.sup_name" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;min-width: 150px;" />
+                                                </template>
+                                                 <template v-else-if="index == 3">
+                                                    <input type="text" name="filter" id="file_no" v-model.lazy="options.filter.file_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;min-width: 100px;" />
+                                                </template>
+                                                 <template v-else-if="index == 15">
+                                                    <input type="text" name="filter" id="lc_no" v-model.lazy="options.filter.lc_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;min-width: 150px;" />
+                                                </template>
+                                                 <template v-else-if="index == 16">
+                                                    <input type="text" name="filter" id="consignment_no" v-model.lazy="options.filter.consignment_no" class="form-control" autocomplete="off" :placeholder="column.title" style="background: white;min-width: 150px;" />
+                                                </template>
+                                                <template v-else>
+                                                    {{ column.title }}
+                                                </template>
+                                                
 
-                                                <!-- <template v-if="column.orderable">
-                                                    <span class="pull-right cursor-pointer" v-if="options.request.orderDir === 'asc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                        &#8595;
-                                                    </span>
-                                                    <span class="pull-right cursor-pointer" v-else-if="options.request.orderDir === 'desc' && options.request.orderBy === column.key" @click.prevent="orderable(column)">
-                                                        &#8593;
-                                                    </span>
-                                                    <span class="pull-right cursor-pointer" v-else @click.prevent="orderable(column)">
-                                                        &#8593; &#8595;
-                                                    </span>
-                                                </template> -->
+                                               
                                             </th>
                                         </tr>
                                     </thead>
@@ -535,34 +549,6 @@
                 </v-card>
             </v-dialog>
         </v-app>
-        <!-- <v-dialog v-model="dialog" persistent max-width="500px">
-            <v-card>
-                <v-card-title class="modal-card-title">
-                    <h6>Return to Merchandiser</h6>
-                    <v-spacer></v-spacer>
-                    <button type="button" class="close" @click="dialog = false">
-                        <i class="fa fa-times"></i>
-                    </button>
-                </v-card-title>
-
-                <v-card-text class="card-padding">
-                    <v-container>
-                        <div class="form-group has-required has-float-label">
-                            <textarea rows="3" v-model="inputField.comment" class="form-control"
-                                autocomplete="off"></textarea>
-                            <label for="comment">Comment</label>
-                        </div>
-                    </v-container>
-                </v-card-text>
-                <v-card-actions>
-                    <v-spacer></v-spacer>
-
-                    <v-btn color="cyan darken-1" style="color: white" @click="returnToMerch">
-                        Return
-                    </v-btn>
-                </v-card-actions>
-            </v-card>
-        </v-dialog> -->
 
         <div v-if="audit.modalDisplay" class="modal fade show" id="exampleModal" tabindex="-1"
             aria-labelledby="exampleModalLabel" aria-modal="true" role="dialog" style="display: block;">
@@ -691,7 +677,10 @@ export default {
             search_fields: {
                 fabric: false,
                 accessories: false,
+                chemical: false,
+                machinaries: false,
                 pending_audit: false,
+                pending_btb: false,
             },
             fieldsEdit: {
                 name: "",
@@ -851,6 +840,22 @@ export default {
                         textAlign: 'center',
                     },
                     {
+                        title: "LC No.",
+                        type: "text",
+                        key: "lc_no",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: 'center',
+                    },
+                    {
+                        title: "Consignment No.",
+                        type: "text",
+                        key: "consignment_no",
+                        isVisible: true,
+                        orderable: false,
+                        textAlign: 'center',
+                    },
+                    {
                         title: "Generated By",
                         type: "text",
                         key: "created_by",
@@ -890,7 +895,13 @@ export default {
                     pdf: "",
                     print: "",
                 },
-                filter: {},
+                filter: {
+                    pi_no:null,
+                    sup_name:null,
+                    file_no:null,
+                    lc_no:null,
+                    consignment_no:null,
+                },
             },
             audit: {
                 btnLoader: false,
@@ -925,7 +936,19 @@ export default {
         "options.request.search": function () {
             this.getListData();
         },
-        "options.filter.lc_code": function () {
+        "options.filter.lc_no": function () {
+            this.getListData();
+        },
+        "options.filter.pi_no": function () {
+            this.getListData();
+        },
+        "options.filter.sup_name": function () {
+            this.getListData();
+        },
+        "options.filter.file_no": function () {
+            this.getListData();
+        },
+        "options.filter.consignment_no": function () {
             this.getListData();
         },
         "options.filter.file_id": function () {
@@ -1122,16 +1145,22 @@ export default {
             window.open(url, "_blank", "height=600,width=800");
         },
         refreshTable() {
+            this.audit = {
+                btnLoader: false,
+                modalDisplay: false,
+                auditable: null,
+                rejectionNote: null,
+                piInfo: [],
+                pi_approve: false,
+                pi_reject: false
+            };
             this.options.request.search = "";
             for (let keyIndex in this.options.filter) {
                 if (this.options.filter.hasOwnProperty(keyIndex)) {
-                    if (keyIndex === "status") {
-                        this.options.filter[keyIndex] = 1;
-                    } else {
-                        this.options.filter[keyIndex] = "";
-                    }
+                    this.options.filter[keyIndex] = "";
                 }
             }
+            this.getListData();
         },
         orderable(column) {
             if (this.defaultOrder === "") {

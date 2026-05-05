@@ -177,7 +177,10 @@
                                 <div class="panel">
                                     <div class="panel-body pl-0 pr-0">
                                         <div class="table-responsive"  style="max-height: calc(100vh - 190px)">
-                                            <h4 class="text-center fwb">Requisition For: {{ requisition_data.requisition_category }}, {{ requisition_data.item_name }}</h4>
+                                            <h4 class="text-center fwb">Requisition For: {{ requisition_data.requisition_category }}
+                                            (
+                                                {{ requisition_data.requisition_for == '2'?'Relaxation':'Regular'}}
+                                            ), {{ requisition_data.item_name }}, </h4>
                                             <h4 class="text-center fwb">Cutting Extra: {{ requisition_data.cutting_percentage }}%</h4>
                                             <div class="row">
                                                 <div class="col">

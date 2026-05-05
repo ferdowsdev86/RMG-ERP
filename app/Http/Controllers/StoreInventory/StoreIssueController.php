@@ -3761,7 +3761,7 @@ class StoreIssueController extends Controller
 
     public function issueOrdPendingSave(Request $request)
     {
-
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $ordClrExp = explode('-', $request->ord_clr);
@@ -3772,6 +3772,22 @@ class StoreIssueController extends Controller
                     'type' => 'error',
                     'message' => 'Something wrong, please reload the page and try again'
                 ];
+            }
+            if(empty($request->token) || $request->token == null) {
+                return [
+                    'type' => 'error',
+                    'message' => 'Token mismatch, please reload and try again'
+                ];
+            }
+            $checkIssueToken = DB::table('mbm_store_inventory.st_issue')
+                ->where('token_key', $request->token)
+                ->where('unit_id', $ordClrExp[0])
+                ->lockForUpdate()
+                ->exists();
+
+            if ($checkIssueToken) {
+                DB::rollBack();
+                return ['type' => 'error', 'message' => 'Duplicate issue detected, please reload and try again'];
             }
             $isBulk = in_array((int) $ordClrExp[5], [2, 5]);
 
@@ -4079,8 +4095,9 @@ class StoreIssueController extends Controller
                 'sewing_floor_id' => $request->sewing_floor ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
+                'token_key' => $request->token
             ];
-            
+
             $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
 
             $issueRollData = [];

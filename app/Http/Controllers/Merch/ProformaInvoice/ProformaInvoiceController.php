@@ -3525,8 +3525,17 @@ class ProformaInvoiceController extends Controller
             "bcb.precost_unit_price",
             "bcb.precost_value",
             "bcb.uom as pre_uom",
-            DB::raw('((bcb.consumption/100)*bcb.extra_percent)+bcb.consumption AS unit_consumption'),
-            DB::raw('(bcb.precost_unit_price * ((bcb.consumption*bcb.extra_percent)/100 + bcb.consumption)) AS unit_costing_price')
+            DB::raw('
+                COALESCE(bcb.consumption, 0) + 
+                ((COALESCE(bcb.consumption, 0) / 100) * COALESCE(bcb.extra_percent, 0)) 
+                AS unit_consumption
+            '),
+            DB::raw('
+                COALESCE(bcb.precost_unit_price, 0) *
+                COALESCE(bcb.consumption, 0) *
+                (1 + COALESCE(bcb.extra_percent, 0) / 100)
+                AS unit_costing_price
+            ')
         ]);
 
         $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');

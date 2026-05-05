@@ -143,6 +143,84 @@ class PurchaseController extends BaseController
     public function po_audit_data(Request $e)
     {
         // DB::enableQueryLog();
+        // $qry = DB::table('pms.billing_master as bm')
+        // ->join('pms.purchase_orders as po', 'po.id', 'bm.po_id')
+        // ->join('pms.goods_received_notes as grn', 'grn.purchase_order_id', 'po.id')
+        // ->join('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
+        // ->join('users as cr', 'cr.id', 'po.created_by')
+        // ->leftJoin('users as usr', 'usr.id', 'po.verify_by')
+        // ->leftJoin(DB::raw('(
+        //     SELECT po_id, MAX(amend_no) as max_amend_no
+        //     FROM pms.purchase_order_amends
+        //     GROUP BY po_id
+        // ) as latest_amend'), 'latest_amend.po_id', '=', 'po.id')
+        // ->leftJoin('pms.purchase_order_amends as poa', function($join) {
+        //     $join->on('poa.po_id', '=', 'po.id')
+        //         ->on('poa.amend_no', '=', 'latest_amend.max_amend_no');
+        // })
+        // ->leftJoin('pms.purchase_order_items as poi', 'poi.po_id', '=', 'po.id')
+        // ->select(
+        //     'po.id',
+        //     'po.reference_no',
+        //     DB::raw('COALESCE(poa.total_price, po.total_price) as total_price'),
+        //     DB::raw('
+        //         CASE 
+        //             WHEN po.vat_percentage THEN po.vat_percentage ELSE MIN(poi.vat_percentage)
+        //         END as vat_percentage
+        //     '),
+        //     DB::raw('CASE WHEN MIN(poi.vat_percentage) = MAX(poi.vat_percentage) THEN true ELSE false END as is_all_vat_same'),
+        //     // 'po.vat',
+        //     DB::raw('COALESCE(poa.vat, po.vat) as vat'),
+        //     'po.tax_percentage',
+        //     'po.tax',
+        //     'po.po_date',
+        //     'po.verify_at',
+        //     'po.compliance_status',
+        //     'u.hr_unit_short_name as unit',
+        //     'usr.name as verifiedby',
+        //     'cr.name as createdBy',
+        //     'bm.status as audit_stage',
+        //     'bm.invoice_file',
+        //     'bm.invoice_file as g_invoice',
+        //     'bm.vat_file as g_vat',
+        //     'grn.challan_file as g_challan',
+        //     'po.bill_status',
+        //     'po.vat_compliance'
+        // )
+        // ->when($e->unit_id, function($q) use ($e){
+        //     $q->whereIn('po.hr_unit_id', $e->unit_id);
+        // })
+        // ->when($e->po_created_by, function($q) use ($e){
+        //     $q->where('bm.created_by', $e->po_created_by);
+        // })
+        // ->when($e->po_ref_no, function ($q) use ($e) {
+        //     $q->where('po.reference_no', 'like', '%' . $e->po_ref_no . '%');
+        // })
+        // ->when($e->bill_no, function($q) use ($e){
+        //     $q->where('bm.bill_no', $e->bill_no);
+        // })
+        // ->when($e->from_date, function($q) use ($e){
+        //     $q->whereDate('bm.created_at', $e->from_date);
+        // })
+        // ->whereIn('bm.verify_status', [$e->audited])
+        // ->when($e->from_date && $e->to_date, function($q) use ($e) {
+        //     $q->whereBetween(DB::raw('COALESCE(bm.created_at, po.po_date)'), [
+        //         $e->from_date . ' 00:00:01',
+        //         $e->to_date . ' 23:59:59'
+        //     ]);
+        // })
+        // ->latest()
+        // ->orderBy('bm.status', 'desc');
+        // if($e->per_page == 'All' && $qry->count() > 0) {
+        //     $per_page = $qry->count();
+        // } else if ($e->per_page == 'All' && $qry->count() == 0) {
+        //     $per_page = 1;
+        // } else {
+        //     $per_page = $e->per_page;
+        // }
+        // $qry = $qry->paginate($per_page);
+        // return new QueryBuilderBaseDataTableCollection($qry);
+
         $qry = DB::table('pms.purchase_orders as po')
         ->leftJoin('hr_unit as u', 'u.hr_unit_id', 'po.hr_unit_id')
         ->leftJoin('users as cr', 'cr.id', 'po.created_by')
@@ -240,8 +318,8 @@ class PurchaseController extends BaseController
                 $po->bill_vat_amount = $bill->sum('vat_amount');
                 $po->bill_tax_amount = $bill->sum('tax_amount');
                 $po->bill_exclude_vat = $bill->sum('sub_total_amount');
-                $vat_comp = $po->vat_compliance == 1 ? $po->bill_vat_amount : 0;
-                $po->payable = number_format($po->bill_amount - $vat_comp - $po->bill_tax_amount);
+                // $vat_comp = $po->vat_compliance == 1 ? $po->bill_vat_amount : 0;
+                // $po->payable = number_format($po->bill_amount - $vat_comp - $po->bill_tax_amount);
             }
 
             return $po;

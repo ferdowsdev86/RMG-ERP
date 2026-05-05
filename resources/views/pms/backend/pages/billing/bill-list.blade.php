@@ -173,7 +173,7 @@
                 <input type="hidden" value="" name="append_id" class="append_id">
                 <div class="modal-body">
                     <div class="row">
-                        <div class="col-md-4">
+                        <div class="col-md-3">
                             <input type="hidden" name="id" id="bill_id" />
                             <div class="form-group has-float-label">
                                 <div class="input-group input-group-md mb-3 d- attribute-active po-list">
@@ -185,6 +185,12 @@
                                 </div>
                                 <input type="text" class="form-control po-number d-none" readonly  />
                                 <label for="po_id">PO</label>
+                            </div>
+                        </div>
+                        <div class="col-md-2 d-none" id="po_advance">
+                            <div class="form-group has-float-label" style="position: relative;">
+                                <label for="advance_amount"><strong>Adv Amount</strong></label>
+                                <input type="text" id="advance_amount" class="form-control text-right" readonly disabled>
                             </div>
                         </div>
                         <div class="col-md-2">
@@ -200,7 +206,7 @@
                                 <input type="date" name="bill_date" id="bill_date" value="{{date('Y-m-d')}}" class="form-control">
                             </div>
                         </div>
-                        <div class="col-md-4" id="regular_suppliers">
+                        <div class="col-md-3" id="regular_suppliers">
                             <div class="form-group has-float-label">
                                 <label for="supplier_name"><strong>Supplier</strong></label>
                                 <input type="text" name="supplier_name" id="supplier_name" class="form-control" readonly>
@@ -208,7 +214,7 @@
                                 <input type="hidden" name="type" id="po_type" class="form-control" readonly>
                             </div>
                         </div>
-                        <div class="col-md-4 d-none" id="local_suppliers">
+                        <div class="col-md-3 d-none" id="local_suppliers">
                             <div class="form-group has-float-label">
                                 <label><strong>Supplier</strong></label>
                                 <select name="local_supplier_id" id="local_supplier_id" class="form-control rounded select2">
@@ -1252,16 +1258,16 @@ function getPoGrnList(po_id)
     const ijo_char = $('#billAttachmentForm #po_id option:selected').text();
     const amend_id = $('#billAttachmentForm #po_id option:selected').data('amend');
     if(ijo_char.substring(0, 3) === 'IJO'){
-        $("#regular_suppliers").addClass('d-none');
+        $("#regular_suppliers, #po_advance").addClass('d-none');
         $("#local_suppliers").removeClass('d-none');
         setTimeout(() => {
             $("#local_suppliers .select2").select2();
         }, 1000);
     } else {
         $("#local_suppliers").addClass('d-none');
-        $("#regular_suppliers").removeClass('d-none');
+        $("#regular_suppliers, #po_advance").removeClass('d-none');
     }
-
+    
     $('#billModal #po_type').val(type);
     let table_data = '';
     $('#billModal table tbody').empty();
@@ -1356,11 +1362,13 @@ function getPoGrnList(po_id)
                     }
                     console.log(service_po_appends);
                 }
-
+                
                 $('#billModal table.bill-modal tbody').html(table_data);
             }else{
                 $.notify('No GRN data found','error');
             }
+
+            $('#advance_amount').val(parseFloat(data.advance_paid));
         },
         error: function (xhr, ajaxOption, thrownError) {
             console.log(thrownError + '\r\n' + xhr.statusText + '\r\n' + xhr.responseText);

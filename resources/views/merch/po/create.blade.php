@@ -119,6 +119,11 @@
                 $existBuyer = [68, 47, 44, 49, 51, 159, 157, 134, 197, 203];
             @endphp
             @if(isset($order) && $order != null)
+                <div class="iq-card">
+                    <div class="iq-card-body">
+                        <h4 class="text-left"> Sales Contract No: {{ $order->sales_contract_no }}</h4>
+                    </div>
+                </div>
                 @if(auth()->user()->canany(['Manage Po']))
                 <div class="iq-accordion career-style mat-style  ">
                     @if($order->costing_status == 1 || in_array($order->order_type, [2,10]))

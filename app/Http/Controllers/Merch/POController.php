@@ -649,7 +649,14 @@ class POController extends Controller
                 toastr()->error("Order Not Found!");
                 return back();
             }
-
+            $order['sales_contract_no'] = null;
+            if((int)$order['sales_contract_id'] > 0) {
+                $order['sales_contract_no'] = DB::table('cm_sales_contract')
+                    ->select('lc_contract_no')
+                    ->where('id', $order['sales_contract_id'])
+                    ->pluck('lc_contract_no')->first()??null;
+            }
+            
             $sizeGroup = StyleSizeGroup::getSizeGroupIdStyleWise(
                 $order->style->stl_id
             );

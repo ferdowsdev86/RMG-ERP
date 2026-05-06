@@ -170,15 +170,15 @@ class ProformaInvoiceController extends Controller
     {
 
         $users = DB::table('users')->pluck('name','id');
-        $details = DB::table('cm_pi_details as cpd')
-        ->leftJoin('mr_order_entry as o', 'cpd.order_id', '=', 'o.order_id')
-        ->leftJoin('mr_cat_item as i', 'cpd.mr_cat_item_id', '=', 'i.id')
-        ->select(
-            'cpd.pi_id',
-            DB::raw("GROUP_CONCAT(DISTINCT o.order_code ORDER BY o.order_code SEPARATOR ', ') as order_code"),
-            DB::raw("GROUP_CONCAT(DISTINCT i.item_name ORDER BY i.item_name SEPARATOR ', ') as item_name")
-        )
-        ->groupBy('cpd.pi_id');
+        // $details = DB::table('cm_pi_details as cpd')
+        // ->leftJoin('mr_order_entry as o', 'cpd.order_id', '=', 'o.order_id')
+        // ->leftJoin('mr_cat_item as i', 'cpd.mr_cat_item_id', '=', 'i.id')
+        // ->select(
+        //     'cpd.pi_id',
+        //     DB::raw("GROUP_CONCAT(DISTINCT o.order_code ORDER BY o.order_code SEPARATOR ', ') as order_code"),
+        //     DB::raw("GROUP_CONCAT(DISTINCT i.item_name ORDER BY i.item_name SEPARATOR ', ') as item_name")
+        // )
+        // ->groupBy('cpd.pi_id');
         $query = DB::table("cm_pi_master as a")
             ->select(
                 "a.id",
@@ -216,14 +216,14 @@ class ProformaInvoiceController extends Controller
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date"),
                 "a.new_pi",
                 "a.management_approval_status",
-                "a.management_reject_reason",
-                 DB::raw("d.order_code"),
-                DB::raw("d.item_name")
+                "a.management_reject_reason"
+                //  DB::raw("d.order_code"),
+                // DB::raw("d.item_name")
                   
             )
-            ->leftJoinSub($details, 'd', function ($join) {
-                $join->on('d.pi_id', '=', 'a.id');
-            })
+            // ->leftJoinSub($details, 'd', function ($join) {
+            //     $join->on('d.pi_id', '=', 'a.id');
+            // })
             ->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
@@ -302,24 +302,24 @@ class ProformaInvoiceController extends Controller
                                           ->where('a.block_status', "!=", "1");
                                     }
                                     break;
-                                case 'order_code':
-                                    $q->whereExists(function ($sub) use ($value) {
-                                        $sub->select(DB::raw(1))
-                                            ->from('cm_pi_details as cpd_search')
-                                            ->join('mr_order_entry as o_search', 'cpd_search.order_id', '=', 'o_search.order_id')
-                                            ->whereColumn('cpd_search.pi_id', 'a.id')
-                                            ->where('o_search.order_code', 'LIKE', "%{$value}%");
-                                    });
-                                    break;
-                                case 'item_name':
-                                    $q->whereExists(function ($sub) use ($value) {
-                                        $sub->select(DB::raw(1))
-                                            ->from('cm_pi_details as cpd_search')
-                                            ->join('mr_cat_item as i_search', 'cpd_search.mr_cat_item_id', '=', 'i_search.id')
-                                            ->whereColumn('cpd_search.pi_id', 'a.id')
-                                            ->where('i_search.item_name', 'LIKE', "%{$value}%");
-                                    });
-                                    break;
+                                // case 'order_code':
+                                //     $q->whereExists(function ($sub) use ($value) {
+                                //         $sub->select(DB::raw(1))
+                                //             ->from('cm_pi_details as cpd_search')
+                                //             ->join('mr_order_entry as o_search', 'cpd_search.order_id', '=', 'o_search.order_id')
+                                //             ->whereColumn('cpd_search.pi_id', 'a.id')
+                                //             ->where('o_search.order_code', 'LIKE', "%{$value}%");
+                                //     });
+                                //     break;
+                                // case 'item_name':
+                                //     $q->whereExists(function ($sub) use ($value) {
+                                //         $sub->select(DB::raw(1))
+                                //             ->from('cm_pi_details as cpd_search')
+                                //             ->join('mr_cat_item as i_search', 'cpd_search.mr_cat_item_id', '=', 'i_search.id')
+                                //             ->whereColumn('cpd_search.pi_id', 'a.id')
+                                //             ->where('i_search.item_name', 'LIKE', "%{$value}%");
+                                //     });
+                                //     break;
                                 case 'status':
                                     if ($value == 'Pending') {
                                         $q->where('a.status', '0');
@@ -479,8 +479,8 @@ class ProformaInvoiceController extends Controller
                         'Booking No' => $row->booking_no,
                         'Sales Contract No' => $row->lc_contract_no,
                         'Supplier' => $suppliers[$row->mr_supplier_sup_id] ?? "",
-                        'Order No' => $row->order_code,
-                        'Item' => $row->item_name,
+                        // 'Order No' => $row->order_code,
+                        // 'Item' => $row->item_name,
                         'PI Qty' => $row->total_pi_qty,
                         'PI Value' => $row->total_pi_value,
                         'Category' => $row->pi_category,

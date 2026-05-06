@@ -112,39 +112,104 @@
                                             </tr>
                                         </tbody>
                                     </table>
-                                    <!-- <div class="col-md-12 d-flex justify-content-end" v-if="Number(gate_in_packing_status) !== 2">
-                                       
-                                        <div class="col-md-1 text-right" > -->
-
-                                       
-                                            
-                                            <div v-if="showFilterModal" class="po-modal shadow rounded bg-white border position-absolute mt-2 p-2"
-                                                style="z-index: 9999; width: 500px; right: 0;">
-                                                <!-- Search Box -->
-                                                <input type="search" class="form-control form-control-sm mb-2"  v-model.trim="searchText" placeholder="Search..." />
-
-                                                <!-- Select All -->
-                                                <div class="form-check text-left border-top-dashed pl-4">
-                                                    <input type="checkbox" class="form-check-input" id="selectAll" :checked="isAllSelected" @change="toggleSelectAll" />
-                                                    <label class="form-check-label font-weight-bold text-dark" for="selectAll">Select All</label>
-                                                </div>
-
-                                                <!-- PO List -->
-                                                <div style="max-height: 200px; overflow-y: auto;">
-                                                    <div v-for="pi in filteredItems" :key="pi.ref_id"  class="form-check filter-option text-left pl-4">
-                                                        <input type="checkbox" class="form-check-input" :id="'pi_'+pi.ref_id" v-model="selectedItems" :value="pi.ref_id">
-                                                        <label class="form-check-label font-weight-bold text-dark" :id="'pi_'+pi.ref_id">{{ pi.ref_no }}</label>
-                                                    </div>
-                                                </div>
-
-                                                <!-- Close -->
-                                                <div class="text-right mt-2 border-top-dashed pt-2">
-                                                    <button class="btn btn-sm btn-outline-success mr-3" @click="applyFilter"><i class="fa fa-check"></i>Apply</button>
-                                                    <button class="btn btn-sm btn-outline-danger" @click="showFilterModal = false"><i class="fa fa-times"></i>Close</button>
-                                                </div>
+                                    <div class="ccol-md-12 p-0 mb-2" v-if="order_details.length > 0">
+                                        <div class="card">
+                                            <div class="card-head border-dashed d-flex justify-content-between p-2">
+                                                <h4><b class="text-primary">PI Wise Order Item Details</b></h4>
+                                                <button type="button" class="btn btn-sm" :class="expand ? 'btn-danger' : 'btn-success'" @click="expand = !expand"><i :class="expand ? 'fa fa-minus-square' : 'fa fa-plus-square'"></i></button>
                                             </div>
-                                         <!-- </div>
-                                    </div> -->
+                                            <div class="card-body border-dashed p-2" style="max-height:280px;overflow: auto;" v-show="expand">
+                                                <table class="table table-bordered table-sm w-100 m-0 invoice-table">
+                                                    <thead>
+                                                        <tr class="text-center sticky-head">
+                                                            <th class="bg-primary text-white">SL</th>
+                                                            <th class="bg-primary text-white">PI NO</th>
+                                                            <th class="bg-primary text-white">Order No</th>
+                                                            <th class="bg-primary text-white">Item</th>
+                                                            <th class="bg-primary text-white">UOM</th>
+                                                            <th class="bg-primary text-white">Style</th>
+                                                            <th class="bg-primary text-white">Article</th>
+                                                            <th class="bg-primary text-white">PI Qty</th>
+                                                            <th class="bg-primary text-white">Receive Qty</th>
+                                                        </tr>
+                                                        <tr class="sticky-head2">
+                                                            <td class="text-center">
+                                                                <button type="button" class="btn btn-sm btn-outline-danger" @click="resetFilter()"><i class="fa fa-undo"></i></button>
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" class="form-control form-control-sm" v-model="order_search.ref_no"
+                                                                    placeholder="Search...">
+                                                            </td>
+                                                        
+                                                            <td>
+                                                            <input type="text" class="form-control form-control-sm" v-model="order_search.order_code"
+                                                                    placeholder="Search...">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" class="form-control form-control-sm" v-model="order_search.item_name"
+                                                                    placeholder="Search...">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" class="form-control form-control-sm" v-model="order_search.uom_name"
+                                                                    placeholder="Search...">
+                                                            </td>
+                                                        
+                                                            <td>
+                                                                <input type="text" class="form-control form-control-sm" v-model="order_search.stl_no"
+                                                                    placeholder="Search...">
+                                                            </td>
+                                                            <td>
+                                                                <input type="text" class="form-control form-control-sm" v-model="order_search.art_name"
+                                                                    placeholder="Search...">
+                                                            </td>
+                                                            <td></td>
+                                                            <td></td>
+                                                            
+                                                        </tr>
+                                                    </thead>
+                                                    <tbody>
+                                                        <tr v-for="(ord,i) in piOrderDetails" :key="i">
+                                                            <td class="text-center">{{ i + 1 }}</td>
+                                                            <td class="text-center">{{ ord.ref_no }}</td>
+                                                            <td class="text-center">{{ ord.order_code }}</td>
+                                                            <td class="text-center">{{ ord.item_name }}</td>
+                                                            <td class="text-center">{{ ord.uom_name }}</td>
+                                                            <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="ord.stl_no">{{ ord.stl_no }}</td>
+                                                            <td class="text-center" style="white-space: nowrap;overflow: hidden;text-overflow: ellipsis;max-width: 150px;" :title="ord.art_name">{{ ord.art_name }}</td>
+                                                            <td class="text-center">{{ ord.imp_qty }}</td>
+                                                            <td class="text-center">{{ ord.receive_qty }}</td>
+                                                        </tr>
+                                                            
+                                                    </tbody>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </div>    
+                                    <div v-if="showFilterModal" class="po-modal shadow rounded bg-white border position-absolute mt-2 p-2"
+                                        style="z-index: 9999; width: 500px; right: 0;">
+                                        <!-- Search Box -->
+                                        <input type="search" class="form-control form-control-sm mb-2"  v-model.trim="searchText" placeholder="Search..." />
+
+                                        <!-- Select All -->
+                                        <div class="form-check text-left border-top-dashed pl-4">
+                                            <input type="checkbox" class="form-check-input" id="selectAll" :checked="isAllSelected" @change="toggleSelectAll" />
+                                            <label class="form-check-label font-weight-bold text-dark" for="selectAll">Select All</label>
+                                        </div>
+
+                                        <!-- PO List -->
+                                        <div style="max-height: 200px; overflow-y: auto;">
+                                            <div v-for="pi in filteredItems" :key="pi.ref_id"  class="form-check filter-option text-left pl-4">
+                                                <input type="checkbox" class="form-check-input" :id="'pi_'+pi.ref_id" v-model="selectedItems" :value="pi.ref_id">
+                                                <label class="form-check-label font-weight-bold text-dark" :id="'pi_'+pi.ref_id">{{ pi.ref_no }}</label>
+                                            </div>
+                                        </div>
+
+                                        <!-- Close -->
+                                        <div class="text-right mt-2 border-top-dashed pt-2">
+                                            <button class="btn btn-sm btn-outline-success mr-3" @click="applyFilter"><i class="fa fa-check"></i>Apply</button>
+                                            <button class="btn btn-sm btn-outline-danger" @click="showFilterModal = false"><i class="fa fa-times"></i>Close</button>
+                                        </div>
+                                    </div>
                                     <template v-if="Object.keys(fields).length">
                                         <!-- <template v-for="(item,i) in fields.pi_data">
                                             <acc-item v-show="item.checked" :index="i" :item="item" @update:item="fields.pi_data[i] = $event" />
@@ -294,6 +359,7 @@ export default {
             base_url: window.location.origin,
             loading:true,
             btnLoader:false,
+            expand:false,
             shades:[],
             texes:[],
             brands:[],
@@ -332,6 +398,15 @@ export default {
             selectAll: false,
             global_bin_id:null,
             selectedItems: [],
+            order_details:[],
+            order_search:{
+                order_code:null,
+                item_name:null,
+                uom_name:null,
+                stl_no:null,
+                art_name:null,
+                ref_no:null
+            }
         };
     },
     created() {
@@ -367,6 +442,22 @@ export default {
         activePiItem() {
             return this.fields.pi_data?.[this.activePiIndex] || null;
         },
+        piOrderDetails()
+        {
+            let list = this.order_details ?? [];
+            if(list.length === 0) return [];
+            list = list.filter(item => {
+                return Object.entries(this.order_search).every(([key, conditionValue]) => {
+                    if (['from_vessel_sail_date','to_vessel_sail_date'].includes(key)) return true;
+                    if (typeof conditionValue !== "string") {
+                        conditionValue = conditionValue ? conditionValue.toString() : "";
+                    }
+                    if (!conditionValue.trim()) return true;
+                    return (item[key] || '').toString().toLowerCase().includes(conditionValue.toLowerCase().trim());
+                });
+            });
+            return list;
+        }
     },
     methods: {
         //Start :: Tab Scroll
@@ -480,6 +571,7 @@ export default {
                     this.draftBtnLoader = false;
                     let data = response.data;
                     this.gate_in_packing_status = data.gate_in.packing_status;
+                    this.order_details = data.order_data;
                     this.fields = {...(data.gate_in||{}),pi_data: data.pi_data || []};
                     const keys = ['shades', 'texes', 'brands', 'tape_colors', 'sizes', 'colors', 'order_wise_po','style_wise_po','countries','uoms','articles','bins','styles','all_colors'];
                     Object.assign(this, Object.fromEntries(keys.map(k => [k, data[k] || []])));
@@ -778,6 +870,11 @@ export default {
 </script>
 
 <style scoped>
+.sticky-head2{
+    position:sticky;
+    top:30px;
+    background: white;
+}
 .cursor-pointer{cursor: pointer;}
 .custom-input-div {
     border: 1px solid #d7dbda;

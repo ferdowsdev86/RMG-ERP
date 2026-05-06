@@ -1283,7 +1283,8 @@ class InitialInventoryController extends Controller
 
         $pi_list = $this->pi_list($gate_in);
         $data = $this->library_data();
-        $data['pi_data'] = $pi_list;
+        $data['pi_data'] = $pi_list['pi_data'];
+        $data['order_data'] = $pi_list['order_data'];
         $data['gate_in'] = $gate_in;
         return response()->json($data);
     }
@@ -1303,7 +1304,7 @@ class InitialInventoryController extends Controller
             WHEN gid.pi_id > 0 AND gid.import_child_details_id IS NULL THEN 'gi_pi'
             ELSE 'gi_booking'
             END as source, 
-            gid.order_id,gid.stl_id,gid.gate_in_id")
+            gid.order_id,gid.stl_id,gid.gate_in_id,gid.mr_cat_item_id,gid.art_id,gid.pi_qty as imp_qty,gid.receive_qty,gid.pi_uom_id as uom_id")
             ->get();
         }
 
@@ -1320,7 +1321,7 @@ class InitialInventoryController extends Controller
                 ->join('mr_order_entry as o','icd.order_id','o.order_id')
                 ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                 ->where('ic.import_id',$gate_in->import_master_id)
-                ->selectRaw("pi.id as ref_id,pi.pi_no as ref_no,'import_pi' as source,o.order_id,s.stl_id")
+                ->selectRaw("pi.id as ref_id,pi.pi_no as ref_no,'import_pi' as source,o.order_id,s.stl_id,icd.qty as imp_qty,icd.uom as uom_id,icd.art_id,icd.mr_cat_item_id,null as receive_qty")
                 ->groupBy('ic.cm_pi_master_id','icd.order_id')
                 ->get();
             }else{
@@ -1334,7 +1335,7 @@ class InitialInventoryController extends Controller
                     ->join('mr_order_entry as o','b.order_id','o.order_id')
                     ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                     ->whereIn('bm.id',$booking_ids)
-                    ->selectRaw("bm.id as ref_id,bm.mr_booking_id as ref_no,'booking' as source,o.order_id,s.stl_id")
+                    ->selectRaw("bm.id as ref_id,bm.mr_booking_id as ref_no,'booking' as source,o.order_id,s.stl_id,b.mr_cat_item_id,b.booking_qty as imp_qty,b.art_id,b.uom as uom_id,null as receive_qty")
                     ->groupBy('bm.id','o.order_id')
                     ->get();
 
@@ -1345,17 +1346,26 @@ class InitialInventoryController extends Controller
                     ->join('mr_order_entry as o','cpd.order_id','o.order_id')
                     ->join('mr_style as s','o.mr_style_stl_id','s.stl_id')
                     ->whereIn('pi.id',$pi_ids)
-                    ->selectRaw("pi.id as ref_id,pi.pi_no as ref_no,'pi' as source,o.order_id,s.stl_id")
+                    ->selectRaw("pi.id as ref_id,pi.pi_no as ref_no,'pi' as source,o.order_id,s.stl_id,cpd.mr_cat_item_id,cpd.art_id,cpd.pi_qty as imp_qty,cpd.uom as uom_id,null as receive_qty")
                     ->groupBy('pi.id','o.order_id')
                     ->get();
                 }
             }
         }
 
-        $challan_data = $challan_received_data->merge($challan_all_data);
+        $challanData = $challan_received_data->merge($challan_all_data);
 
-        $this->order_ids = $challan_data->pluck('order_id')->unique()->filter()->toArray();
-        $this->style_ids = $challan_data->pluck('stl_id')->unique()->filter()->toArray();
+        $this->order_ids = $challanData->pluck('order_id')->unique()->filter()->toArray();
+        $this->style_ids = $challanData->pluck('stl_id')->unique()->filter()->toArray();
+        $art_ids         = $challanData->pluck('art_id')->unique()->filter()->toArray();
+        $item_ids        = $challanData->pluck('mr_cat_item_id')->unique()->filter()->toArray();
+        $uom_ids         = $challanData->pluck('uom_id')->unique()->filter()->toArray();
+
+        $uom = uom_by_id();
+        $order_data = DB::table('mr_order_entry')->whereIn('order_id',$this->order_ids)->pluck('order_code','order_id')->toArray();
+        $style_data = DB::table('mr_style')->whereIn('stl_id',$this->style_ids)->pluck('stl_no','stl_id')->toArray();
+        $art_data = DB::table('mr_article')->whereIn('id',$art_ids)->pluck('art_name','id')->toArray();
+        $item_data = DB::table('mr_cat_item')->whereIn('id',$item_ids)->pluck('item_name','id')->toArray();
 
         $challan_data =$challan_received_data
         ->concat(
@@ -1363,20 +1373,45 @@ class InitialInventoryController extends Controller
                 'ref_id',
                 $challan_received_data->pluck('ref_id')
             )
-        )
-        ->unique(fn($item) => $item->source . '_' . $item->ref_id)
-        ->map(fn($item) => (object)[
-            'ref_id' => $item->ref_id,
-            'ref_no' => $item->ref_no,
-            'source' => $item->source,
-            'total_receive_qty' => 0,
-            'checked' => true,
-            'data'   => []
-        ])
+        );
+
+
+        $pi_data = $challan_data->unique(fn($item) => $item->source . '_' . $item->ref_id)
+        ->map(function($item){ 
+            return (object)[
+                'ref_id' => $item->ref_id,
+                'ref_no' => $item->ref_no,
+                'source' => $item->source,
+                'total_receive_qty' => 0,
+                'checked' => true,
+                'data'   => [],
+            ];
+        })
+        ->sortBy('ref_no')
+        ->values();
+        $order_data =$challan_data->map(function($o) use ($order_data,$style_data,$art_data,$item_data,$uom){ 
+            return [
+                'ref_id' => $o->ref_id,
+                'ref_no' => $o->ref_no,
+                'source' => $o->source,
+                'order_id' => $o->order_id,
+                'order_code' => $order_data[$o->order_id] ?? null,
+                'stl_id' => $o->stl_id,
+                'stl_no' => $style_data[$o->stl_id] ?? null,
+                'art_id' => $o->art_id,
+                'art_name' => $art_data[$o->art_id] ?? null,
+                'item_id' => $o->mr_cat_item_id,
+                'item_name' => $item_data[$o->mr_cat_item_id] ?? null,
+                'uom_id' => $o->uom_id,
+                'uom_name' => $uom[$o->uom_id]->measurement_name,
+                'imp_qty' => $o->imp_qty,
+                'receive_qty' => $o->receive_qty
+            ];
+        })
         ->sortBy('ref_no')
         ->values();
 
-        return $challan_data;
+        return compact('pi_data','order_data');
 
     }
     

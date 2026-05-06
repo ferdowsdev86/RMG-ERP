@@ -150,19 +150,21 @@
                     <table ref="reportTable" id="osInfoTable" class="table table-bordered table-sm mb-0" style="font-size:12px; border-collapse:collapse;">
                         <thead>
                             <tr>
-                                <th colspan="9" class="text-center" style="background:#2c6fad; color:#fff;">ERP / MR Information</th>
+                                <th colspan="11" class="text-center" style="background:#2c6fad; color:#fff;">ERP / MR Information</th>
                                 <th colspan="11" class="text-center" style="background:#1a7a4a; color:#fff;">OS / GSL Information</th>
                             </tr>
                             <tr style="background:#f5e199;">
                                 <th style="min-width:36px; text-align:center;">Serial</th>
                                 <th style="min-width:80px;">Contract Unit</th>
                                 <th style="min-width:130px;">Production Unit</th>
-                                <th style="min-width:65px;">Factory</th>
                                 <th style="min-width:80px;">Buyer Name</th>
                                 <th style="min-width:110px;">ERP Order No.</th>
                                 <th style="min-width:130px;">Style</th>
                                 <th style="min-width:85px; text-align:right;">Order Qty. (Pcs.)</th>
                                 <th style="min-width:80px; text-align:right; border-right:2px solid #999;">Ship Qty. (Pcs.)</th>
+                                <th style="min-width:120px;">ERP PO No.</th>
+                                <th style="min-width:85px; text-align:right;">PO Qty (Pcs.)</th>
+                                <th style="min-width:85px; text-align:right; border-right:2px solid #999;">PO Ship Qty (Pcs.)</th>
                                 <th style="min-width:100px;">OS Order No</th>
                                 <th style="min-width:75px;">OS Factory</th>
                                 <th style="min-width:120px;">GSL Style</th>
@@ -183,13 +185,15 @@
                                         <td :rowspan="row.erp_rowspan" class="text-center align-middle" style="font-weight:bold;">{{ row.serial }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle">{{ row.contract_unit }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle">{{ row.production_unit }}</td>
-                                        <td :rowspan="row.erp_rowspan" class="align-middle">{{ row.factory }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle">{{ row.buyer_name }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle" style="font-weight:600;">{{ row.erp_order_no }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle">{{ row.style }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle text-right">{{ row.order_qty | number }}</td>
                                         <td :rowspan="row.erp_rowspan" class="align-middle text-right" style="border-right:2px solid #999; font-weight:600; color:#1a7a4a;">{{ row.ship_qty | number }}</td>
                                     </template>
+                                    <td>{{ row.erp_po_no }}</td>
+                                    <td class="text-right">{{ row.erp_po_qty | number }}</td>
+                                    <td class="text-right" style="border-right:2px solid #999; font-weight:600; color:#1a7a4a;">{{ row.po_ship | number }}</td>
                                     <template v-if="row.os_rowspan > 0">
                                         <td :rowspan="row.os_rowspan" class="align-middle" style="font-weight:600; color:#2c6fad;">{{ row.os_order_code }}</td>
                                         <td :rowspan="row.os_rowspan" class="align-middle">{{ row.os_factory }}</td>
@@ -210,9 +214,12 @@
                         </tbody>
                         <tfoot>
                             <tr style="font-weight:bold; background:#f5e199;">
-                                <td colspan="7" class="text-right">Total :</td>
+                                <td colspan="6" class="text-right">Total :</td>
                                 <td class="text-right">{{ totalOrderQty | number }}</td>
                                 <td class="text-right" style="border-right:2px solid #999;">{{ totalShipQty | number }}</td>
+                                <td></td>
+                                <td class="text-right">{{ totalErpPoQty | number }}</td>
+                                <td class="text-right" style="border-right:2px solid #999;">{{ totalPoShip | number }}</td>
                                 <td colspan="3" class="text-right">Total :</td>
                                 <td class="text-right">{{ totalGslQty | number }}</td>
                                 <td colspan="2"></td>
@@ -277,6 +284,9 @@ export default {
         },
         totalOsShipQty() {
             return this.tableData.filter(r => r.os_rowspan > 0).reduce((s, r) => s + (parseInt(r.os_ship_qty) || 0), 0);
+        },
+        totalErpPoQty() {
+            return this.tableData.reduce((s, r) => s + (parseInt(r.erp_po_qty) || 0), 0);
         },
         totalPoSewing() {
             return this.tableData.reduce((s, r) => s + (parseInt(r.po_sewing) || 0), 0);

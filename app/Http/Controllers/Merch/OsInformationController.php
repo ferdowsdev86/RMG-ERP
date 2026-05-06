@@ -48,11 +48,12 @@ class OsInformationController extends Controller
             $rows = DB::table('mr_order_entry as o')
                 ->join('mbm_os.os_orders as os', 'os.mr_order_id', '=', 'o.order_id')
                 ->join('mbm_os.os_order_color as oc', 'oc.os_order_id', '=', 'os.id')
-                ->join('mbm_os.os_units as ou', 'ou.id', '=', 'os.os_unit_id')
                 ->join('mbm_os.os_units as pou', 'pou.id', '=', 'oc.os_unit_id')
                 ->join('mr_buyer as b', 'b.b_id', '=', 'o.mr_buyer_b_id')
                 ->leftJoin('hr_unit as hu', 'hu.hr_unit_id', '=', 'o.unit_id')
+                ->leftJoin('hr_unit as pu', 'pu.hr_unit_id', '=', 'o.prod_unit')
                 ->leftJoin('mr_style as ms', 'ms.stl_id', '=', 'o.mr_style_stl_id')
+                ->leftJoin('mr_purchase_order as mpo', 'mpo.po_id', '=', 'oc.po_id')
                 ->leftJoinSub($shipSub,   'dp',    'dp.mr_order_entry_order_id', '=', 'o.order_id')
                 ->leftJoinSub($sewingSub, 'dp_po', 'dp_po.po_id',                '=', 'oc.po_id')
                 ->leftJoinSub($poShipSub, 'ecpi',  'ecpi.mr_purchase_order_id',  '=', 'oc.po_id')
@@ -64,10 +65,12 @@ class OsInformationController extends Controller
                     'o.order_qty',
                     'b.b_name as buyer_name',
                     'hu.hr_unit_short_name as contract_unit',
-                    'ou.unit_name as production_unit',
-                    'ou.shortcode as factory',
+                    'pu.hr_unit_short_name as production_unit',
                     'ms.stl_no as style',
                     DB::raw('COALESCE(dp.total_ship, 0) as ship_qty'),
+                    // ERP PO section
+                    'mpo.po_no as erp_po_no',
+                    DB::raw('COALESCE(mpo.po_qty, 0) as erp_po_qty'),
                     // OS section
                     'os.os_order_code',
                     'pou.shortcode as os_factory',
@@ -119,12 +122,14 @@ class OsInformationController extends Controller
                             'erp_rowspan'     => $erpFirst ? $erpRowspan : 0,
                             'contract_unit'   => $row->contract_unit,
                             'production_unit' => $row->production_unit,
-                            'factory'         => $row->factory,
                             'buyer_name'      => $row->buyer_name,
                             'erp_order_no'    => $row->erp_order_no,
                             'style'           => $row->style,
                             'order_qty'       => $row->order_qty,
                             'ship_qty'        => $row->ship_qty,
+                            // ERP PO columns (individual per row)
+                            'erp_po_no'       => $row->erp_po_no,
+                            'erp_po_qty'      => $row->erp_po_qty,
                             // OS columns (rowspan = osRowspan, shown only on first PO row)
                             'os_rowspan'      => $osFirst ? $osRowspan : 0,
                             'os_order_code'   => $row->os_order_code,

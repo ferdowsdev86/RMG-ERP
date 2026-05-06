@@ -208,7 +208,7 @@ class ShipmentCostAnalysisController extends Controller
         ->get()->map(function($q){
             $q->extra_qty = number_format(($q->consumption * ($q->extra_percent ?? 0)) / 100,4,'.','');
             $q->unit_consumption = number_format(($q->consumption + $q->extra_qty),4,'.','');
-            if($q->ref_item == 'thread' && $q->size != null && $q->size > 0 && $q->costing_uom != 'Meter'){
+            if($q->ref_item == 'thread' && $q->size != null && $q->size > 0){
                 $q->costing_qty = round(($q->unit_consumption / $q->size) * $q->garments_qty,2);
             }else{
                 $q->costing_qty = round($q->unit_consumption * $q->garments_qty,2);

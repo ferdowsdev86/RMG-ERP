@@ -1467,7 +1467,7 @@ export default {
       }
       if (
         ['Cash & Cheque', 'Cheque'].includes(this.fields.payment_type) &&
-        (!this.cheque_number || this.cheque_number.trim() === '')
+        (this.cheque_number == '')
       ){
         flag = true;
         $.notify('Cheque number is missing','error');

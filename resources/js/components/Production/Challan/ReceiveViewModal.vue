@@ -175,7 +175,7 @@
                                 </td>
                             </tr>
                         </table>
-                        <template v-if="resultData.wash_colors.length && (parseInt(resultData.master_data.unit_id) === 1 || parseInt(resultData.master_data.to_unit_id) === 1 )">
+                        <!-- <template v-if="resultData.wash_colors.length && (parseInt(resultData.master_data.unit_id) === 1 || parseInt(resultData.master_data.to_unit_id) === 1 )">
                             <table class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                                 <thead>
                                     <tr style="background: aliceblue">
@@ -241,7 +241,7 @@
                                 </tbody>
                             </table>
                         </template>
-                        <template v-else>
+                        <template v-else> -->
                         <table
                             class="table table-sm table-bordered table-hover mt-2" style="display: table" >
                             <thead>
@@ -313,7 +313,7 @@
                                 </tr>
                             </tbody>
                         </table>
-                        </template>
+                        <!-- </template> -->
                        </div>
 
 

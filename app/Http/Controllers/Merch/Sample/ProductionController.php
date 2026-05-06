@@ -35,14 +35,25 @@ class ProductionController extends Controller
             $userId = auth()->id();
             $stage = $request->stage;
 
-            $data = json_decode($request->data);
-
+            /*$data = json_decode($request->data);
             if (!$data || empty($data->id) || empty($data->s) || empty($stage)) {
                 return [
                     'type' => 'error',
                     'message' => 'Invalid QR data!'
                 ];
+            }*/
+            $qrData = explode('-', $request->data);
+            if(count($qrData) != 2) {
+                return [
+                    'type' => 'error',
+                    'message' => 'Invalid QR data!'
+                ];
             }
+            $data = (object)[];
+            $data->id = $qrData[0];
+            $data->s = $qrData[1];
+
+            
 
             $groupKey = $data->id . '-' . $data->s;
 
@@ -70,7 +81,7 @@ class ProductionController extends Controller
                         : 'This garment already pass!'
                 ];
             }
-
+            
             return [
                 'type' => 'success',
                 'message' => 'Successfully detected',

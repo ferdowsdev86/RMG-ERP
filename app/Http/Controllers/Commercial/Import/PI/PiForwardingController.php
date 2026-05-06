@@ -301,6 +301,11 @@ class PiForwardingController extends Controller
 
   public function pifowdinglistdata(Request $request)
   {
+
+    $lc_no = $request->lc_no ?? null;
+    $pi_no = $request->pi_no ?? null;
+    $file_no = $request->file_no ?? null;
+    $sup_name = $request->sup_name ?? null;
     $consignment_no = $request->consignment_no ?? null;
     $query = DB::table('cm_pi_master as a')
         ->leftJoin('mr_supplier as b', 'a.mr_supplier_sup_id', 'b.sup_id')
@@ -360,7 +365,14 @@ class PiForwardingController extends Controller
                     FROM mbmcomm.import_child as dgc
                     INNER JOIN mbmcomm.import_master as m ON dgc.import_id = m.id
                     WHERE dgc.cm_pi_master_id = a.id
-                 ) as consignment_no"), "a.audit_remarks", "a.audit_status", DB::raw("CASE WHEN audit_status = 0 THEN 'pending' WHEN audit_status = 1 THEN 'approved' WHEN audit_status = 2 THEN 'rejected' END as audit"),
+                 ) as consignment_no"),
+        DB::raw("(SELECT GROUP_CONCAT(btb.lc_number SEPARATOR ', ')
+                    FROM mbmcomm.btb_master as btb
+                    INNER JOIN mbmcomm.btb_child_pi as bcp ON bcp.btb_master_id = btb.id
+                    WHERE bcp.cm_pi_master_id = a.id
+                 ) as lc_no"),         
+                 
+                 "a.audit_remarks", "a.audit_status", DB::raw("CASE WHEN audit_status = 0 THEN 'pending' WHEN audit_status = 1 THEN 'approved' WHEN audit_status = 2 THEN 'rejected' END as audit"),
           'a.new_pi'
         )
         ->when(!empty($consignment_no), function ($q) use ($consignment_no) {
@@ -372,6 +384,17 @@ class PiForwardingController extends Controller
                     WHERE dgc.cm_pi_master_id = a.id
                  ) LIKE ?
                 ", ["%{$consignment_no}%"]);
+            });
+        })
+        ->when(!empty($lc_no), function ($q) use ($lc_no) {
+            $q->where(function ($subQuery) use ($lc_no) {
+                $subQuery->whereRaw("
+                    (SELECT GROUP_CONCAT(btb.lc_number SEPARATOR ', ')
+                    FROM mbmcomm.btb_master as btb
+                    INNER JOIN mbmcomm.btb_child_pi as bcp ON bcp.btb_master_id = btb.id
+                    WHERE bcp.cm_pi_master_id = a.id
+                 ) LIKE ?
+                ", ["%{$lc_no}%"]);
             });
         })
         ->whereIn('a.status', [1,6,8])
@@ -408,10 +431,16 @@ class PiForwardingController extends Controller
         })
         ->when($request->has('machinaries') && $request->machinaries === "true", function ($q) {
             $q->where('a.pi_type',3);
-        });
+        })
+        ->when($pi_no,fn($q) => $q->where('a.pi_no','LIKE',"%{$pi_no}%"))
+        ->when($sup_name,fn($q) => $q->where('b.sup_name','LIKE',"%{$sup_name}%"))
+        ->when($file_no,fn($q) => $q->where('f.file_no','LIKE',"%{$file_no}%"));
 
         if ($request->has('pending_audit') && $request->pending_audit === "true") {
           $query = $query->where('a.audit_status', 0);
+        }
+        if ($request->has('pending_btb') && $request->pending_btb === "true") {
+          $query = $query->where('a.btb_status', 0);
         }
         if(!auth()->user()->hasRole('Super Admin') && auth()->user()->canany(['PI Audit']))
         {

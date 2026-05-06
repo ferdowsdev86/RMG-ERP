@@ -1452,7 +1452,8 @@ function poAdvance($po_id){
 	$advance = \App\Models\PmsModels\SupplierPayment::where([
 		'bill_type' => 'po-advance',
 		'purchase_order_id' => $po_id
-	])->sum('total_amount');
+	])->where('paid_amount', '>', 0)
+	->sum('total_amount');
 	$percentage = 0;
 	if($gross_price > 0 && $advance > 0){
 		$percentage = (($advance*100)/$gross_price);

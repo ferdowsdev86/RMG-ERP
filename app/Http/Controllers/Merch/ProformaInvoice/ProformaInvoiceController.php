@@ -168,7 +168,17 @@ class ProformaInvoiceController extends Controller
 
     public function getPIListDataNew(Request $request)
     {
+
         $users = DB::table('users')->pluck('name','id');
+        // $details = DB::table('cm_pi_details as cpd')
+        // ->leftJoin('mr_order_entry as o', 'cpd.order_id', '=', 'o.order_id')
+        // ->leftJoin('mr_cat_item as i', 'cpd.mr_cat_item_id', '=', 'i.id')
+        // ->select(
+        //     'cpd.pi_id',
+        //     DB::raw("GROUP_CONCAT(DISTINCT o.order_code ORDER BY o.order_code SEPARATOR ', ') as order_code"),
+        //     DB::raw("GROUP_CONCAT(DISTINCT i.item_name ORDER BY i.item_name SEPARATOR ', ') as item_name")
+        // )
+        // ->groupBy('cpd.pi_id');
         $query = DB::table("cm_pi_master as a")
             ->select(
                 "a.id",
@@ -201,13 +211,20 @@ class ProformaInvoiceController extends Controller
                 "a.audit_remarks",
                 "a.remarks",
                 "a.created_by",
-                "a.audited_by","a.new_pi",
+                "a.audited_by",
                 DB::raw("DATE_FORMAT(a.created_at, '%d %b, %Y %h:%i %p') as created_at"),
                 DB::raw("DATE_FORMAT(a.created_at, '%Y-%m-%d') as created_date"),
                 "a.new_pi",
                 "a.management_approval_status",
                 "a.management_reject_reason"
-            )->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
+                //  DB::raw("d.order_code"),
+                // DB::raw("d.item_name")
+                  
+            )
+            // ->leftJoinSub($details, 'd', function ($join) {
+            //     $join->on('d.pi_id', '=', 'a.id');
+            // })
+            ->leftJoin("mr_booking_masters as mbm", "a.booking_master_id", "mbm.id")
             ->leftJoin("cm_sales_contract as csc", "a.contract_id", "csc.id")
             ->orderBy("a.id", "DESC")
             ->whereNotIn('pi_type', [5,6])
@@ -285,6 +302,24 @@ class ProformaInvoiceController extends Controller
                                           ->where('a.block_status', "!=", "1");
                                     }
                                     break;
+                                // case 'order_code':
+                                //     $q->whereExists(function ($sub) use ($value) {
+                                //         $sub->select(DB::raw(1))
+                                //             ->from('cm_pi_details as cpd_search')
+                                //             ->join('mr_order_entry as o_search', 'cpd_search.order_id', '=', 'o_search.order_id')
+                                //             ->whereColumn('cpd_search.pi_id', 'a.id')
+                                //             ->where('o_search.order_code', 'LIKE', "%{$value}%");
+                                //     });
+                                //     break;
+                                // case 'item_name':
+                                //     $q->whereExists(function ($sub) use ($value) {
+                                //         $sub->select(DB::raw(1))
+                                //             ->from('cm_pi_details as cpd_search')
+                                //             ->join('mr_cat_item as i_search', 'cpd_search.mr_cat_item_id', '=', 'i_search.id')
+                                //             ->whereColumn('cpd_search.pi_id', 'a.id')
+                                //             ->where('i_search.item_name', 'LIKE', "%{$value}%");
+                                //     });
+                                //     break;
                                 case 'status':
                                     if ($value == 'Pending') {
                                         $q->where('a.status', '0');
@@ -345,7 +380,8 @@ class ProformaInvoiceController extends Controller
                         }
                     }
                 }
-            });
+            })
+            ->groupBy('a.id');
 
             $shipmode = collect(ship_mode_by_id())->pluck('shipping_mode_name', 'id');
             $buyerList = collect(buyer_by_id())->pluck('b_shortname', 'b_id');
@@ -443,6 +479,8 @@ class ProformaInvoiceController extends Controller
                         'Booking No' => $row->booking_no,
                         'Sales Contract No' => $row->lc_contract_no,
                         'Supplier' => $suppliers[$row->mr_supplier_sup_id] ?? "",
+                        // 'Order No' => $row->order_code,
+                        // 'Item' => $row->item_name,
                         'PI Qty' => $row->total_pi_qty,
                         'PI Value' => $row->total_pi_value,
                         'Category' => $row->pi_category,
@@ -3487,8 +3525,17 @@ class ProformaInvoiceController extends Controller
             "bcb.precost_unit_price",
             "bcb.precost_value",
             "bcb.uom as pre_uom",
-            DB::raw('((bcb.consumption/100)*bcb.extra_percent)+bcb.consumption AS unit_consumption'),
-            DB::raw('(bcb.precost_unit_price * ((bcb.consumption*bcb.extra_percent)/100 + bcb.consumption)) AS unit_costing_price')
+            DB::raw('
+                COALESCE(bcb.consumption, 0) + 
+                ((COALESCE(bcb.consumption, 0) / 100) * COALESCE(bcb.extra_percent, 0)) 
+                AS unit_consumption
+            '),
+            DB::raw('
+                COALESCE(bcb.precost_unit_price, 0) *
+                COALESCE(bcb.consumption, 0) *
+                (1 + COALESCE(bcb.extra_percent, 0) / 100)
+                AS unit_costing_price
+            ')
         ]);
 
         $query->leftJoin('mr_order_entry as o', 'o.order_id', 'a.order_id');

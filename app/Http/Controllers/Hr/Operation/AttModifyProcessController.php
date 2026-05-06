@@ -262,7 +262,7 @@ class AttModifyProcessController extends Controller
         // Get users for this chunk
         $usersQuery = Employee::select('as_id', 'as_subsection_id', 'as_ot', 'as_unit_id', 'associate_id', 'as_section_id', 'as_designation_id', 'shift_roaster_status')
             ->where('as_unit_id', $unitId)
-            // ->where('as_id', 40378)
+            // ->where('as_id', 21046)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -276,7 +276,7 @@ class AttModifyProcessController extends Controller
 
         // Total users count
         $totalUsers = Employee::where('as_unit_id', $unitId)
-            // ->where('as_id', 40378)
+            // ->where('as_id', 21046)
             ->where(function($q) use ($date) {
                 $q->where('as_status', 1)
                   ->orWhere(function($q2) use ($date) {
@@ -304,6 +304,10 @@ class AttModifyProcessController extends Controller
                     ['out_time_start' => '21:00:00', 'out_time_end' => '22:59:59', 'amount' => 30, 'day_offset' => 0],
                     ['out_time_start' => '23:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
                 ],
+                '09:00:00' => [
+                    ['out_time_start' => '22:00:00', 'out_time_end' => '23:59:59', 'amount' => 30, 'day_offset' => 0],
+                    ['out_time_start' => '24:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 0],
+                ],
                 '11:00:00' => [
                     ['out_time_start' => '00:00:00', 'out_time_end' => '01:59:59', 'amount' => 30, 'day_offset' => 1],
                     ['out_time_start' => '02:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
@@ -311,6 +315,10 @@ class AttModifyProcessController extends Controller
                 '14:00:00' => [
                     ['out_time_start' => '03:00:00', 'out_time_end' => '04:59:59', 'amount' => 30, 'day_offset' => 1],
                     ['out_time_start' => '05:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
+                ],
+                '15:00:00' => [
+                    ['out_time_start' => '04:00:00', 'out_time_end' => '05:59:59', 'amount' => 30, 'day_offset' => 1],
+                    ['out_time_start' => '06:00:00', 'out_time_end' => null, 'amount' => 40, 'day_offset' => 1],
                 ],
             ];
             $ramadanShiftTimeProcessMap = [
@@ -409,7 +417,7 @@ class AttModifyProcessController extends Controller
                 ->addSelect(DB::raw("'0' as tiffin_bill, '0' as dinner_bill, '0' as night_bill, '0' as lunch_bill, '0' as ifter_bill, '0' as modify_flag"))
                 ->whereIn('as_id', $userIds)
                 ->whereBetween('in_date', [$date, $endDate])
-                // ->where('as_id', 40378)
+                // ->where('as_id', 21046)
                 ->orderBy('in_date', 'asc')
                 ->get()
                 ->groupBy('as_id');
@@ -536,16 +544,28 @@ class AttModifyProcessController extends Controller
                             $weekDay = $userHolidayDay[$userInfo['as_id']]??'Fri';
                             $monthlyWeek = $this->getMonthWeeksDayWise($month, $weekDay);
                         } else {
+                            $weekDay = 'Fri';
                             $monthlyWeek = $baseWeek;
                         }
-                        
                         foreach ($monthlyWeek as $wKey => $week) {
                             // dd($week);
+                            /*if (date('D', strtotime($week['week_end'])) === $weekDay) {
+                                $week['week_end'] = date('Y-m-d', strtotime('-1 day', strtotime($week['week_end'])));
+                                if($week['week_start'] > $week['week_end']) {
+                                    $week['week_end'] = $week['week_start'];
+                                }
+                            }*/
                             $weeklyAtt     = $attCollection->whereBetween('in_date', [$week['week_start'], $week['week_end']])->toArray();
                             $weekTotalPresent = count($weeklyAtt);
                             $weekActiveAtt = array_filter($weeklyAtt, fn($d) => (float)$d->ot_hour > 0);
                             $weekTotalDays = count($weekActiveAtt);
                             // $remainingOt   = $weekTotalDays * $request->ot_hour;
+                            $totalWeekDays = (int) round((strtotime($week['week_end']) - strtotime($week['week_start'])) / 86400) + 1;
+                            
+                            if (date('D', strtotime($week['week_end'])) === $weekDay && $weekTotalPresent == $totalWeekDays) {
+                                $weekTotalPresent = max(($weekTotalPresent - 1), 0);
+                            }
+                            
                             $remainingOt   = min($weekTotalPresent * $otHour, 24); // max ot hour in week 24
                             if($userInfo['as_unit_id'] == 8) {
                                 // check special ot hour

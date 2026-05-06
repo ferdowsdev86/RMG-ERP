@@ -77,59 +77,8 @@ class SupplierLedgerController extends Controller{
      * @return \Illuminate\Http\Response
      */
     public function index(){
-        if(request()->has('nuk')){
-            return 3;
-            $sl_ids = [24366,29282,32676,32790,32897,34248,34250,42757,42758,42759,45182,45183,46510,46512,46550,46556,46558,46565,46861,46863,51156];
-            $total_row_effected = 0;
-            for($i = 0; $i < count($sl_ids); $i++){
-                $upd = DB::table('pms_old.supplier_ledgers')->where('id', $sl_ids[$i])->first();
-                $qry = new SupplierLedgers;
-                $qry->supplier_id = $upd->supplier_id;
-                $qry->supplier_payment_id = 0;
-                $qry->date = $upd->date;
-                $qry->exchange_rate_id = $upd->exchange_rate_id;
-                $qry->payment_type = $upd->payment_type;
-                $qry->payment_details = $upd->payment_details;
-                $qry->bank_account_id = $upd->bank_account_id;
-                $qry->supplier_type = $upd->supplier_type;
-                $qry->entry_id = $upd->entry_id;
-                $qry->debit = $upd->debit;
-                $qry->credit = $upd->credit;
-                $qry->notes = $upd->notes;
-                $qry->coa_id = 181;
-                $qry->save();
-            }
-            return $total_row_effected;
-
-            return 2;
-            $ei_181 = [6878,6895,17795,17796,28157,31967,46387,47027,47178,47315,52588,57783,58481,60717,60723,62882,62883,62884,62885,62887,62889,62900,62905,64068,64069,64086,64211,64213,64771,64779,65230,66255,66673,66696,67600,68037,68495,69929,69935,69969,70347,70676,70679,70925,70960,70961,70962,70963,70964,70965,70966,70967,70968,70969,70979,70980,70981,70982,71033,71034,71035,71036,71037,71038,71039,71040,71041,71042,71043,71044,71045,71163,71164,71165,71166,71167,71651,71654,71879,72361,72362,73815,75095,75099,75178,75720,75859,75862,75999,76107,76110,76113,76157,76171,76173,76182,76197,76201,76475,76555,76565,77179,77793,78053,78079,78822,78823,78824,78825,79269,79270,79271,79272,79359,79362,80306,80308,80326,80519,80559,81591,81699,82538,82738,82756,82854,83236,83405,83406,83438,83439,83440,83441,83443,83444,83857,83882,83883,83884,83885,83886,83887,83888,83889,83891,83892,83893,83894,83895,83896,83897,83898,83899,83900,83901,83902,83903,83978,84003,84004,84007,84008,84009,84010,84011,84071,87045,87848,87849,87889,87891,87892,87893,87894,87895,87899,87905,87911,87912,87918,87926,87927,88059,88355,89722,90236,90237,90239,90352,90353,90358,90359,90360,90777,90803,90805,90926,91086,91088,91092,91466,91508,91509,91510,91511,91599,91600,92184,93551,93556,93573,93575,93764,93775,93798,93804,93839,94790,94876,94878,94879,94880,94905,94934,94950,94952,95436,95461,95534,95781,95873,95921,95947,96499,96521,96522,96523,96524,96525,96526,96527,96528,96529,96530,96531,96532,96533,96534,96535,96536,96537,96538,96539,96540,96541,96542,96543,96544,96545,96546,96547,96548,96549,96550,96551,96552,96553,96554,96555,96556,96557,96558,96559,96560,96561,96562,96563,96564,96565,96566,96567,96568,96569,96570,96571,96572,96573,96574,96575,96576,96577,96578,96579,96580,96581,96582,96583,96584,96585,96586,96587,96588,96589,96590,96591,96592,96593,96594,96595,96596,96597,96598,96601,96602,96612,96614,96615,96617,96618,96620,96622,96623,96626,96628,96629,96630,96631,96677,96686,96710,96711,96712,96714,96715,96716,96721,96724,96731,96791,96792,96804,96843,96856,97153,97271,97463,97469,97470,97474,97494,97500,97523,97635,97681,97682,97683,97684,97685,97689,97691,97696,97697,97703,97734,97739,97818,97847,97848,97850,97851,97890,97912,97918,97926,97927,97928,97930,97931,97934,97941,97951,97957,97963,97964,97974,97975,97976,98330,98358,98365,98386,98387,98388,98407,98414,98416,98535,98536,98537,98538,98539,98541,98542,98562,98589,98596,98745,98747,98748,98751,98753,98757,98763,98765,98775,98778,98780,98781,98871,98879,98883,98896,98898,98899,98900,98939,98977,99031,99032,99034,99035,99036,99037,99038,99039,99040,99042,99047,99049,99050,99051,99112,99121,99122,99123,99124,99125,99126,99127,99128,99129,99130,99131,99132,99133,99134,99135,99139,99140,99141,99142,99143,99144,99145,99146,99147,99148,99149,99150,99151,99152,99153,99155,99156,99157,99166,99167,99168,99192,99193,99194,99195,99196,99197,99198,99199,99200,99201,99202,99203,99204,99205,99206,99207,99212,99233,99234,99235,99236,99237,99238,99239,99240,99241,99242,99243,99244,99245,99246,99247,99248,99249,99250,99253,99254,99255,99256,99257,99258,99260,99261,99262,99263,99264,99265,99285,99286,99299,99300,99301,99319,99327,99334,99337,99361,99362,99364,99365,99398,99399,99400,99401,99417,99418,99419,99422,99423,99424,99435,99469,99470,99471,99472,99473,99474,99476,99477,99478,99481,99482,99483,99491,99492,99494,99496,99499,99501,99502,99504,99512,99514,99525,99545,99562,99563,99565,99567,99568,99569,99570,99571,99586,99587,99588,99589,99591,99592,99593,99595,99596,99597,99598,99599,99600,99601,99602,99603,99604,99605,99606,99607,99608,99609,99610,99611,99612,99614,99615,99616,99619,99620,99622,99623,99624,99626,99627,99628,99635,99636,99637,99638,99639,99640,99641,99643,99644,99645,99648,99649,99655,99656,99657,99662,99672,99677,99679,99689,99690,99691,99692,99693,99694,99695,99696,99697,99787,99789,99790,99791,99792,99793,99802,99806,99862,99864,99865,99866,99867,99869,99870,99881,99882,99883,99884,99885,99886,99912,99913,99914,99915,99921,99923,99924,99925,99926,99940,99943,99944,99946,99950,99955,99956,99957,99960,99961,99962,99963,99964,99966,99967,99968];
-        $sl_181 = [6878,6895,17795,17796,28157,31967,46387,47027,47315,52588,57783,60717,60723,62882,62883,62884,62885,62887,62889,62900,62905,64068,64069,64086,64211,64213,64771,64779,65230,66255,66673,66696,67600,68037,69929,69935,69969,70347,70676,70679,70925,70960,70961,70962,70963,70964,70965,70966,70967,70968,70969,70979,70980,70981,70982,71033,71034,71035,71036,71037,71038,71039,71040,71041,71042,71043,71044,71045,71163,71164,71165,71166,71167,71651,71654,71879,72361,72362,75095,75099,75178,75859,75999,76110,76157,76171,76182,76197,76201,76475,76555,77179,77793,78053,78079,78822,78824,79269,79271,79272,79359,79362,80306,80308,80326,80519,80559,81591,81699,82538,82738,82756,82854,83236,83405,83406,83438,83439,83440,83441,83443,83444,83857,83882,83883,83884,83885,83886,83887,83888,83889,83891,83892,83893,83894,83895,83896,83897,83898,83899,83900,83901,83902,83903,83978,84003,84007,84008,84009,84011,84071,87045,87848,87849,87889,87891,87892,87893,87894,87895,87905,87911,87926,87927,88059,89722,90236,90237,90239,90352,90353,90358,90359,90360,90777,90803,90805,90926,91086,91088,91092,91508,91509,91510,91511,92184,93551,93556,93573,93575,93764,93775,93798,93804,93839,94790,94876,94905,94934,94950,94952,95436,95461,95534,95781,95873,95921,95947,96499,96521,96523,96525,96530,96531,96532,96533,96534,96535,96536,96537,96538,96539,96540,96541,96542,96543,96544,96545,96546,96547,96548,96549,96550,96551,96552,96553,96554,96555,96556,96557,96558,96559,96560,96561,96562,96563,96564,96565,96566,96567,96568,96569,96570,96571,96572,96573,96574,96575,96576,96577,96578,96579,96580,96581,96582,96583,96584,96585,96586,96587,96588,96589,96590,96591,96592,96593,96594,96595,96596,96597,96598,96601,96602,96612,96614,96615,96617,96618,96620,96622,96623,96626,96628,96629,96630,96631,96677,96710,96711,96712,96714,96715,96716,96721,96724,96731,96792,96804,96843,96856,97271,97463,97469,97470,97474,97500,97523,97635,97681,97682,97683,97684,97685,97689,97691,97703,97734,97739,97818,97847,97848,97850,97851,97890,97912,97918,97926,97927,97928,97930,97931,97934,97941,97951,97957,97963,97964,97974,97975,97976,98365,98386,98387,98388,98407,98414,98416,98535,98536,98537,98538,98539,98541,98542,98562,98589,98596,98745,98747,98748,98751,98753,98757,98763,98765,98775,98778,98780,98781,98871,98939,98977,99047,99049,99050,99051,99112,99121,99123,99124,99125,99126,99127,99128,99129,99130,99131,99132,99133,99134,99135,99139,99140,99141,99142,99143,99144,99145,99146,99147,99148,99149,99150,99151,99152,99153,99155,99156,99157,99166,99167,99168,99192,99193,99194,99195,99196,99197,99198,99199,99200,99201,99202,99203,99204,99205,99206,99207,99212,99233,99234,99235,99236,99237,99238,99239,99240,99241,99242,99243,99244,99245,99246,99247,99248,99249,99250,99261,99262,99263,99264,99285,99286,99299,99300,99301,99319,99327,99398,99399,99400,99401,99417,99418,99419,99422,99423,99424,99435,99545,99591,99592,99593,99595,99598,99600,99602,99604,99605,99607,99609,99611,99614,99616,99619,99648,99649,99655,99656,99657,99662,99689,99690,99691,99692,99693,99694,99695,99696,99697,99802,99806,99862,99864,99865,99866,99867,99869,99870,99881,99882,99883,99884,99885,99886,99912,99913,99914,99915,99921,99923,99924,99940,99943,99944,99946,99950,99955,99956,99957,99960,99961,99962,99963,99964,99966,99967,99968];
-        $diff = array_diff($ei_181, $sl_181);
-        return $diff;
-        //     $sl_ids = [];
-        //     $total_row_effected = 0;
-        //     for($i = 0; $i < count($sl_ids); $i++){
-        //         $upd = SupplierLedgers::find($sl_ids[$i]);
-        //         $item = EntryItem::where('narration', 'LIKE', '%'.$upd->note3.'%')
-        //         ->where('amount', $upd->debit)
-        //         ->where('debit_credit', 'D')
-        //         ->first();
-        //         if($item){
-        //             $upd->entry_id = $item->entry_id;
-        //             $upd->coa_id = $item->chart_of_account_id;
-        //             $upd->update();
-        //         }
-        //         // $notes = str_replace('Supplier Payment & Loan Creation ILC NO.::', '', $upd->notes);
-        //         // $notes = explode(' B/L NO :: ', $notes);
-        //         // $note2 = $notes[0];
-        //         // $note3 = $notes[1];
-        //         // $upd->note2 = $note2;
-        //         // $upd->note3 = $note3;
-        //         // $upd->update();
-        //         // $total_row_effected++;
-        //     }
-        //     return $total_row_effected;
-        }
+        $this->removeUnnecessaryCoa();
+        
         if(request()->has('check') && isset(request()->check)){
             $qry = DB::table('pms.supplier_ledgers as sl')
             ->join('pms.entries as e', 'e.id', 'sl.entry_id')
@@ -874,176 +823,6 @@ class SupplierLedgerController extends Controller{
             $data['unit_summary_total'] = collect($unit_wise_adv_arr)->sum('due_amount');
 
             return $data;
-
-
-
-            $subQuery = DB::table('pms.supplier_payments as sp')
-                ->select(
-                    'sp.supplier_id',
-                    'sp.purchase_order_id',
-                    DB::raw('SUM(sp.total_amount) as bill_amount'),
-                    DB::raw('SUM(sp.paid_amount) as due_amount'),
-                    DB::raw('MAX(sp.transection_date) as transection_date'),
-                    DB::raw("SUM(CASE WHEN sp.bill_type = 'po-advance' THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount) ELSE 0 END) as paid_amount"),
-                    DB::raw("SUM(CASE WHEN sp.bill_type = 'po' THEN sp.advance_adjustment ELSE 0 END) as po_adjustment")
-                )
-                ->where(function($q){
-                    $q->where('sp.paid_amount', '>', 0)
-                    ->orWhere('sp.advance_adjustment', '>', 0);
-                })
-                ->whereDate('sp.transection_date', '>', '2024-10-30')
-                ->groupBy('sp.supplier_id', 'sp.purchase_order_id')
-                ->havingRaw("
-                    SUM(CASE WHEN sp.bill_type = 'po-advance' THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount) ELSE 0 END)
-                    - SUM(CASE WHEN sp.bill_type = 'po' THEN sp.advance_adjustment ELSE 0 END)
-                    > 0
-                ");
-
-            $adv_qry = DB::table(DB::raw("({$subQuery->toSql()}) as p"))
-                ->mergeBindings($subQuery)
-                ->join('pms.purchase_orders as po', 'po.id', '=', 'p.purchase_order_id')
-                ->join('mr_supplier as s', 's.sup_id', '=', 'p.supplier_id')
-                ->select(
-                    DB::raw("CONCAT_WS('_', p.supplier_id, '1') as id"),
-                    DB::raw('SUM(p.bill_amount) as bill_amount'),
-                    DB::raw('SUM(p.paid_amount) as paid_amount'),
-                    DB::raw('SUM(p.due_amount) as due_amount'),
-
-                    // Aging buckets
-                    DB::raw("SUM(CASE WHEN DATE(p.transection_date) >= '". $_30days ."' THEN p.due_amount ELSE 0 END) as due_30"),
-                    DB::raw("SUM(CASE WHEN DATE(p.transection_date) >= '". $_60days ."' AND DATE(p.transection_date) <= '". $_30days1 ."' THEN p.due_amount ELSE 0 END) as due_60"),
-                    DB::raw("SUM(CASE WHEN DATE(p.transection_date) >= '". $_90days ."' AND DATE(p.transection_date) <= '". $_60days1 ."' THEN p.due_amount ELSE 0 END) as due_90"),
-                    DB::raw("SUM(CASE WHEN DATE(p.transection_date) < '". $_90days ."' AND DATE(p.transection_date) > '2024-10-30' THEN p.due_amount ELSE 0 END) as due_120"),
-
-                    DB::raw("SUM(p.due_amount) as total")
-                )
-                ->havingRaw('total > 0')
-                ->when($supplier_id && $sup_type, function($q) use ($supplier_id) {
-                    $q->where('p.supplier_id', $supplier_id);
-                })
-                ->when($date, function($q) use ($date) {
-                    $q->whereDate('p.transection_date', '<=', $date);
-                })
-                ->when($units, function($q) use ($units) {
-                    $q->whereIn('po.hr_unit_id', $units);
-                })
-                ->when($bill_type && in_array($bill_type, [4, 5]), function($q) use ($bill_type) {
-                    if ($bill_type == 5) {
-                        $q->where('po.project_id', '>', 0);
-                    } elseif ($bill_type == 4) {
-                        $q->where('po.project_id', 0);
-                    }
-                })
-                ->groupBy('p.supplier_id')
-                ->get();
-
-            $arr = [];
-            foreach($adv_qry as $ftc){
-                if(isset($get_suppliers[$ftc->id]) && $get_suppliers[$ftc->id]['name']){
-                    $arr[] = [
-                        'name' => @$get_suppliers[$ftc->id]['name'],
-                        'id' => $ftc->id,
-                        'bill_amount' => $ftc->bill_amount,
-                        'paid_amount' => $ftc->paid_amount,
-                        'due_30' => $ftc->due_30,
-                        'due_60' => $ftc->due_60,
-                        'due_90' => $ftc->due_90,
-                        'due_120' => $ftc->due_120,
-                        'total' => $ftc->total,
-                    ];
-                }            
-            }
-
-            usort($arr, function ($a, $b) {
-                return strcmp($a['name'], $b['name']);
-            });
-            
-            $clc = collect($arr);
-            $total_due_30 = $clc->sum('due_30');
-            $total_due_60 = $clc->sum('due_60');
-            $total_due_90 = $clc->sum('due_90');
-            $total_due_gt_90 = $clc->sum('due_120');
-            $total_due = $total_due_30 + $total_due_60 + $total_due_90 + $total_due_gt_90;
-
-            $data['rslt'] = $arr;
-            $data['total'] = [
-                'total_due' => $total_due,
-                'due_30' => $total_due_30,
-                'due_60' => $total_due_60,
-                'due_90' => $total_due_90,
-                'due_120' => $total_due_gt_90,
-            ];
-
-            $unit_summary = DB::table('pms.supplier_payments as sp')
-                ->join('pms.purchase_orders as po', 'po.id', 'sp.purchase_order_id')
-                ->join('cuttingedgedb.hr_unit as unit', 'unit.hr_unit_id', 'po.hr_unit_id')
-                ->whereDate('sp.transection_date', '>', '2024-10-30')
-                // ->where('sp.bill_type', 'po-advance')
-                ->select(
-                    'unit.hr_unit_short_name as unit',
-                    DB::raw("sum(CASE WHEN DATE(sp.transection_date) >= '". $_30days ."' 
-                            THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
-                            ELSE 0 END) as due_30"),
-
-                    DB::raw("sum(CASE WHEN DATE(sp.transection_date) >= '". $_60days ."' 
-                                AND DATE(sp.transection_date) <= '". $_30days1."' 
-                                THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
-                                ELSE 0 END) as due_60"),
-
-                    DB::raw("sum(CASE WHEN DATE(sp.transection_date) >= '". $_90days ."' 
-                                AND DATE(sp.transection_date) <= '". $_60days1."' 
-                                THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
-                                ELSE 0 END) as due_90"),
-
-                    DB::raw("sum(CASE WHEN DATE(sp.transection_date) < '". $_90days ."' 
-                                AND DATE(sp.transection_date) > '2024-10-30' 
-                                THEN (sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) 
-                                ELSE 0 END) as due_120"),
-
-                    DB::raw('sum(sp.vat_amount + sp.tax_amount + sp.paid_amount - sp.advance_adjustment) as total')
-                )
-                ->havingRaw('total > 0')
-                ->when($supplier_id && $sup_type, function($q) use($supplier_id, $sup_type){
-                    $q->where('sp.supplier_id', $supplier_id);
-                })
-                ->when($date, function($q) use($date){
-                    $q->whereDate('sp.transection_date', '<=', $date);
-                })
-                ->when($units, function($q) use ($units){
-                    $q->whereIn('po.hr_unit_id', $units);
-                })
-                ->when($bill_type && in_array($bill_type, [4, 5]), function($q) use($bill_type){
-                    if($bill_type == 5){
-                        $q->where('po.project_id', '>', 0);
-                    } else if($bill_type == 4){
-                        $q->where('po.project_id', 0);
-                    }
-                })
-                ->groupBy('po.hr_unit_id')
-                ->get();
-                
-            $unit_summary = $unit_summary->map(function ($row) {
-                $row->due_amount = $row->due_30 + $row->due_60 + $row->due_90 + $row->due_120;
-                return $row;
-            });
-
-            $uarr = [];
-            foreach($unit_summary as $unit_summary_ftc){
-                $uarr[] = [
-                    "unit" => $unit_summary_ftc->unit,
-                    "due_30" => $unit_summary_ftc->due_30,
-                    "due_60" => $unit_summary_ftc->due_60,
-                    "due_90" => $unit_summary_ftc->due_90,
-                    "due_120" => $unit_summary_ftc->due_120,
-                    "due_amount" => $unit_summary_ftc->due_amount
-                ]; 
-            }
-            
-            $data['unit_summary'] = $uarr; 
-            $uclc = collect($unit_summary);
-            $unit_total = $uclc->sum('due_30') + $uclc->sum('due_60') + $uclc->sum('due_90') + $uclc->sum('due_120');
-            $data['unit_summary_total'] = $unit_total;
-            return $data;
         }
         
         // dd($_30days, $_30days1, $_60days, $_60days1, $_90days);
@@ -1110,13 +889,13 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_',supplier_id,'1') as id"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when e.date >= '". $_30days ."' then (e.credit - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (e.credit - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (e.credit - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (e.credit - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(e.credit - bm.paid_amount) as total')
+                DB::raw("sum(case when e.date >= '". $_30days ."' then bm.agingable_amount else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then bm.agingable_amount else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then bm.agingable_amount else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then bm.agingable_amount else 0 end) as due_120"),
+                DB::raw('sum(bm.agingable_amount) as total')
             )
-            ->havingRaw('total > 0')
+            ->havingRaw('total > 2')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'1')"))
             ->get();
         // dd($rslt);
@@ -1234,11 +1013,11 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_',supplier_id,'1') as id"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when e.date >= '". $_30days ."' then (e.credit - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (e.credit - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (e.credit - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (e.credit - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(e.credit - bm.paid_amount) as total')
+                DB::raw("sum(case when e.date >= '". $_30days ."' then bm.agingable_amount else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then bm.agingable_amount else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then bm.agingable_amount else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then bm.agingable_amount else 0 end) as due_120"),
+                DB::raw('sum(bm.agingable_amount) as total')
             )
             ->havingRaw('total > 0')
             ->groupBy(DB::raw("CONCAT_WS('_',supplier_id,'1')"))
@@ -1675,11 +1454,11 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_',supplier_id,'1') as sid"),
                 DB::raw('sum(bm.bill_amount) as bill_amount'),
                 DB::raw('sum(bm.paid_amount) as paid_amount'),
-                DB::raw("sum(case when e.date >= '". $_30days ."' then (e.credit - bm.paid_amount) else 0 end) as due_30"),
-                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (e.credit - bm.paid_amount) else 0 end) as due_60"),
-                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (e.credit - bm.paid_amount) else 0 end) as due_90"),
-                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (e.credit - bm.paid_amount) else 0 end) as due_120"),
-                DB::raw('sum(e.credit - bm.paid_amount) as total')
+                DB::raw("sum(case when e.date >= '". $_30days ."' then (bm.agingable_amount) else 0 end) as due_30"),
+                DB::raw("sum(case when e.date >= '". $_60days ."' and e.date <= '". $_30days1."' then (bm.agingable_amount) else 0 end) as due_60"),
+                DB::raw("sum(case when e.date >= '". $_90days ."' and e.date <= '". $_60days1."' then (bm.agingable_amount) else 0 end) as due_90"),
+                DB::raw("sum(case when e.date < '". $_90days ."' and e.date > '2024-10-30' then (bm.agingable_amount) else 0 end) as due_120"),
+                DB::raw('sum(bm.agingable_amount) as total')
             )
             ->selectRaw("'po' AS get_bill_type")
             ->havingRaw('total > 0')
@@ -1804,18 +1583,66 @@ class SupplierLedgerController extends Controller{
         ]);
     }
 
+    public function removeUnnecessaryCoa(){
+        return DB::table('pms.supplier_ledgers as sl')
+        ->whereNotNull('sl.coa_id')
+        ->whereNotExists(function ($q) {
+            $q->select(DB::raw(1))
+                ->from('pms.entry_items as ei')
+                ->whereColumn('ei.entry_id', 'sl.entry_id')
+                ->whereColumn('ei.chart_of_account_id', 'sl.coa_id');
+        })
+        ->update(['sl.coa_id' => NULL]);
+    }
+
     public function supplier_ledger_summary(){
-        // $get_suppliers = $this->getSuppliers2();
+        $this->removeUnnecessaryCoa();        
+
         // return $get_suppliers;
         $fdt = $data['fdt'] = request()->has('fdt') ? request()->fdt : date('Y-m-01');
         $fcl = $data['fcl'] = request()->has('fcl') && request()->fcl == 'on' ? request()->fcl : '';
         $tdt = $data['tdt'] = request()->has('tdt') ? request()->tdt : date('Y-m-d');
         $unit = $data['unit'] = request()->has('unit') ? request()->unit : '';
+        $data['unit_ids'] = $unit ? implode(',', $unit) : '';
         $coa = $data['coa'] = request()->has('coa') ? request()->coa : '';
         $data['units'] = Unit::where('hr_unit_id', '<>', 5)->orderBy('hr_unit_name', 'asc')->get();
         $data['unit_names'] = $unit ? Unit::whereIn('hr_unit_id', $unit)->pluck('hr_unit_short_name')->implode(', ') : '';
         $data['coas'] = ChartOfAccount::whereIn('id', [179,180,181,182,225,226,227,228,229,289,585,586,931])->get();
-        $suppliers = $this->getSuppliers2($fcl);
+        // $suppliers = $this->getSuppliers2($fcl);
+        $sup_qry = DB::table('pms.supplier_ledgers as sl')
+            ->join('pms.entries as e', 'sl.entry_id', 'e.id')
+            ->join('mr_supplier as s', 's.sup_id', 'sl.supplier_id')
+            ->when($unit, function($q) use ($unit){
+                $q->whereIn('e.unit_id', $unit);
+            })
+            ->when($coa, function($q) use ($coa){
+                $q->where('sl.coa_id', $coa);
+            })
+            ->whereBetween('sl.date', ['2024-10-31', $tdt])
+            ->where('sl.date', '>=', '2024-10-30')
+            ->whereNotIn('sl.supplier_type', [0, 7])
+            ->where('sl.supplier_id', '>', 0)
+            ->where('sl.entry_id', '>', 0)
+            ->where('sl.notes', 'not like', '%GRN NO ::%')
+            ->select(
+                's.sup_id as id',
+                's.sup_name as name',
+                's.opening_balance',
+                DB::raw("CONCAT_WS('_', s.sup_id, 1) as sup_group")
+            )
+            ->groupBy('sl.supplier_id')
+            ->get();
+        
+        $suppliers = [];
+        foreach($sup_qry as $k => $f){
+            $suppliers[$f->sup_group] = [
+                'id' => $f->sup_group,
+                'name' => ltrim(rtrim($f->name, ' '), ' '),
+                'op_bal' => isset($f->opening_balance) && $f->opening_balance <> 0 ? $f->opening_balance : 0
+            ];
+        }
+        // dd($suppliers);
+
         $openingBalance = $fdt ? SupplierLedgers::with(['entry.unit'])
             ->when($unit, function($q) use ($unit){
                 $q->whereHas('entry.unit', function($r) use ($unit){
@@ -1830,7 +1657,6 @@ class SupplierLedgerController extends Controller{
             })
             ->where('date', '<', $fdt)
             ->where('date', '>=', '2024-10-31')
-            // ->where('date', '>', '2024-10-30')
             ->whereNotIn('supplier_type', [0, 7])
             ->where('supplier_id', '>', 0)
             ->where('entry_id', '>', 0)
@@ -1868,8 +1694,8 @@ class SupplierLedgerController extends Controller{
             ->selectRaw("SUM(debit) as debit, SUM(credit) as credit, supplier_id, supplier_type,CONCAT(supplier_id, '_',supplier_type) as gkey")
             ->groupBy('gkey')
             ->get()
-            ->keyBy('gkey');        
-        // return $supplierBalance;
+            ->keyBy('gkey');
+        // dd($supplierBalance);
 
         $arr = [];
         foreach($suppliers as $k => $ftc){
@@ -1942,7 +1768,6 @@ class SupplierLedgerController extends Controller{
 
     public function getSuppliers2($fcl = null){
         $rslt = DB::table('mr_supplier as s')
-            // ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.sup_id')
             ->select(
                 's.sup_id as id',
                 's.sup_name as name',
@@ -1950,90 +1775,11 @@ class SupplierLedgerController extends Controller{
                 DB::raw("CONCAT_WS('_', s.sup_id, 1) as sup_group")
             )
             ->selectRaw("'1' AS stype")
+            ->where('status', 1)
+            ->where('supplier_type', '!=', 11)
             ->orderBy('sup_name', 'asc')
-            // ->where('sl.supplier_type', 1)
-            // ->groupBy('sl.supplier_id')
             ->get();
-        // $sup2 = DB::table('pms.suppliers as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,2) as sup_group"))
-        //     ->selectRaw("'2' AS stype")
-        //     ->where('sl.supplier_type', 2)
-        //     ->where('s.id', '<>', 12)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup3 = DB::table('mbm_transport.tr_suppliers as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,3) as sup_group"))
-        //     ->selectRaw("'3' AS stype")
-        //     ->where('sl.supplier_type', 3)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup4 = DB::table('mbmcomm.setup_shipping_company_name as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.ship_company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,4) as sup_group"))
-        //     ->selectRaw("'4' AS stype")
-        //     ->where('sl.supplier_type', 4)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup5 = DB::table('mbmcomm.export_forwarder as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.name', DB::raw("CONCAT_WS('_',sl.supplier_id,5) as sup_group"))
-        //     ->selectRaw("'5' AS stype")
-        //     ->where('sl.supplier_type', 5)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup6 = DB::table('mbmcomm.setup_insurance_company_name as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.company_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,6) as sup_group"))
-        //     ->selectRaw("'6' AS stype")
-        //     ->where('sl.supplier_type', 6)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup8 = DB::table('mbmcomm.setup_cnf_agent_master as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.agent_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,8) as sup_group"))
-        //     ->selectRaw("'8' AS stype")
-        //     ->where('sl.supplier_type', 8)
-        //     ->whereNotIn('s.id', [2, 7, 8])
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup9 = DB::table('mr_buyer as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.b_id')
-        //     ->select('s.b_id as id', 's.b_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,9) as sup_group"))
-        //     ->selectRaw("'9' AS stype")
-        //     ->where('sl.supplier_type', 9)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // $sup10 = DB::table('sub_contract_supplier as s')
-        //     ->join('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //     ->select('s.id', 's.sup_name as name', DB::raw("CONCAT_WS('_',sl.supplier_id,10) as sup_group"))
-        //     ->selectRaw("'10' AS stype")
-        //     ->where('sl.supplier_type', 10)
-        //     ->groupBy('sl.supplier_id')
-        //     ->get()
-        //     ->toArray();
-        // if($fcl){
-        //     $sup11 = DB::table('pythondb.contact_customer as s')
-        //         ->leftJoin('pms.supplier_ledgers as sl', 'sl.supplier_id', 's.id')
-        //         ->select('s.id', 's.name', 's.opening_balance', DB::raw("CONCAT_WS('_',sl.supplier_id,11) as sup_group"))
-        //         ->selectRaw("'11' AS stype")
-        //         // ->where('sl.supplier_type', 11)
-        //         ->groupBy('sl.supplier_id')
-        //         ->get()
-        //         ->toArray();
-        //     $rslt = $sup11; 
-        // } else {
-        //     $rslt = array_merge($sup1,$sup2,$sup3,$sup4,$sup5,$sup6,$sup8+$sup9,$sup10);
-        // }
-        
+
         $arr = [];
         foreach($rslt as $k => $f){
             $arr[$f->sup_group] = [

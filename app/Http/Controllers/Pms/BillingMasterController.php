@@ -37,6 +37,36 @@ class BillingMasterController extends BaseController
 
     public function index()
     {
+        // $qry = SupplierPayment::where('bill_type', 'po-advance')
+        // ->where('paid_amount', '>', 0)
+        // ->select(
+        //     'purchase_order_id as po_id',
+        //     DB::raw("sum(total_amount) as adv_amount")
+        // )
+        // ->groupBy('purchase_order_id')
+        // ->orderBy('po_id', 'desc')
+        // ->get()
+        // ->keyBy('po_id');
+        // $bms = BillingMaster::whereIn('status', ['2', '4', '5'])
+        // ->whereIn('payment_status', ['0','1'])
+        // ->where('agingable_amount', 0)
+        // ->where('aging_flag', 0)
+        // ->select('id', 'po_id', 'bill_amount')
+        // ->orderBy('po_id', 'desc')
+        // ->get();
+        // foreach($bms as $bms_ftc){
+        //     if(isset($qry[$bms_ftc->po_id])){
+        //         $agingable_amount = $bms_ftc->bill_amount - $qry[$bms_ftc->po_id]['adv_amount'];
+        //         if($agingable_amount > 0){
+        //             $upd = BillingMaster::find($bms_ftc->id);
+        //             $upd->agingable_amount = $agingable_amount;
+        //             $upd->aging_flag = 1;
+        //             $upd->update();
+        //         }
+        //     }
+        // }
+        // return 3;
+        
         if(auth()->user()->canany(['Bill List']))
         {
             $data['title'] = 'Bill List';
@@ -614,6 +644,8 @@ class BillingMasterController extends BaseController
     {
 
         $data['status'] = 'error';
+        $data['advance_paid'] = poAdvance($po_id)['advance'];
+        // dd($data['advance_paid']);
         $purchaseOrder = PurchaseOrder::with(['amends' => function ($query) use ($request) {
             if (!empty($request->amend_id)) {
                 $query->where('id', $request->amend_id);
@@ -659,12 +691,25 @@ class BillingMasterController extends BaseController
     {
         // dd($request->all());
         $data['status'] = 'error';
-        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)->where('bill_no', $request->bill_no);
-        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)->where('invoice_no', $request->bill_no)->where('supplier_type', 'like', '%Supplier%');        
-        if($bm_cq->exists() || $br_cq->exists()){  
-            $br_info = $br_cq->first();
-            $sup_info = $br_info ? MrSupplier::where('sup_id', $br_info->supplier_id)->first() : '';
-            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+        $po_info = PurchaseOrder::where('id', $request->po_id)->where('reference_no', 'like', 'IJO%');
+        $local_supplier_id = "";
+        if($po_info->exists()){
+            $local_supplier_id = $request->local_supplier_id;
+        }
+
+        //existing bill check either po bill or service bill
+        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)
+        ->when($local_supplier_id, function($q) use($local_supplier_id){
+            $q->where('local_supplier_id', $local_supplier_id);
+        })
+        ->where('bill_no', $request->bill_no);
+        
+        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)
+        ->where('invoice_no', $request->bill_no)
+        ->where('supplier_type', 'like', '%Supplier%');
+
+        if($bm_cq->exists() || $br_cq->exists()){
+            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for this Supplier';
             return response()->json($data);
         }
         
@@ -705,11 +750,21 @@ class BillingMasterController extends BaseController
                 $append_info->bill_status = 1;
                 $append_info->save();
             }
+
+            //$request->po_id
+            $adv_amount = SupplierPayment::where('purchase_order_id', $request->po_id)
+            ->where('bill_type', 'po-advance')
+            ->where('paid_amount', '>', 0)
+            ->sum('total_amount');
+            $billed_amount = BillingMaster::where('po_id', $request->po_id)->sum('bill_amount');
+            $agingable_amount = ($billed_amount + $request->bill_amount) - $adv_amount;
+
             $collection = collect($request->all())->only(["po_id", "bill_no","bill_date","sub_total_amount","vat_amount","bill_amount","supplier_id","local_supplier_id","remarks","transport_cost","append_id"])->merge([
                 'created_by' => auth()->user()->id,
                 'invoice_file' => $invoice_file,
                 'vat_file' => $vat_challan_file,
-                'po_amend_id' => $request->amend_id
+                'po_amend_id' => $request->amend_id,
+                'agingable_amount' => $agingable_amount > 0 ? $agingable_amount : 0
             ])->all();
 
             $billing_master = $this->model->create($collection);
@@ -828,13 +883,26 @@ class BillingMasterController extends BaseController
     public function update(Request $request)
     {
         $data['status'] = 'error';
-        
-        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)->where('bill_no', $request->bill_no)->where('id', '<>', $request->id);
-        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)->where('invoice_no', $request->bill_no)->where('supplier_type', 'like', '%Supplier%');        
-        if($bm_cq->exists() || $br_cq->exists()){  
-            $br_info = $br_cq->first();
-            $sup_info = $br_info ? MrSupplier::where('sup_id', $br_info->supplier_id)->first() : '';
-            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for Supplier - '. ($sup_info ? $sup_info->sup_name: '');
+
+        $po_info = PurchaseOrder::where('id', $request->po_id)->where('reference_no', 'like', 'IJO%');
+        $local_supplier_id = "";
+        if($po_info->exists()){
+            $local_supplier_id = $request->local_supplier_id;
+        }
+
+        //check existing invoice either in po bills or service bills
+        $bm_cq = BillingMaster::where('supplier_id', $request->supplier_id)
+        ->when($local_supplier_id, function($q) use($local_supplier_id){
+            $q->where('local_supplier_id', $local_supplier_id);
+        })
+        ->where('id', '<>', $request->id)
+        ->where('bill_no', $request->bill_no);
+        $br_cq = BillReceive::where('supplier_id', $request->supplier_id)
+        ->where('invoice_no', $request->bill_no)
+        ->where('supplier_type', 'like', '%Supplier%');
+
+        if($bm_cq->exists() || $br_cq->exists()){
+            $data["message"] = 'Bill no '.$request->bill_no.' already submitted for this Supplier';
             return response()->json($data);
         }
 
@@ -880,10 +948,19 @@ class BillingMasterController extends BaseController
                     }
                 }
             }
+
+            $adv_amount = SupplierPayment::where('purchase_order_id', $request->id)
+            ->where('bill_type', 'po-advance')
+            ->where('paid_amount', '>', 0)
+            ->sum('total_amount');
+            $billed_amount = BillingMaster::where('po_id', $request->id)->sum('bill_amount');
+            $agingable_amount = ($billed_amount + $request->bill_amount) - $adv_amount;
+
             $collection = collect($request->all())->only(["bill_no","bill_date","bill_amount","sub_total_amount","vat_amount","remarks"])->merge([
-                'updated_by'   => auth()->user()->id,
-                'invoice_file' => $invoice_file,
-                'vat_file'     => $vat_challan_file
+                'updated_by'        => auth()->user()->id,
+                'invoice_file'      => $invoice_file,
+                'vat_file'          => $vat_challan_file,
+                'agingable_amount' => $agingable_amount
             ])->all();
 
             $billing_master->update($collection);
@@ -1085,6 +1162,7 @@ class BillingMasterController extends BaseController
                     ];
                     $entry_data = [];
                     $ait_entry_data = [];
+                    $entry_amount = 0;
                     if($bill->purchase_order->type == 1)
                     {
                         $entry_data[] = [
@@ -1140,6 +1218,8 @@ class BillingMasterController extends BaseController
                                     'type' => 'po-bill',
                                     'source' => $bill->id
                                 ];
+
+                                $entry_amount += $po_append ? $po_append->amount : $product->total_price;
                             }
                         // }
                     }
@@ -1206,12 +1286,12 @@ class BillingMasterController extends BaseController
                             'source' => $bill->id
                         ];
                     }
-
+                    
                     $entry_data[] = [
                         'cost_centre_id' => $po->cost_centre_id,
                         'chart_of_account_id' => $payable_account_id,
                         'debit' => 0,
-                        'credit' => $bill->bill_amount,
+                        'credit' => $entry_amount > 0 ? $entry_amount : $bill->bill_amount,
                         'narration' => 'Bill Approval :: Supplier Payable Credit',
                         'type' => 'po-bill',
                         'source' => $bill->id

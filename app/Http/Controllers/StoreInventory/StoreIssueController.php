@@ -796,7 +796,6 @@ class StoreIssueController extends Controller
 
             $issue = StoreInventoryIssue::with('details','requisition')->findOrFail($id);
             $issue->requisition_category = requisition_category_by_type($issue->requisition->requisition_type);
-
             if($issue->requisition->item_type == 1){
                 $issue->requisition_item = 'Fabric';
             }elseif($issue->requisition->item_type == 2){
@@ -804,8 +803,26 @@ class StoreIssueController extends Controller
             }else{
                 $issue->requisition_item = 'Both';
             }
+            $ordIds = $issue->ref_order_id != null ? [$issue->ref_order_id] : [];
+
+            $detailsRefOrdId = collect($issue->details)
+                ->pluck('ref_order_id')
+                ->filter()
+                ->unique()
+                ->values()
+                ->toArray();
+
+            if (!empty($detailsRefOrdId)) {
+                $ordIds = array_merge($ordIds, $detailsRefOrdId);
+            }
+            $orderInfos = [];
+            if(count($ordIds) > 0) {
+                $orderInfos = DB::table('mr_order_entry')
+                    ->whereIn('order_id', $ordIds)
+                    ->pluck('order_code', 'order_id');
+            }
             // dd($issue);
-            $issue->order_ref_no = DB::table('mr_order_entry')->where('order_id', $issue->ref_order_id)->pluck('order_code')->first()??'';
+            $issue->order_ref_no = $issue->ref_order_id != null ? ($orderInfos[$issue->ref_order_id]??null) : null;
             $po_get= null;
 
             $buyer_get= DB::table("mr_buyer as mb")->select(
@@ -828,7 +845,20 @@ class StoreIssueController extends Controller
             $issue->issued_by = $issue['created_by'] != null?($user[$issue['created_by']]??null):null;
             $issue->receive_by = $empId != null?(DB::table('hr_as_basic_info')->select('as_name')->where('as_id', $empId)->pluck('as_name')->first()):null;
             $issue->buyer_name = $buyer_get->b_shortname??'';
-            $details = collect($issue->details)->map(function ($q) use ($uom,$item,$color, $article,$tapeColor,$getShade) {
+
+            // issue floor
+            $floorId = $issue->sewing_floor_id != null?$issue->sewing_floor_id:$issue->floor_id;
+            $lineId = $issue->line_id;
+
+            if($floorId != null) {
+                $issue->floor_name = floor_by_id()[$floorId]['hr_floor_name']??null;
+            }
+
+            if($lineId != null) {
+                $issue->line_name = line_by_id()[$lineId]['hr_line_name']??null;
+            }
+            
+            $details = collect($issue->details)->map(function ($q) use ($uom,$item,$color, $article,$tapeColor,$getShade,$orderInfos) {
                 $requisitionDetails= StoreInventoryRequisitionDetails::where('id', $q->requisition_details_id)->first();
                 $q->item_name = $item[$requisitionDetails->item_id]->item_name;
                 $q->color_name = $color[$requisitionDetails->clr_id]->clr_name??'';
@@ -854,8 +884,10 @@ class StoreIssueController extends Controller
                 $q->tape_color = $tapeColor[$requisitionDetails->tape_id]->tape_color??'';
                 $q->size_length = $requisitionDetails->size_length??'';
                 $q->remarks = $requisitionDetails->remarks??'';
+                $q->ref_order = $q->ref_order_id != null?($orderInfos[$q->ref_order_id])??null:null;
                 return $q;
             });
+
             $totalRolls = [];
             $rollInfo = array_column($details->toArray(), 'roll_data');
             foreach ($rollInfo as $key => $rolls) {
@@ -3729,7 +3761,7 @@ class StoreIssueController extends Controller
 
     public function issueOrdPendingSave(Request $request)
     {
-
+        // dd($request->all());
         DB::beginTransaction();
         try {
             $ordClrExp = explode('-', $request->ord_clr);
@@ -3740,6 +3772,22 @@ class StoreIssueController extends Controller
                     'type' => 'error',
                     'message' => 'Something wrong, please reload the page and try again'
                 ];
+            }
+            if(empty($request->token) || $request->token == null) {
+                return [
+                    'type' => 'error',
+                    'message' => 'Token mismatch, please reload and try again'
+                ];
+            }
+            $checkIssueToken = DB::table('mbm_store_inventory.st_issue')
+                ->where('token_key', $request->token)
+                ->where('unit_id', $ordClrExp[0])
+                ->lockForUpdate()
+                ->exists();
+
+            if ($checkIssueToken) {
+                DB::rollBack();
+                return ['type' => 'error', 'message' => 'Duplicate issue detected, please reload and try again'];
             }
             $isBulk = in_array((int) $ordClrExp[5], [2, 5]);
 
@@ -4047,8 +4095,9 @@ class StoreIssueController extends Controller
                 'sewing_floor_id' => $request->sewing_floor ?? null,
                 'created_at' => now(),
                 'updated_at' => now(),
+                'token_key' => $request->token
             ];
-            
+
             $issueId = DB::table('mbm_store_inventory.st_issue')->insertGetId($issue);
 
             $issueRollData = [];

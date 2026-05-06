@@ -533,10 +533,29 @@
                 <DailyFabricDeliveryToCutting
                     :item="getData.data"
                     :fields="fields"
+                    :download="getData.url_data"
                 ></DailyFabricDeliveryToCutting>
             </div>
             <!-- End :: Daily Fabric Delivery to Cutting -->
-             <!-- Start :: Warehouse Fabric Summary -->
+            <!-- Start :: Fabric Inventory and Inspection Status -->
+            <div v-else-if="fields.report_type === 'fabric_inventory_n_inspection_status'">
+                <FabricInventoryNInspectionStatus
+                    :item="getData.data"
+                    :fields="fields"
+                    :download="getData.url_data"
+                ></FabricInventoryNInspectionStatus>
+            </div>
+            <!-- End :: Fabric Inventory and Inspection Status -->
+            <!-- Start :: Internal Transfer Report Summary -->
+            <div v-else-if="fields.report_type === 'internal_transfer_report_summary'">
+                <InternalTransferReportSummary
+                    :item="getData.data"
+                    :fields="fields"
+                    :download="getData.url_data"
+                ></InternalTransferReportSummary>
+            </div>
+            <!-- End :: Internal Transfer Report Summary -->
+            <!-- Start :: Warehouse Fabric Summary -->
              <div v-else-if="fields.report_type === 'warehouse_fabric_summary'">
                 <WarehouseFabricSummary
                     :item="getData"
@@ -1054,6 +1073,8 @@ import FabricReconcilitionReport from "./FabricReconcilitionReport.vue";
 import FabricTransactionReport from "./FabricTransactionReport.vue";
 import BookingReport from "./BookingReport";
 import DailyFabricDeliveryToCutting from "./DailyFabricDeliveryToCutting";
+import FabricInventoryNInspectionStatus from "./FabricInventoryNInspectionStatus";
+import InternalTransferReportSummary from "./InternalTransferReportSummary";
 
 export default {
     name: "filterReport",
@@ -1080,6 +1101,8 @@ export default {
         FabricTransactionReport,
         BookingReport,
         DailyFabricDeliveryToCutting,
+        FabricInventoryNInspectionStatus,
+        InternalTransferReportSummary,
         ERPAccReceiveReport
     },
     data() {

@@ -176,6 +176,11 @@
                 <ImportExportPerformance  :item="getData.data" :fields="fields" />
             </div>
             <!-- End :: Import Export Performance Report -->
+            <!-- Start :: UD Accessoreis Import Report -->
+            <div v-else-if="fields.report_type === 'ud_accessories_import_summary'">
+                <UDAccessoriesImportSummary  :item="getData.data" :fields="fields" />
+            </div>
+            <!-- End :: UD Accessoreis Import Report -->
             <!-- Start :: Import Bank Charge Monitoring Report -->
             <div v-else-if="fields.report_type === 'import_bank_charge_monitoring'">
                 <ImportBankChargeMonitoring  :item="getData.data" :fields="fields" />
@@ -4480,6 +4485,7 @@ import ImportAcceptanceMonitoring from "./ImportAcceptanceMonitoring.vue";
 import CashIncentiveMonitoring from "./CashIncentiveMonitoring.vue";
 import ImportOutstanding from "./ImportOutstanding.vue";
 import PaymentStatementGSLReport from "./PaymentStatementGSLReport.vue";
+import UDAccessoriesImportSummary from "./UDAccessoriesImportSummary.vue";
 // import { xhrReq } from "../../../http";
 
 export default {
@@ -4514,7 +4520,8 @@ export default {
         ImportAcceptanceMonitoring,
         CashIncentiveMonitoring,
         ImportOutstanding,
-        PaymentStatementGSLReport
+        PaymentStatementGSLReport,
+        UDAccessoriesImportSummary
     },
     data() {
         return {
@@ -4535,7 +4542,7 @@ export default {
             getData: [],
             numeric_columns:['ship_qty','ship_value','po_qty','po_value','excess_short','excess_short_value','actual_fob',
             'discount_fob','pkg','qty','gross_weight','net_weight','cbm','value','ram','epp_charge','insurance_charge',
-            'fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate','lc_value','consignment_value','acceptance_value','paid_amount','actual_value'],
+            'fc_amount','cd_amount','fcy_amount','fcc_charge','ex_rate','lc_value','consignment_value','acceptance_value','paid_amount','actual_value','post_cm','ship_cm'],
             center_columns:['file_no','buyer','invoice_no','ex_fty','bl_date','production_unit','bank','invoice_date',
             'exp_date','shipping_mode','ex_factory_date','vessel_sail','staffing_date','eta_bd','etd_bd','examine_date',
             'assessment_date','bl_date','etd_hub','eta_dest','cus_noting','vessel_berth','ship_bill_date','fcr_date',
@@ -4596,7 +4603,8 @@ export default {
                 'export_apparel_history',
                 'import_acceptance_monitoring',
                 'import_outstanding',
-                'payment_statement_gsl'
+                'payment_statement_gsl',
+                'ud_accessories_import_summary'
             ],
             previous_balance: 0,
             current_balance: 0,

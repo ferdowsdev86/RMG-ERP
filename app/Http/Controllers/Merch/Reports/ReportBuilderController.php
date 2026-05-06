@@ -4269,9 +4269,11 @@ class ReportBuilderController extends Controller
                 $getBom = DB::table('mr_order_bom_costing_booking as mro')
                     ->select('mro.order_id', 'ar.art_name','mrs.sup_name','mrc.cnt_name')
                     ->leftJoin('mr_article as ar', 'mro.mr_article_id', '=', 'ar.id')
+                    ->leftJoin('mr_cat_item as i', 'mro.mr_cat_item_id', '=', 'i.id')
                     ->leftJoin('mr_supplier as mrs', 'mrs.sup_id', '=', 'ar.mr_supplier_sup_id')
                     ->leftJoin('mr_country as mrc', 'mrs.cnt_id', '=', 'mrc.cnt_id')
-                    ->where('mr_material_category_mcat_id',1)
+                    // ->where('mr_material_category_mcat_id',1)
+                    ->where('i.ref_item','fabric')
                     ->orderBy('mro.order_id', 'asc')
                     ->distinct('mro.order_id')
                     ->get();

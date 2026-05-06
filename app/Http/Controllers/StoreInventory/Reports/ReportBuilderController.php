@@ -2,36 +2,39 @@
 
 namespace App\Http\Controllers\StoreInventory\Reports;
 
-use App\Services\StoreInventory\RollReceiveService;
-use App\User;
-use Exception;
-use Excel, PDF;
-use Carbon\Carbon;
-use App\Models\Hr\Unit;
-use Illuminate\Support\Str;
-use Illuminate\Http\Request;
-use App\Models\Merch\McatItem;
-use App\Models\Merch\Supplier;
-use Illuminate\Support\Facades\DB;
+use App\Exceptions\UserDisplayableException;
+use App\Exports\BillReceive\ReportBuilderExport;
+use App\Exports\StoreInventory\DailyFabricDeliveryToCuttingExport;
+use App\Exports\StoreInventory\FabricInventoryNInspectionStatusExport;
+use App\Exports\StoreInventory\InternalTransferReportExport;
 use App\Http\Controllers\Controller;
-use App\Models\StoreInventory\GateIn;
+use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
+use App\Models\BillTracking\Setup\BillType;
+use App\Models\Hr\Unit;
+use App\Models\Merch\McatItem;
+use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\Merch\Supplier;
 use App\Models\Production\PrChallanMaster;
 use App\Models\StoreInventory\FabricColor;
-use App\Models\BillTracking\Setup\BillType;
-use App\Exceptions\UserDisplayableException;
-use App\Models\Merch\OrderBomCostingBooking;
+use App\Models\StoreInventory\FabricColorRoll;
+use App\Models\StoreInventory\GateIn;
+use App\Models\StoreInventory\Headcut as HeadcutModel;
+use App\Models\StoreInventory\Headcut as StoreInventoryHeadcut;
+use App\Models\StoreInventory\InspectionResult;
 use App\Notifications\Merch\NotifyWithEmail;
 use App\Packages\ActivityLog\RollActivityLog;
-use App\Services\StoreInventory\StoreService;
-use App\Models\StoreInventory\FabricColorRoll;
-use App\Models\StoreInventory\InspectionResult;
-use App\Exports\BillReceive\ReportBuilderExport;
-use App\Services\StoreInventory\MonthlyTransactionService;
-use App\Http\Controllers\StoreInventory\GateIn2InventoryController;
-use App\Models\StoreInventory\Headcut as StoreInventoryHeadcut;
-use App\Services\StoreInventory\HeadCut;
-use App\Models\StoreInventory\Headcut as HeadcutModel;
 use App\Services\StoreInventory\DailyClosingService;
+use App\Services\StoreInventory\HeadCut;
+use App\Services\StoreInventory\MonthlyTransactionService;
+use App\Services\StoreInventory\RollReceiveService;
+use App\Services\StoreInventory\StoreService;
+use App\User;
+use Carbon\Carbon;
+use Excel, PDF;
+use Exception;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use PhpParser\Node\Expr\Cast\Object_;
 use Symfony\Component\CssSelector\Parser\Shortcut\EmptyStringParser;
 
@@ -314,17 +317,50 @@ class ReportBuilderController extends Controller
                     return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
                 }
                 return response()->json($result);
+            } elseif ($input['report_type'] == 'fabric_inventory_n_inspection_status') {
+                $data = $this->_fabric_inventory_n_inspection_status($request);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder/data?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    return Excel::download(
+                        new FabricInventoryNInspectionStatusExport($data),
+                        'fabric_inventory_and_inspection_status.xlsx'
+                    );
+                }
+                return response()->json($result);
+            } elseif ($input['report_type'] == 'internal_transfer_report_summary') {
+                $data = $this->_internal_transfer_report_summary($request);
+                $result['data']     = $data;
+                $result['input']    = $input;
+                $urldata = http_build_query($input) . "\n";
+                $result['url_data'] = url("/store_inventory/reports/builder/data?$urldata&export=excel");
+                if (isset($input['export']) && $input['export'] == 'excel') {
+                    return Excel::download(
+                        new InternalTransferReportExport($data),
+                        'internal_transfer_report.xlsx'
+                    );
+                }
+                return response()->json($result);
             } elseif ($input['report_type'] == 'daily_fabric_delivery_to_cutting') {
-                
+                $unit = unit_by_id()[$request->unit[0]];
                 $data = $this->_dailyFabricDeliveryToCutting($request);
                 $result['data']     = $data;
                 $result['input']    = $input;
                 $urldata = http_build_query($input) . "\n";
-                $result['url_data'] = url("/store_inventory/reports/builder?$urldata&export=excel");
+                $result['url_data'] = url("/store_inventory/reports/builder/data?$urldata&export=excel");
                 if (isset($input['export']) && $input['export'] == 'excel') {
-                    $filename = str_replace(' ', '-', ucwords(str_replace('_', ' ', $input['report_type'])) . ' Report');
-                    $filename .= '.xlsx';
-                    return Excel::download(new ReportBuilderExport($result, 'report_builder'), $filename);
+                    return Excel::download(
+                        new DailyFabricDeliveryToCuttingExport($data,
+                            [
+                                'unit_name' => $unit['hr_unit_name'],
+                                'from_date' => $request->from_date,
+                                'to_date' => $request->to_date,
+                            ]
+                        ),
+                        'daily_fabric_delivery_to_cutting.xlsx'
+                    );
                 }
                 return response()->json($result);
             } elseif ($input['report_type'] == 'headcut_report') {
@@ -515,6 +551,229 @@ class ReportBuilderController extends Controller
         }
 
         return response()->json($result);
+    }
+
+    private function _fabric_inventory_n_inspection_status(Request $request)
+    {
+        $orderIdExpr = DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)");
+        $buyerIdExpr = DB::raw("COALESCE(NULLIF(o.mr_buyer_b_id, 0), g.mr_buyer_b_id)");
+        $warehouseIdExpr = DB::raw("COALESCE(NULLIF(f.warehouse_id, 0), bn.warehouse_id)");
+        $ydsExpr = "COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)";
+
+        $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
+            ->select(
+                DB::raw("COALESCE(NULLIF(i.ref_item, ''), i.item_name) as item"),
+                "g.challan_no as challan",
+                "b.b_shortname as buyer",
+                "s.sup_name as supplier",
+                "a.art_name as article",
+                "c.clr_name",
+                "c.clr_addt_name",
+                "g.package",
+                "f.roll_no",
+                "f.sup_roll_no",
+                DB::raw("$ydsExpr as yds"),
+                DB::raw("($ydsExpr * 0.9144) as mtr"),
+                "f.act_width",
+                "bn.name as bin",
+                "w.name as warehouse",
+                "f.headcut_date",
+                DB::raw("CASE WHEN f.is_headcut = 1 THEN 'YES' ELSE 'NO' END as headcut_status"),
+                "rr.receive_date",
+                "f.unit_id"
+            )
+            ->join("mbm_store_inventory.gate_in as g", function ($join) {
+                $join->on("g.id", "=", "f.gi_id")
+                    ->where("g.packing_status", 2);
+            })
+            ->leftJoin("mbm_store_inventory.roll_receives as rr", function ($join) {
+                $join->on("rr.unit_id", "=", "f.unit_id")
+                    ->on("rr.roll_no", "=", "f.roll_no")
+                    ->where("rr.operation", RollReceiveService::OPERATION_INITIAL_INVENTORY);
+            })
+            ->leftJoin("mr_cat_item as i", "i.id", "=", "f.item_id")
+            ->leftJoin("mr_order_entry as o", "o.order_id", "=", $orderIdExpr)
+            ->leftJoin("mr_buyer as b", "b.b_id", "=", $buyerIdExpr)
+            ->leftJoin("mr_supplier as s", "s.sup_id", "=", "g.mr_supplier_id")
+            ->leftJoin("mr_article as a", "a.id", "=", "f.art_id")
+            ->leftJoin("mr_material_color as c", "c.clr_id", "=", "f.aw_clr_id")
+            ->leftJoin("mbm_store_inventory.st_bin as bn", "bn.id", "=", "f.bin_id")
+            ->leftJoin("mbm_store_inventory.st_warehouse as w", "w.id", "=", $warehouseIdExpr)
+
+            ->when(!empty($request->challans), function ($q) use ($request) {
+                is_array($request->challans)
+                    ? $q->whereIn("g.id", $request->challans)
+                    : $q->where("g.id", $request->challans);
+            })
+
+            ->when($request->has('headcut_status') && $request->headcut_status !== null && $request->headcut_status !== '', function ($q) use ($request) {
+                $q->where("f.is_headcut", (int) $request->headcut_status);
+            })
+
+            ->when(!empty($request->from_date) && !empty($request->to_date), function ($q) use ($request) {
+                $q->whereBetween("rr.receive_date", [$request->from_date, $request->to_date]);
+            })
+            ->when(!empty($request->inv_from_date) && !empty($request->inv_to_date), function ($q) use ($request) {
+                $q->whereBetween("f.headcut_date", [$request->inv_from_date, $request->inv_to_date]);
+            })
+            ->where("f.unit_id", $request->unit[0])
+            ->whereIn("f.roll_type", [1, 2, 3])
+            ->get();
+
+        $unit = unit_by_id()[$data->first()->unit_id];
+
+        return [
+            'summary' => [
+                'unit_name' => $unit['hr_unit_name'],
+                'unit_address' => $unit['hr_unit_address'],
+                'unit_logo' => $unit['hr_unit_logo'],
+                'roll_count' => number_format($data->count(), 2, '.', ','),
+                'total_yds' => number_format($data->sum('yds'), 2, '.', ','),
+            ],
+            'details' => $data
+        ];
+    }
+
+    private function _internal_transfer_report_summary(Request $request)
+    {
+        // // dd($request->all());
+        // $request->unit[0];
+        // $request->item;
+        // $request->from_date;
+        // $request->to_date;
+
+        $fromDate = $request->from_date; // 2026-04-01
+        $toDate   = $request->to_date;   // 2026-04-30
+        $unitId   = $request->unit[0];   // 2
+
+        $receiveSub = DB::table('mbm_store_inventory.roll_receives as rr')
+            ->select(
+                'rr.unit_id',
+                'rr.roll_no',
+                DB::raw('MAX(rr.receive_date) as receive_date')
+            )
+            ->where('rr.operation', 2)
+            ->groupBy('rr.unit_id', 'rr.roll_no');
+
+        $receiveData = DB::table('mbm_production.pr_challan_master as pcm')
+            ->selectRaw("
+                pcm.challan_no as challan,
+                itm.item_name,
+                itm.ref_item as item,
+                b.b_shortname as buyer,
+                pccg.clr_name as color,
+                a.art_name as article,
+                pcm.challan_date as transfer_date,
+                rrcv.receive_date,
+                u1.hr_unit_short_name as from_unit,
+                u2.hr_unit_short_name as to_unit,
+                'receive' as type,
+                SUM(pccg.inv_yds) as yds,
+                COUNT(DISTINCT pccg.roll_no) as rolls,
+                g.challan_no as store_challan,
+                g.package
+            ")
+            ->leftJoin('mbm_production.pr_challan_child_general as pccg', 'pccg.pr_challan_master_id', '=', 'pcm.id')
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', '=', 'pccg.roll_no')
+            ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', '=', 'f.gi_id')
+            ->leftJoin('cuttingedgedb.mr_cat_item as itm', 'itm.id', '=', DB::raw('COALESCE(pccg.mr_cat_item_id, f.item_id)'))
+            ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', '=', DB::raw('COALESCE(pccg.art_id, f.art_id)'))
+            ->leftJoinSub($receiveSub, 'rrcv', function ($join) {
+                $join->on('rrcv.unit_id', '=', 'pcm.to_unit_id')
+                    ->on('rrcv.roll_no', '=', 'pccg.roll_no');
+            })
+            ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', '=', 'pccg.order_id')
+            ->leftJoin('cuttingedgedb.mr_buyer as b', 'b.b_id', '=', 'o.mr_buyer_b_id')
+            ->leftJoin('cuttingedgedb.hr_unit as u1', 'u1.hr_unit_id', '=', 'pcm.unit_id')
+            ->leftJoin('cuttingedgedb.hr_unit as u2', 'u2.hr_unit_id', '=', 'pcm.to_unit_id')
+            ->whereBetween('rrcv.receive_date', [$fromDate, $toDate])
+            ->where('pcm.challan_type', 3)
+            ->where('pcm.rm_garment', 1)
+            ->where('pcm.material_type', 1)
+            ->whereNull('pcm.os_unit_id')
+            ->where('pcm.store_rcv_status', 2)
+            ->where('pcm.to_unit_id', $unitId)
+            ->groupBy(
+                'pcm.id',
+                'itm.ref_item',
+                'pccg.clr_id',
+                'pccg.art_id'
+            )
+            ->orderBy('rrcv.receive_date')
+            ->get();
+
+        $transferData = DB::table('mbm_production.pr_challan_master as pcm')
+            ->selectRaw("
+                pcm.challan_no as challan,
+                itm.item_name,
+                itm.ref_item as item,
+                b.b_shortname as buyer,
+                pccg.clr_name as color,
+                a.art_name as article,
+                pcm.challan_date as transfer_date,
+                rrcv.receive_date,
+                'transfer' as type,
+                u1.hr_unit_short_name as from_unit,
+                u2.hr_unit_short_name as to_unit,
+                SUM(pccg.inv_yds) as yds,
+                COUNT(DISTINCT pccg.roll_no) as rolls,
+                g.challan_no as store_challan,
+                g.package
+            ")
+            ->leftJoin('mbm_production.pr_challan_child_general as pccg', 'pccg.pr_challan_master_id', '=', 'pcm.id')
+            ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', 'f.roll_no', '=', 'pccg.roll_no')
+            ->leftJoin('cuttingedgedb.mr_cat_item as itm', 'itm.id', '=', DB::raw('COALESCE(pccg.mr_cat_item_id, f.item_id)'))
+            ->leftJoin('cuttingedgedb.mr_article as a', 'a.id', '=', DB::raw('COALESCE(pccg.art_id, f.art_id)'))
+            ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', '=', 'f.gi_id')
+            ->leftJoin('cuttingedgedb.mr_order_entry as o', 'o.order_id', '=', 'pccg.order_id')
+            ->leftJoin('cuttingedgedb.mr_buyer as b', 'b.b_id', '=', 'o.mr_buyer_b_id')
+            ->leftJoinSub($receiveSub, 'rrcv', function ($join) {
+                $join->on('rrcv.unit_id', '=', 'pcm.to_unit_id')
+                    ->on('rrcv.roll_no', '=', 'pccg.roll_no');
+            })
+            ->leftJoin('cuttingedgedb.hr_unit as u1', 'u1.hr_unit_id', '=', 'pcm.unit_id')
+            ->leftJoin('cuttingedgedb.hr_unit as u2', 'u2.hr_unit_id', '=', 'pcm.to_unit_id')
+            ->whereBetween('pcm.challan_date', [$fromDate, $toDate])
+            ->where('pcm.challan_type', 3)
+            ->where('pcm.rm_garment', 1)
+            ->where('pcm.material_type', 1)
+            ->whereNull('pcm.os_unit_id')
+            ->whereIn('pcm.store_rcv_status', [1, 2])
+            ->where('pcm.unit_id', $unitId)
+            ->groupBy(
+                'pcm.id',
+                'itm.ref_item',
+                'pccg.clr_id',
+                'pccg.art_id'
+            )
+            ->orderBy('pcm.challan_date')
+            ->get();
+
+        $unit = unit_by_id()[$unitId];
+
+        return [
+            'receive' => $receiveData,
+            'transfer' => $transferData,
+            'summary' => [
+                'unit_name' => $unit['hr_unit_name'],
+                'unit_address' => $unit['hr_unit_address'],
+                'unit_logo' => $unit['hr_unit_logo'],
+                'receive_total_rolls' => $receiveData->sum('rolls'),
+                'receive_total_yds' => round($receiveData->sum('yds'), 2),
+
+                'transfer_total_rolls' => $transferData->sum('rolls'),
+                'transfer_total_yds' => round($transferData->sum('yds'), 2),
+            ],
+            'details' => $receiveData
+                ->merge($transferData)
+                // ->sortBy([
+                //     ['transfer_date', 'asc'],
+                //     ['challan', 'asc'],
+                // ])
+                ->values(),
+        ];
+
+        // return response()->json($response);
     }
 
     private function _dailyFabricDeliveryToCutting(Request $request)

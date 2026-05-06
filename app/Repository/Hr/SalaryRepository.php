@@ -1578,7 +1578,8 @@ class SalaryRepository implements SalaryInterface
                     SUM(dinner_bill) as total_dinner_bill,
                     SUM(night_bill) as total_night_bill,
                     SUM(lunch_bill) as total_lunch_bill,
-                    SUM(ifter_bill) as total_ifter_bill
+                    SUM(ifter_bill) as total_ifter_bill,
+                    COUNT(*) as present
                 ')
                 ->whereIn('as_id', $asIds)
                 ->whereBetween('in_date', [$startDate, $endDate])
@@ -1698,6 +1699,32 @@ class SalaryRepository implements SalaryInterface
                     $salary->cash_payable = $getBankCash['cashPayable']??0;
                     $salary->bank_payable = $getBankCash['bankPayable']??0;
                     $salary->pay_status = $getBankCash['payStatus']??1;
+                    if ($salary->present != $attInfo->present) {
+
+                        $totalDays = $salary->present
+                            + $salary->absent
+                            + $salary->holiday
+                            + $salary->leave;
+
+                        $salary->present = $attInfo->present;
+
+                        $currentTotalDays = $salary->present
+                            + $salary->absent
+                            + $salary->holiday
+                            + $salary->leave;
+
+                        if ($totalDays > $currentTotalDays) {
+                            $remainingDays = $totalDays - $currentTotalDays;
+
+                            $salary->holiday += $remainingDays;
+
+                            // optional: recompute if needed later
+                            $currentTotalDays = $salary->present
+                                + $salary->absent
+                                + $salary->holiday
+                                + $salary->leave;
+                        }
+                    }
                 }
                 $inserts[] = (array)$salary;
             }

@@ -262,7 +262,7 @@
                               type="text" :disabled="dt.vat_compliance === false"
                               v-model="dt.vat"
                               class="form-control text-right" style="width: 100px;"
-                              @input="calc2(dt)"
+                              @input="calc2(dt, 'vat')"
                             />
                           </td>
                           <td>
@@ -278,7 +278,7 @@
                               type="text"
                               v-model="dt.tax"
                               class="form-control text-right" style="width: 100px;"
-                              @input="calc2(dt)"
+                              @input="calc2(dt, 'tax')"
                             />
                           </td>
 
@@ -697,29 +697,44 @@ export default {
     setVatData(dt){
       dt.payable = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
     },
-    calc2(dt) {
-      dt.vat_percentage = dt.tax_percentage = 0;
-      dt.payable = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
+    calc2(dt, type) {
+      if(type == 'vat'){
+        dt.vat_percentage = 0;
+      } else if(type == 'tax') {
+        dt.tax_percentage = 0;
+      }
+      this.calc(dt);
     },
     calc(dt) {
-      // console.log(dt.vat_percentage);
-      //VAT Part
+      //VAT Part      
       let vat_p = parseFloat(dt.vat_percentage);
-      let incl_vat = parseFloat(dt.bill_amount) + parseFloat(dt.vat);
-      console.log(incl_vat);
-      let net_amount = vat_p > 0 ? dt.bill_amount / (vat_p+100) : incl_vat;
+      let net_amount = vat_p > 0 ? dt.bill_amount / (vat_p+100) : dt.bill_amount;
       let vat = vat_p > 0 ? (net_amount * 100) * (vat_p/100) : dt.vat;
       dt.vat = vat_p > 0 ? vat.toFixed(2) : vat;
-      dt.bill_exclude_vat = Number(parseFloat(vat_p > 0 ? dt.bill_amount - dt.vat : incl_vat).toFixed(2));
+      dt.bill_exclude_vat = Number(parseFloat(vat_p > 0 ? parseFloat(dt.bill_amount - dt.vat) : dt.sub_total_amount).toFixed(2));
       dt.bill_vat_amount = dt.vat;
       //Tax Part
-      let tax_p = dt.tax_percentage;
-      let tax = vat_p > 0 ? (net_amount * 100) * (tax_p/100) : dt.bill_amount * (tax_p/100);
-      dt.tax = tax.toFixed(2);
-      dt.bill_tax_amount = dt.tax;
-      dt.bill_amount = vat_p > 0 ? dt.bill_amount : incl_vat;
-      
-      dt.payable = Number(parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2));
+      let tax_p = parseFloat(dt.tax_percentage);
+      let tax = 0;
+      if(tax_p == 0){
+        tax = parseFloat(dt.tax).toFixed(2);
+      } else if(tax_p > 0){
+        tax = parseFloat(vat_p > 0 ? (net_amount * 100) * (tax_p/100) : dt.sub_total_amount * (tax_p/100)).toFixed(2);
+      }
+      dt.tax = dt.bill_tax_amount = tax;
+
+      let payable_amount = 0;
+      if(vat_p > 0){
+        payable_amount = parseFloat(dt.bill_amount - dt.tax);
+        if(dt.vat_compliance == 1){
+          payable_amount = parseFloat(payable_amount - dt.vat);
+        }
+      } else {
+        payable_amount = parseFloat(dt.bill_amount - dt.tax - (dt.vat_compliance == 1 ? dt.vat : 0)).toFixed(2);
+      }
+      console.log(payable_amount);
+      dt.payable = Number(parseFloat(payable_amount).toFixed(2));
+      dt.bill_amount = vat_p > 0 ? dt.bill_amount : dt.sub_total_amount;
     },
     async getListData(url) {
       this.dataLoading = true;
@@ -739,7 +754,7 @@ export default {
             const vat = Number(item.vat) || 0;
             const vatCompliance = Number(item.vat_compliance) || 0;
             const vatAmount = Number(item.bill_vat_amount) || 0;
-            const payableAmount = billAmount - tax - (vatCompliance === 1 ? vat : 0);
+            // const payableAmount = billAmount - tax - (vatCompliance === 1 ? vat : 0);
             return {
               ...item,
               selected: false,
@@ -747,10 +762,10 @@ export default {
               tax: tax > 0 ? tax.toFixed(2) : 0,
               vat: vat > 0 ? vat.toFixed(2) : 0,
               bill_amount: parseFloat(billAmount).toFixed(2),
-              bill_exclude_vat: parseFloat(billAmount - vatAmount).toFixed(2),
+              bill_exclude_vat: parseFloat(item.bill_exclude_vat ?? 0).toFixed(2),
               bill_tax_amount: tax > 0 ? tax.toFixed(2) : 0,
               bill_vat_amount: vat > 0 ? vat.toFixed(2) : 0,
-              payable: payableAmount > 0 ? payableAmount.toFixed(2) : 0
+              payable: item.payable
             };
           });
           this.options.links = rsp.data.links;

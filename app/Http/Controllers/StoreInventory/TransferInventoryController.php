@@ -72,6 +72,11 @@ class TransferInventoryController extends Controller
     {
         return response()->json($this->transferInventory->challan_list($request));
     }
+    
+    public function getRolls(Request $request)
+    {
+        return response()->json($this->transferInventory->getRolls($request));
+    }
 
     public function roll_list(Request $request,int $gi_id)
     {
@@ -81,9 +86,21 @@ class TransferInventoryController extends Controller
     public function rawMaterialTransferList()
     {
         $unitPermission = explode(',', auth()->user()->unit_permissions);
+        $gateInSub = DB::table('mbm_production.pr_challan_child_general as cg')
+            ->leftJoin('mbm_store_inventory.gate_in as gi', 'gi.id', '=', 'cg.gi_id')
+            ->select(
+                'cg.pr_challan_master_id',
+                DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package"),
+                DB::raw("GROUP_CONCAT(DISTINCT gi.challan_no SEPARATOR ', ') as gate_in_challan_no")
+            )
+            ->groupBy('cg.pr_challan_master_id');
+
         $data = DB::table('mbm_production.pr_challan_master as c')
             ->leftJoin('mbm_store_inventory.gate_in as g', 'g.id', '=', 'c.gi_id')
             ->leftJoin('mbm_os.os_units as o', 'c.os_unit_id', '=', 'o.id')
+            ->leftJoinSub($gateInSub, 'sub', function ($join) {
+                $join->on('sub.pr_challan_master_id', '=', 'c.id');
+            })
             ->select([
                 'c.id',
                 'c.challan_no',
@@ -104,8 +121,8 @@ class TransferInventoryController extends Controller
                         WHEN c.to_unit_id = 3 THEN 'AQL'
                     END AS to_unit
                 "),
-                'g.challan_no as gate_in_challan_no',
-                'g.package',
+                DB::raw("COALESCE(sub.gate_in_challan_no, g.challan_no) as gate_in_challan_no"),
+                DB::raw("COALESCE(sub.package, g.package) as package"),
                 'c.total_roll_qty',
                 'c.total_rolls',
                 DB::raw("
@@ -371,6 +388,7 @@ class TransferInventoryController extends Controller
                 ->leftJoin('mbm_store_inventory.fabric_color_rolls as f', "f.id", "r.fcr_id")
                 ->where("r.tc_id", $challan->id)
                 ->select('f.id as fcr_id', 'f.roll_no', 'f.inp_from_unit_id', 'f.inp_to_unit_id')->get();
+            // dd($rollData);
 
             $rolls = $rollData->pluck('roll_no')->toArray();
 
@@ -589,7 +607,7 @@ class TransferInventoryController extends Controller
                                     ])
                                     ->select('ss.id','ss.order_id','ss.qty','o.order_code','ss.clr_id','ss.art_id')
                                     ->first();
-                                    
+
 
                     if (is_null($order_stock)) {
                         throw new UserDisplayableException("Stock not found!");

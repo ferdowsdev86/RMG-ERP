@@ -170,7 +170,7 @@
                                                     <tbody>
                                                         <tr v-for="(ord,i) in piOrderDetails" :key="i">
                                                             <td class="text-center">{{ i + 1 }}</td>
-                                                            <td class="text-center">{{ ord.ref_no }}</td>
+                                                            <td class="text-center"><b class="text-primary cursor-pointer" @click="findTab(ord)">{{ ord.ref_no }}</b></td>
                                                             <td class="text-center">{{ ord.order_code }}</td>
                                                             <td class="text-center">{{ ord.item_name }}</td>
                                                             <td class="text-center">{{ ord.uom_name }}</td>
@@ -593,6 +593,20 @@ export default {
                         }
                     });
                 });
+        },
+        findTab(ord)
+        {
+            const index = this.fields.pi_data.findIndex(pi => Number(pi.ref_id) === Number(ord.ref_id) && pi.source === ord.source);
+            if(index !== -1)
+            {
+                if(this.fields.pi_data[index].checked)
+                {
+                    this.changePiTab(this.fields.pi_data[index], index);
+                }else{
+                    $.notify('Please check the PI to show in tab','error');
+                }
+                
+            }
         },
         async changePiTab(item, index) {
             this.renderActiveTab = false;

@@ -6250,10 +6250,10 @@ class GateIn2InventoryController extends Controller
                 $q->whereIn('s.stl_id', $v)
             )
             ->when($filters['orders'], function ($q, $v) {
-                $q->where(function ($sub) use ($v) {
-                    $sub->whereIn('f.order_id', $v)
-                        ->orWhereIn('f.gi_order_id', $v);
-                });
+                $q->whereIn(
+                    DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
+                    $v
+                );
             })
             ->when($filters['orderType'], fn($q, $v) =>
                 $q->where('o.order_type', $v)
@@ -6285,6 +6285,8 @@ class GateIn2InventoryController extends Controller
             )
             ->get()
             ->keyBy("grp_key");
+
+        // dd($receives);
 
         $orderExpr = "
             CASE

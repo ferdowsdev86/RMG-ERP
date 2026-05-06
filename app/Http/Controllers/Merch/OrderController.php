@@ -3264,7 +3264,7 @@ class OrderController extends Controller
                     if($q['receive_qty'] > 0) {
                         $q['pi_bg_color'] = 'success';
                     }
-                    if($q['item_name'] == 'Thread' && (int)$q['size'] > 0 && $q['uom'] == 'Cone' && is_numeric($q['size'])) {
+                    if($q['item_name'] == 'Thread' && (int)$q['size'] > 0 && is_numeric($q['size'])) {
                         // $q['precost_req_qty'] = $q['precost_req_qty']/$q['size'];
                         $size = is_numeric($q['size']) ? (float)$q['size'] : 1;
                         $q['precost_req_qty'] = $q['precost_req_qty'] / $size;

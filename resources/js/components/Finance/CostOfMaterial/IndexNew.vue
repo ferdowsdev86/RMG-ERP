@@ -594,8 +594,8 @@ export default {
                         this.numberFormat(item.material_cost_per_unit_ship || 0, 2),
                         this.numberFormat(item.total_order_cm || 0, 2),
                         this.numberFormat(item.order_cm_per_unit || 0, 2),
-                        this.numberFormat(item.total_ship_cm || 0, 2),
-                        this.numberFormat(item.ship_cm_per_unit || 0, 2)
+                        item.total_ship_cm,
+                        item.ship_cm_per_unit
                     ]);
                 }
             });

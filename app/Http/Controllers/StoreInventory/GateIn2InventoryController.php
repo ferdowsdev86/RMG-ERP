@@ -19,6 +19,7 @@ use App\Models\StoreInventory\GateIn;
 use App\Models\StoreInventory\StInventory;
 use App\Models\StoreInventory\StStocks;
 use App\Packages\QueryExtra\QueryExtra;
+use App\Services\StoreInventory\RollReceiveService;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Carbon\Carbon;
 use Exception;
@@ -6057,9 +6058,481 @@ class GateIn2InventoryController extends Controller
 
         $grpKey = [];
 
-        $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc', 'has_relaxation'];
-        // dd(request()->units);
+        $latestTransferReceive = DB::table("mbm_store_inventory.roll_receives as r")
+            ->select(
+                "r.roll_no",
+                DB::raw("MAX(r.id) as latest_receive_id")
+            )
+            ->where("r.operation", RollReceiveService::OPERATION_RECEIVE_FROM_TRANSFER)
+            ->whereIn("r.unit_id", request()->units)
+            ->groupBy("r.roll_no");
 
+        $filters = [
+            'buyer'     => $searchableBuyer ? (int)$searchableBuyer : null,
+            'mill'      => !empty($search['mill']) ? (int)$search['mill'] : null,
+            'package'   => !empty($search['package']) ? $search['package'] : null,
+            'challan'   => $search['challan_no'] ?? null,
+            'articles'  => $searchableArticles ?: null,
+            'styles'    => $searchableStyles ?: null,
+            'orders'    => !empty($searchableOrders) ? $searchableOrders : null,
+            'orderType' => $searchableOrderType ?? null,
+            'colors'    => $searchableColors ?: null,
+            'items'     => $searchableItems ?: null,
+            'itemId'    => $itemId ?: null,
+            'itemsAlt'  => $items ?: null,
+            'exFty'     => $search['ex_fty_date'] ?? null,
+            'qty'       => $search['odr_qty'] ?? null,
+        ];
+
+        $receives = DB::table("mbm_store_inventory.roll_receives as r")
+            ->leftJoinSub($latestTransferReceive, "ltr", function ($join) {
+                $join->on("ltr.latest_receive_id", "=", "r.id");
+            })
+            ->leftJoin("mbm_store_inventory.fabric_color_rolls as f", "f.roll_no", "=", "r.roll_no")
+            ->leftJoin("mr_order_entry as o", "o.order_id", DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"))
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->leftJoin("mr_season as se", "se.se_id", "s.mr_season_se_id")
+            ->leftJoin("mr_material_color as c", "c.clr_id", "f.aw_clr_id")
+            ->leftJoin("mr_article as a", "a.id", "f.art_id")
+            ->leftJoin("mr_cat_item as i", "i.id", "f.item_id")
+            ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "f.gi_id")
+            ->leftJoin("mr_supplier as sup", function ($join) {
+                $join->on(DB::raw("IF(a.mr_supplier_sup_id IS NULL, g.mr_supplier_id, a.mr_supplier_sup_id)"), '=', 'sup.sup_id');
+            })
+            ->leftJoin("mr_buyer as bu", function ($join) {
+                $join->on(DB::raw("COALESCE(o.mr_buyer_b_id, g.mr_buyer_b_id)"), '=', 'bu.b_id');
+            })
+            ->leftJoin("mr_brand as br", "br.br_id", "o.mr_brand_br_id")
+            ->select(
+                "r.unit_id",
+                DB::raw("CASE WHEN r.unit_id = 1 THEN 'MBM' WHEN r.unit_id = 2 THEN 'CEIL' WHEN r.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                "o.order_code",
+                "o.order_month",
+                "o.order_year",
+                "o.order_qty",
+                "o.pcd",
+                "o.order_delivery_date as ex_factory_date",
+                DB::raw("CASE WHEN o.prod_unit = 1 THEN 'MBM' WHEN o.prod_unit = 2 THEN 'CEIL' WHEN o.prod_unit = 3 THEN 'AQL' ELSE '-' END as prod_unit"),
+                "o.order_type as order_type_id",
+                DB::raw("CASE WHEN o.order_type = 1 THEN 'Bulk' 
+                                    WHEN o.order_type = 2 THEN 'Sample' 
+                                    WHEN o.order_type = 3 THEN 'Combine' 
+                                    WHEN o.order_type = 4 THEN 'Chemical' 
+                                    WHEN o.order_type = 5 THEN 'SMS'
+                                    WHEN o.order_type = 6 THEN 'Sample Courier'
+                                    WHEN o.order_type = 7 THEN '2nd Quality'
+                                    WHEN o.order_type = 8 THEN 'Liability'
+                                    WHEN o.order_type = 9 THEN 'Excess Quantity'
+                                    WHEN o.order_type = 10 THEN 'Replenishment'
+                                    WHEN o.order_type = 99 THEN 'Dummy'
+                                    END as order_type"),
+                "s.stl_id",
+                "s.stl_no",
+                "s.gender",
+                "s.prd_type_id",
+                "s.gmt_id",
+                "s.stl_img_link",
+                "se.se_name as season",
+                DB::raw("CASE WHEN f.unit_id = 1 THEN 'MBM' WHEN f.unit_id = 2 THEN 'CEIL' WHEN f.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                "bu.b_id as mr_buyer_b_id",
+                "bu.b_shortname",
+                DB::raw("br.br_name as brand"),
+                "sup.sup_id",
+                "sup.sup_name",
+                DB::raw("
+                    COALESCE(
+                        NULLIF(
+                            JSON_UNQUOTE(
+                                JSON_EXTRACT(
+                                    s.unit_wise_stl_smv,
+                                    CASE 
+                                        WHEN o.unit_id = 1 THEN '$.mbm'
+                                        WHEN o.unit_id = 2 THEN '$.ceil'
+                                        WHEN o.unit_id = 3 THEN '$.aql'
+                                    END
+                                )
+                            ),
+                            ''
+                        ),
+                        s.stl_smv
+                    ) as smv
+                "),
+                DB::raw("
+                    ROUND(
+                        (
+                            CAST(
+                                COALESCE(
+                                    NULLIF(
+                                        JSON_UNQUOTE(
+                                            JSON_EXTRACT(
+                                                s.unit_wise_stl_smv,
+                                                CASE 
+                                                    WHEN o.unit_id = 1 THEN '$.mbm'
+                                                    WHEN o.unit_id = 2 THEN '$.ceil'
+                                                    WHEN o.unit_id = 3 THEN '$.aql'
+                                                END
+                                            )
+                                        ),
+                                        ''
+                                    ),
+                                    s.stl_smv
+                                ) AS DECIMAL(10,2)
+                            ) * o.order_qty
+                        ) / 60, 
+                        3
+                    ) as sah
+                "),
+                DB::raw("CONCAT_WS('|', c.clr_name, c.clr_addt_name) as clr_name"),
+                "a.art_name",
+                "a.composition",
+                "a.construction",
+                "i.item_name",
+                "i.ref_item",
+                "f.unit_id as roll_unit_id",
+                "g.id as gi_id",
+                "g.receive_date",
+                DB::raw("CASE WHEN g.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
+                DB::raw("DATEDIFF(CURDATE(), g.receive_date) AS aging"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.challan_no SEPARATOR ', ') as challan_no"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.gate_in_code SEPARATOR ', ') as gate_in_code"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.package SEPARATOR ', ') as package"),
+                DB::raw("
+                    SUM(
+                        CASE 
+                            WHEN r.operation = ".RollReceiveService::OPERATION_INITIAL_INVENTORY." 
+                            THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)
+                            ELSE 0 
+                        END
+                    ) as initial_receive
+                "),
+                DB::raw("
+                    SUM(
+                        CASE 
+                            WHEN r.operation = ".RollReceiveService::OPERATION_RECEIVE_FROM_TRANSFER." 
+                            AND ltr.latest_receive_id IS NOT NULL
+                            THEN COALESCE(NULLIF(f.act_yds, 0), f.inv_yds)
+                            ELSE 0 
+                        END
+                    ) as transfer_receive
+                "),
+                DB::raw("
+                    CONCAT_WS(
+                        '-',
+                        COALESCE(NULLIF(f.order_id, 0), f.gi_order_id),
+                        f.aw_clr_id,
+                        f.art_id,
+                        f.item_id,
+                        f.unit_id
+                    ) as grp_key
+                ")
+            )
+            ->whereIn("r.unit_id", request()->units)
+            ->whereIn("r.operation", [
+                RollReceiveService::OPERATION_INITIAL_INVENTORY,
+                RollReceiveService::OPERATION_RECEIVE_FROM_TRANSFER,
+            ])
+            ->when($filters['buyer'], fn($q, $v) =>
+                $q->where(DB::raw("COALESCE(o.mr_buyer_b_id, g.mr_buyer_b_id)"), $v)
+            )
+            ->when($filters['mill'], fn($q, $v) =>
+                $q->where('g.mr_supplier_id', $v)
+            )
+            ->when($filters['package'], fn($q, $v) =>
+                $q->where('g.package', $v)
+            )
+            ->when($filters['challan'], fn($q, $v) =>
+                $q->where('g.challan_no', 'LIKE', "%{$v}%")
+            )
+            ->when($filters['articles'], fn($q, $v) =>
+                $q->whereIn('f.art_id', $v)
+            )
+            ->when($filters['styles'], fn($q, $v) =>
+                $q->whereIn('s.stl_id', $v)
+            )
+            ->when($filters['orders'], function ($q, $v) {
+                $q->whereIn(
+                    DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
+                    $v
+                );
+            })
+            ->when($filters['orderType'], fn($q, $v) =>
+                $q->where('o.order_type', $v)
+            )
+            ->when($filters['colors'], fn($q, $v) =>
+                $q->whereIn('f.aw_clr_id', $v)
+            )
+            ->when($filters['items'], fn($q, $v) =>
+                $q->whereIn('f.item_id', $v)
+            )
+            ->when($filters['itemId'], fn($q, $v) =>
+                $q->whereIn('f.item_id', $v)
+            )
+            ->when($filters['itemsAlt'], fn($q, $v) =>
+                $q->whereIn('f.item_id', $v)
+            )
+            ->when($filters['exFty'], fn($q, $v) =>
+                $q->where('o.order_delivery_date', $v)
+            )
+            ->when($filters['qty'], fn($q, $v) =>
+                $q->where('o.order_qty', $v)
+            )
+            ->groupBy(
+                DB::raw("COALESCE(NULLIF(f.order_id, 0), f.gi_order_id)"),
+                "f.aw_clr_id",
+                "f.art_id",
+                "f.item_id",
+                "f.unit_id"
+            )
+            ->get()
+            ->keyBy("grp_key");
+
+        // dd($receives);
+
+        $orderExpr = "
+            CASE
+                WHEN pc.os_order_id IS NOT NULL 
+                    THEN pc.final_order_id
+                ELSE COALESCE(NULLIF(pc.order_id, 0), pc.gi_order_id, f.order_id, f.gi_order_id)
+            END
+        ";
+
+        $colorExpr = "
+            CASE
+                WHEN pc.os_order_id IS NOT NULL 
+                    THEN pc.final_clr_id
+                ELSE COALESCE(NULLIF(pc.aw_clr_id, 0), NULLIF(r.aw_clr_id, 0), pc.clr_id)
+            END
+        ";
+
+        $articleExpr = "COALESCE(NULLIF(pc.art_id, 0), r.art_id)";
+
+        $transfers = DB::table("mbm_production.pr_challan_master as m")
+            ->select([
+                "m.unit_id",
+                DB::raw("CASE WHEN m.unit_id = 1 THEN 'MBM' WHEN m.unit_id = 2 THEN 'CEIL' WHEN m.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                DB::raw("$orderExpr as order_id"),
+                DB::raw("$colorExpr as clr_id"),
+                DB::raw("$articleExpr as art_id"),
+                "f.item_id",
+                "m.unit_id",
+
+                DB::raw("MAX(pc.id) as cid"),
+                DB::raw("MAX(r.id) as rid"),
+
+                DB::raw("
+                    SUM(
+                        CASE 
+                            WHEN pc.os_order_id IS NULL
+                            AND m.store_rcv_status IN (1, 2)
+                            THEN pc.transfer_qty
+                            ELSE 0
+                        END
+                    ) as internal_transfer_qty
+                "),
+
+                DB::raw("
+                    SUM(
+                        CASE 
+                            WHEN pc.os_order_id IS NOT NULL
+                            THEN pc.transfer_qty
+                            ELSE 0
+                        END
+                    ) as gsl_transfer_qty
+                "),
+
+                DB::raw("
+                    CONCAT_WS(
+                        '-',
+                        $orderExpr,
+                        $colorExpr,
+                        $articleExpr,
+                        f.item_id,
+                        m.unit_id
+                    ) as grp_key
+                "),
+
+                "o.order_code","o.order_month",
+                "o.order_year",
+                "o.order_qty",
+                "o.pcd",
+                "o.order_delivery_date as ex_factory_date",
+                DB::raw("CASE WHEN o.prod_unit = 1 THEN 'MBM' WHEN o.prod_unit = 2 THEN 'CEIL' WHEN o.prod_unit = 3 THEN 'AQL' ELSE '-' END as prod_unit"),
+                "o.order_type as order_type_id",
+                DB::raw("CASE WHEN o.order_type = 1 THEN 'Bulk' 
+                                    WHEN o.order_type = 2 THEN 'Sample' 
+                                    WHEN o.order_type = 3 THEN 'Combine' 
+                                    WHEN o.order_type = 4 THEN 'Chemical' 
+                                    WHEN o.order_type = 5 THEN 'SMS'
+                                    WHEN o.order_type = 6 THEN 'Sample Courier'
+                                    WHEN o.order_type = 7 THEN '2nd Quality'
+                                    WHEN o.order_type = 8 THEN 'Liability'
+                                    WHEN o.order_type = 9 THEN 'Excess Quantity'
+                                    WHEN o.order_type = 10 THEN 'Replenishment'
+                                    WHEN o.order_type = 99 THEN 'Dummy'
+                                    END as order_type"),
+                "s.stl_id",
+                "s.stl_no",
+                "s.gender",
+                "s.prd_type_id",
+                "s.gmt_id",
+                "s.stl_img_link",
+                "se.se_name as season",
+                DB::raw("
+                    COALESCE(
+                        NULLIF(
+                            JSON_UNQUOTE(
+                                JSON_EXTRACT(
+                                    s.unit_wise_stl_smv,
+                                    CASE 
+                                        WHEN o.unit_id = 1 THEN '$.mbm'
+                                        WHEN o.unit_id = 2 THEN '$.ceil'
+                                        WHEN o.unit_id = 3 THEN '$.aql'
+                                    END
+                                )
+                            ),
+                            ''
+                        ),
+                        s.stl_smv
+                    ) as smv
+                "),
+                DB::raw("
+                    ROUND(
+                        (
+                            CAST(
+                                COALESCE(
+                                    NULLIF(
+                                        JSON_UNQUOTE(
+                                            JSON_EXTRACT(
+                                                s.unit_wise_stl_smv,
+                                                CASE 
+                                                    WHEN o.unit_id = 1 THEN '$.mbm'
+                                                    WHEN o.unit_id = 2 THEN '$.ceil'
+                                                    WHEN o.unit_id = 3 THEN '$.aql'
+                                                END
+                                            )
+                                        ),
+                                        ''
+                                    ),
+                                    s.stl_smv
+                                ) AS DECIMAL(10,2)
+                            ) * o.order_qty
+                        ) / 60, 
+                        3
+                    ) as sah
+                "),
+                DB::raw("CONCAT_WS('|', mc.clr_name, mc.clr_addt_name) as clr_name"),
+                "a.art_name",
+                "a.composition",
+                "a.construction",
+                "i.item_name",
+                "i.ref_item",
+                DB::raw("CASE WHEN f.unit_id = 1 THEN 'MBM' WHEN f.unit_id = 2 THEN 'CEIL' WHEN f.unit_id = 3 THEN 'AQL' ELSE '-' END as unit"),
+                "bu.b_id as mr_buyer_b_id",
+                "bu.b_shortname",
+                DB::raw("br.br_name as brand"),
+                "sup.sup_id",
+                "sup.sup_name",
+                "f.unit_id as roll_unit_id",
+                "g.id as gi_id",
+                "g.receive_date",
+                DB::raw("DATEDIFF(CURDATE(), g.receive_date) AS aging"),
+                DB::raw("CASE WHEN g.id IS NULL THEN 'N/A' ELSE 'Yes' END as gate_in"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.challan_no SEPARATOR ', ') as challan_no"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.gate_in_code SEPARATOR ', ') as gate_in_code"),
+                DB::raw("GROUP_CONCAT(DISTINCT g.package SEPARATOR ', ') as package")
+            ])
+            ->leftJoin("mbm_production.pr_challan_child_general as pc", "pc.pr_challan_master_id", "=", "m.id")
+            ->leftJoin("mbm_store_inventory.fabric_color_rolls as f", "f.roll_no", "=", "pc.roll_no")
+            ->leftJoin("mbm_store_inventory.transfer_challan_rolls as r", function ($join) {
+                $join->on("r.tc_id", "=", "m.id")
+                    ->on("r.fcr_id", "=", "f.id");
+            })
+            ->leftJoin("mr_order_entry as o", "o.order_id", "=", DB::raw($orderExpr))
+            ->leftJoin("mr_style as s", "s.stl_id", "o.mr_style_stl_id")
+            ->leftJoin("mr_season as se", "se.se_id", "s.mr_season_se_id")
+            ->leftJoin("mr_material_color as mc", "mc.clr_id", "=", DB::raw($colorExpr))
+            ->leftJoin("mr_article as a", "a.id", "=", DB::raw($articleExpr))
+            ->leftJoin("mr_cat_item as i", "i.id", "=", "f.item_id")
+            ->leftJoin("mbm_store_inventory.gate_in as g", "g.id", "f.gi_id")
+            ->leftJoin("mr_supplier as sup", function ($join) {
+                $join->on(DB::raw("IF(a.mr_supplier_sup_id IS NULL, g.mr_supplier_id, a.mr_supplier_sup_id)"), '=', 'sup.sup_id');
+            })
+            ->leftJoin("mr_buyer as bu", function ($join) {
+                $join->on(DB::raw("COALESCE(o.mr_buyer_b_id, g.mr_buyer_b_id)"), '=', 'bu.b_id');
+            })
+            ->leftJoin("mr_brand as br", "br.br_id", "o.mr_brand_br_id")
+            ->whereIn("m.unit_id", request()->units)
+            ->whereNotIn("f.unit_id", request()->units)
+            ->where("m.challan_type", 3)
+            ->where("m.rm_garment", 1)
+            ->where("m.material_type", 1)
+            ->where(function ($q) {
+                $q->whereNotNull("pc.os_order_id")
+                    ->orWhere(function ($qq) {
+                        $qq->whereNull("pc.os_order_id")
+                            ->whereIn("m.store_rcv_status", [1, 2]);
+                    });
+            })
+            ->when(!empty($searchableBuyer), function ($q) use ($searchableBuyer) {
+                $q->where(DB::raw("COALESCE(o.mr_buyer_b_id, g.mr_buyer_b_id)"), (int) $searchableBuyer);
+            })
+            ->when(!empty($search['mill']) && (int) $search['mill'] > 0, function ($q) use ($search) {
+                $q->where('g.mr_supplier_id', (int) $search['mill']);
+            })
+            ->when(!empty($search['package']), function ($q) use ($search) {
+                $q->where('g.package', $search['package']);
+            })
+            ->when(!empty($search['challan_no']), function ($q) use ($search) {
+                $q->where('g.challan_no', 'LIKE', '%' . $search['challan_no'] . '%');
+            })
+            ->when(!empty($searchableArticles), function ($q) use ($searchableArticles, $articleExpr) {
+                $q->whereIn(DB::raw($articleExpr), $searchableArticles);
+            })
+            ->when(!empty($searchableStyles), function ($q) use ($searchableStyles) {
+                $q->whereIn('s.stl_id', $searchableStyles);
+            })
+            ->when(!empty($searchableOrders), function ($q) use ($searchableOrders, $orderExpr) {
+                $q->whereIn(DB::raw($orderExpr), $searchableOrders);
+            })
+            ->when(!is_null($searchableOrderType), function ($q) use ($searchableOrderType) {
+                $q->where('o.order_type', $searchableOrderType);
+            })
+            ->when(!empty($searchableColors), function ($q) use ($searchableColors, $colorExpr) {
+                $q->whereIn(DB::raw($colorExpr), $searchableColors);
+            })
+            ->when(!empty($searchableItems), function ($q) use ($searchableItems) {
+                $q->whereIn('f.item_id', $searchableItems);
+            })
+            ->when(!empty($itemId), function ($q) use ($itemId) {
+                $q->whereIn('f.item_id', $itemId);
+            })
+            ->when(!empty($items), function ($q) use ($items) {
+                $q->whereIn('f.item_id', $items);
+            })
+            ->when(!empty($search['ex_fty_date']), function ($q) use ($search) {
+                $q->where('o.order_delivery_date', $search['ex_fty_date']);
+            })
+            ->when(!empty($search['odr_qty']), function ($q) use ($search) {
+                $q->where('o.order_qty', $search['odr_qty']);
+            })
+            ->groupBy(
+                DB::raw($orderExpr),
+                DB::raw($colorExpr),
+                DB::raw($articleExpr),
+                "f.item_id",
+                "m.unit_id",
+                "o.order_code",
+                "mc.clr_name",
+                "a.art_name",
+                "i.item_name"
+            )
+            ->get()
+            ->keyBy("grp_key");
+
+        $receivedUsedKeys = [];
+        $transferUsedKeys = [];
+
+        $flags = ['has_incomplete', 'has_receive', 'has_claim', 'with_non_qc', 'has_relaxation'];
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inprocess
             $data = DB::table("mbm_store_inventory.fabric_color_rolls as f")
@@ -6227,6 +6700,11 @@ class GateIn2InventoryController extends Controller
                             DB::raw("GROUP_CONCAT(DISTINCT gi.gate_in_code SEPARATOR ', ') as gate_in_code"),
                             DB::raw("GROUP_CONCAT(DISTINCT gi.package SEPARATOR ', ') as package")
                         )
+                        // ->leftJoin("mbm_store_inventory.roll_receives as rr", function ($q) {
+                        //     $q->where("rr.roll_no", "f.roll_no")
+                        //         ->whereIn("unit_id", request()->units)
+                        //         ->where("operation", RollReceiveService::OPERATION_INITIAL_INVENTORY);
+                        // })
                         ->leftJoin("mbm_store_inventory.gate_in as gi", "gi.id", "f.gi_id")
                         ->leftJoin("mbm_store_inventory.gate_in_details as gid", "gid.id", "f.gi_child_id")
                         // ->leftJoin("mr_order_entry as mo", "mo.order_id", DB::raw("COALESCE(f.order_id, f.gi_order_id)"))
@@ -6393,6 +6871,22 @@ class GateIn2InventoryController extends Controller
                     $row->roll_unit_id ?? '-'
                 ]);
 
+                $__key = implode('-', [
+                    $row->order_id ?? '-',
+                    $row->clr_id ?? '-',
+                    $row->art_id ?? '-',
+                    $row->item_id ?? '-',
+                    $row->unit_id ?? '-'
+                ]);
+
+                if (isset($receives[$__key])) {
+                    $receivedUsedKeys[] = $__key;
+                }
+
+                if (isset($transfers[$__key])) {
+                    $transferUsedKeys[] = $__key;
+                }
+
                 if (!isset($grpKey[$_key])) {
                     $grpKey[] = $_key;
                 }
@@ -6482,7 +6976,13 @@ class GateIn2InventoryController extends Controller
                     'stock_rolls'               => (int) 0,
                     'leftover'                  => (float) 0,
                     'leftover_rolls'            => (int) 0,
-                    'receive'                   => (float) $row->receive,
+                    // 'receive'                   => (float) $row->receive,
+                    'initial_receive'           => (float) ($receives[$__key]->initial_receive ?? 0),
+                    'transfer_receive'          => (float) ($receives[$__key]->transfer_receive ?? 0),
+                    'receive'                   => ($receives[$__key]->initial_receive ?? 0) + ($receives[$__key ]->transfer_receive ?? 0),
+                    'internal_transfer_qty'     => (float) ($transfers[$__key]->internal_transfer_qty ?? 0),
+                    'gsl_transfer_qty'          => (float) ($transfers[$__key]->gsl_transfer_qty ?? 0),
+                    'transfer_qty'              => ($transfers[$__key]->internal_transfer_qty ?? 0) + ($transfers[$__key]->gsl_transfer_qty ?? 0),
                     'issue'                     => 0,
                     'relaxation'                => (float) $row->relaxation,
                     'ralaxation_roll_count'     => (int) $row->relaxation_rolls,
@@ -6491,11 +6991,7 @@ class GateIn2InventoryController extends Controller
             }
         }
 
-        // dd(collect($groupedData)->sum('non_qc_inv'));
-
         $flags = ['has_inventory', 'has_stock', 'has_leftover', 'has_receive', 'with_qc', 'has_relaxation', 'has_issue'];
-
-        // dd($searchableItems, $itemId, $items);
         if (collect($flags)->contains(function ($flag) { return filter_var(request($flag), FILTER_VALIDATE_BOOLEAN); })) {
             // performing inventory
             $invQuery = DB::table("mbm_store_inventory.fabric_color_rolls AS f")
@@ -7010,12 +7506,9 @@ class GateIn2InventoryController extends Controller
                 }
 
                 if (!request()->has('with_qc') || (request()->has('with_qc') && request()->with_qc == "false")) {
-                    // dd('hi');
                     $row->inventory_qty = 0;
                     $row->inventory_rolls = 0;
                 }
-
-                // dd($groupedData);
 
                 if (isset($groupedData[$key])) {
                     if(!isset($groupedData[$key]['leftover'])){
@@ -7043,19 +7536,25 @@ class GateIn2InventoryController extends Controller
                     $groupedData[$key]['stock_rolls']           += (int)$row->stock_rolls;
                     $groupedData[$key]['leftover']              += round((float)$row->leftover, 2);
                     $groupedData[$key]['leftover_rolls']        += (int)$row->leftover_rolls;
-                    $groupedData[$key]['receive']               = (float)$groupedData[$key]['receive'] + (float)$row->receive;
-                    // $groupedData[$key]['store_in_hand']         = $groupedData[$key]['store_in_hand'] 
-                    //                                                 + (float)$groupedData[$key]['inventory_qty'] 
-                    //                                                 + $groupedData[$key]['stock_qty'] 
-                    //                                                 + $groupedData[$key]['leftover']
-                    //                                                 + $groupedData[$key]['liability_qty'];
-                    // $groupedData[$key]['store_in_hand_rolls']   = $groupedData[$key]['store_in_hand_rolls'] 
-                    //                                                 + (float)$groupedData[$key]['inventory_rolls'] 
-                    //                                                 + $groupedData[$key]['stock_rolls'] 
-                    //                                                 + $groupedData[$key]['leftover_rolls']
-                    //                                                 + $groupedData[$key]['liability_rolls'];
+                    // $groupedData[$key]['receive']               = (float)$groupedData[$key]['receive'] + (float)$row->receive;
+                    $__key = $row->order_id . '-' . $row->clr_id . '-' . $row->art_id . '-' . $row->item_id . '-' . $row->roll_unit_id;
 
-                    // $groupedData[$key]['issue']                 = round((float)$row->issue, 2);
+                    if (isset($receives[$__key])) {
+                        $receivedUsedKeys[] = $__key;
+                    }
+
+                    if (isset($transfers[$__key])) {
+                        $transferUsedKeys[] = $__key;
+                    }
+
+                    $groupedData[$key]['initial_receive']       = (float) ($receives[$__key ]->initial_receive ?? 0);
+                    $groupedData[$key]['transfer_receive']      = (float) ($receives[$__key ]->transfer_receive ?? 0);
+                    $groupedData[$key]['receive']               = (float) $groupedData[$key]['initial_receive'] + $groupedData[$key]['transfer_receive'];
+                    
+                    $groupedData[$key]['internal_transfer_qty'] = (float) ($transfers[$__key]->internal_transfer_qty ?? 0);
+                    $groupedData[$key]['gsl_transfer_qty']      = (float) ($transfers[$__key]->gsl_transfer_qty ?? 0);
+                    $groupedData[$key]['transfer_qty']          = $groupedData[$key]['internal_transfer_qty'] + $groupedData[$key]['gsl_transfer_qty'];
+
                     $groupedData[$key]['total_claimed_yds']     = (float) $groupedData[$key]['total_claimed_yds'] + (float) $row->claimed_qty;
                     $groupedData[$key]['total_claimed_rolls']   = (int) $groupedData[$key]['total_claimed_rolls'] + (int) $row->claimed_rolls;
                     $groupedData[$key]['issue']                 = (float) $groupedData[$key]['issue'] + (float) $row->issue;
@@ -7085,31 +7584,131 @@ class GateIn2InventoryController extends Controller
             }
         }
 
-        // rdump($groupedData);
-        // rdump(collect($groupedData)->pluck('receive'));
-        // rdump("Receive: ".collect($groupedData)->sum('receive'));
-        // rdump("Issue: ".collect($groupedData)->sum('issue'));
+        if (request()->has('with_remaining') && request()->with_remaining) {
+            $allKeys = array_merge($receives->pluck('grp_key')->toArray(), $transfers->pluck('grp_key')->toArray());
+            
+            $usedKeys = collect(array_merge($receivedUsedKeys, $transferUsedKeys))->unique();
+          
+            collect($allKeys)->unique()->diff($usedKeys)->values()->map(function ($key) use (&$groupedData, &$serial, $receives, $transfers) {
+                $item = null;
+                
+                if (isset($receives[$key])) {
+                    $item = $receives[$key];
+                }
+                
+                if (isset($transfers[$key])) {
+                    $item = $transfers[$key];
+                }
+            
+                $serial++;
 
+                $_key = implode('-', [
+                    $item->order_id ?? '-',
+                    $item->clr_id ?? '-',
+                    $item->art_id ?? '-',
+                    $item->item_id ?? '-',
+                    $item->roll_unit_id ?? '-'
+                ]);
 
-        // $issuedQty = DB::table("mbm_store_inventory.st_stocks as s")
-        //     ->select(
-        //         DB::raw("SUM(s.issued_qty + s.issued_stock) as issue_qty"),
-        //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id) as grp_key")
-        //     )
-        //     ->whereIn(
-        //         DB::raw("CONCAT_WS('-', s.order_id, s.clr_id, s.art_id, s.item_id, s.unit_id)"),
-        //         (array) $grpKey
-        //     )
-        //     ->when(!empty($items), function ($q) use ($items) {
-        //         $q->whereIn('s.item_id', $items);
-        //     })
-        //     ->groupBy('s.order_id', 's.clr_id', 's.art_id', 's.item_id', 's.unit_id')
-        //     ->pluck('issue_qty', 'grp_key');
-
-        // rdump($issuedQty);
-
+                $groupedData[$key] = [
+                    'serial'                    => $serial,
+                    'issue_key'                 => $_key,
+                    'import_id'                 => '-',
+                    'unit_id'                   => $item->unit_id,
+                    'unit'                      => $item->unit,
+                    'receive_date'              => $item->receive_date,
+                    'aging'                     => $item->aging,
+                    'headcut_aging'             => '-',
+                    'headcut_dates'             => '-',
+                    'additional_aging'          => null,
+                    'roll_unit_id'              => $item->roll_unit_id,
+                    'gi_child_id'               => '-',
+                    'item_id'                   => '-',
+                    'item_name'                 => $item->item_name,
+                    'ref_item'                  => $item->ref_item,
+                    'mr_buyer_b_id'             => $item->mr_buyer_b_id,
+                    'buyer'                     => $item->b_shortname,
+                    'brand'                     => $item->brand,
+                    'order_id'                  => '-',
+                    'order_code'                => $item->order_code,
+                    'order_month'               => $item->order_month,
+                    'order_year'                => $item->order_year,
+                    'order_qty'                 => $item->order_qty,
+                    'pcd'                       => $item->pcd,
+                    'ex_factory_date'           => $item->ex_factory_date,
+                    'prod_unit'                 => $item->prod_unit,
+                    'order_type_id'             => $item->order_type_id,
+                    'order_type'                => $item->order_type,
+                    'stl_id'                    => '-',
+                    'stl_no'                    => $item->stl_no,
+                    'gender'                    => $item->gender,
+                    'stl_img_link'              => $item->stl_img_link,
+                    'season'                    => $item->season,
+                    'product_type'              => $productType[$item->prd_type_id]->prd_type_name ?? '-',
+                    'garment_type'              => $garmentType[$item->gmt_id]->gmt_name ?? '-',
+                    'smv'                       => $item->smv,
+                    'sah'                       => $item->sah,
+                    'sup_id'                    => '-',
+                    'sup_name'                  => $item->sup_name,
+                    'art_id'                    => '-',
+                    'art_name'                  => $item->art_name,
+                    'composition'               => $item->composition,
+                    'construction'              => $item->construction,
+                    'aw_clr_id'                 => '-',
+                    'color'                     => $item->clr_name,
+                    'gate_in'                   => '-',
+                    'gi_id'                     => '-',
+                    'gi_ids'                    => '-',
+                    'challan_no'                => $item->challan_no,
+                    'gate_in_code'              => $item->gate_in_code,
+                    'package'                   => $item->package,
+                    'pi'                        => '-',
+                    'pi_id'                     => '-',
+                    'pi_no'                     => '-',
+                    'w_cons'                    => '-',
+                    'liability_qty'             => 0,
+                    'liability_rolls'           => 0,
+                    'store_in_hand'             => 0,
+                    'store_in_hand_rolls'       => 0,
+                    'checked_rolls'             => 0,
+                    'incomplete_stock_qty'      => 0,
+                    'inprocess_rolls'           => 0,
+                    'total_claimed_yds'         => 0,
+                    'total_claimed_rolls'       => 0,
+                    'deleted_qty'               => 0,
+                    'deleted_rolls'             => 0,
+                    'non_qc_inv'                => 0,
+                    'non_qc_inv_rolls'          => (int) 0,
+                    
+                    'sqc_inventory_qty'         => (float) 0,
+                    'sqc_inventory_rolls'       => (int) 0,
+                    
+                    'qc_inventory_qty'          => (float) 0,
+                    'qc_inventory_rolls'        => (int) 0,
+                    
+                    'inventory_qty'             => (float) 0,
+                    'inventory_rolls'           => (int) 0,
+                    'inv_total_qty'             => 0,
+                    'stock_qty'                 => (float) 0,
+                    'stock_rolls'               => (int) 0,
+                    'leftover'                  => (float) 0,
+                    'leftover_rolls'            => (int) 0,
+                    // 'receive'                   => (float) $item->receive,
+                    'initial_receive'           => (float) ($receives[$key]->initial_receive ?? 0),
+                    'transfer_receive'          => (float) ($receives[$key]->transfer_receive ?? 0),
+                    'receive'                   => ($receives[$key]->initial_receive ?? 0) + ($receives[$key ]->transfer_receive ?? 0),
+                    'internal_transfer_qty'     => (float) ($transfers[$key]->internal_transfer_qty ?? 0),
+                    'gsl_transfer_qty'          => (float) ($transfers[$key]->gsl_transfer_qty ?? 0),
+                    'transfer_qty'              => ($transfers[$key]->internal_transfer_qty ?? 0) + ($transfers[$key]->gsl_transfer_qty ?? 0),
+                    'issue'                     => 0,
+                    'relaxation'                => (float) 0,
+                    'ralaxation_roll_count'     => (int) 0,
+                    'relaxation_roll_no'        => 0,
+                ];
+            });
+        }
+        
         $collectionOfGrpData = collect($groupedData);
-        // dd($collectionOfGrpData->pluck('leftover')->sum());
         if (!request()->has('with_remaining') || request()->with_remaining == 'false') {
             $selected_quantities = [];
             if (request()->has('has_incomplete') && request()->has_incomplete == 'true') {
@@ -7150,7 +7749,7 @@ class GateIn2InventoryController extends Controller
         $itemIds = $collectionOfGrpData
             ->whereNotIn("item_id", $itemIdNotIn)
             ->pluck('item_id')->unique()->values()->toArray();
-        // dd($itemIds);
+
         if (!in_array(23, $itemIds)) {
             $itemIds[] = 23;
         }
@@ -7162,7 +7761,6 @@ class GateIn2InventoryController extends Controller
         }
         $itemIds = collect($collectionOfGrpData)->pluck('item_id')->unique()->values();
         $items = DB::table("mr_cat_item")->select("id as value", "item_name as label")->whereIn("id", $itemIds)->get();
-        // dd($items, $collectionOfGrpData);
 
         $orderTypes = null_clean_array($collectionOfGrpData->pluck('order_type_id')->unique()->values()->toArray());
         $orderTypesAttributes = $this->_getOrderTypeAttributes($orderTypes);
@@ -7191,7 +7789,12 @@ class GateIn2InventoryController extends Controller
             'stock_rolls'           => $collectionOfGrpData->sum('stock_rolls'),
             'leftover'              => number_format($collectionOfGrpData->sum('leftover'), 2, '.', ','),
             'leftover_rolls'        => $collectionOfGrpData->sum('leftover_rolls'),
+            'initial_receive'       => number_format($collectionOfGrpData->sum('initial_receive'), 2, '.', ','),
+            'transfer_receive'      => number_format($collectionOfGrpData->sum('transfer_receive'), 2, '.', ','),
             'receive'               => number_format($collectionOfGrpData->sum('receive'), 2, '.', ','),
+            'internal_transfer_qty' => number_format($collectionOfGrpData->sum('internal_transfer_qty'), 2, '.', ','),
+            'gsl_transfer_qty'      => number_format($collectionOfGrpData->sum('gsl_transfer_qty'), 2, '.', ','),
+            'transfer_qty'          => number_format($collectionOfGrpData->sum('transfer_qty'), 2, '.', ','),
             'issue'                 => number_format($collectionOfGrpData->sum('issue'), 2, '.', ','),
             'relaxation'            => number_format($collectionOfGrpData->sum('relaxation'), 2, '.', ','),
         ];

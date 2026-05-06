@@ -599,7 +599,13 @@ export default {
             const index = this.fields.pi_data.findIndex(pi => Number(pi.ref_id) === Number(ord.ref_id) && pi.source === ord.source);
             if(index !== -1)
             {
-                this.changePiTab(this.fields.pi_data[index], index);
+                if(this.fields.pi_data[index].checked)
+                {
+                    this.changePiTab(this.fields.pi_data[index], index);
+                }else{
+                    $.notify('Please check the PI to show in tab','error');
+                }
+                
             }
         },
         async changePiTab(item, index) {
